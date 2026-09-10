@@ -1,0 +1,16 @@
+import { buttonRecipe } from "./button.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"button"> & VariantProps<typeof buttonRecipe>;
+
+<const/{ size, variant, class: className, ...rest }=input>
+
+<const/recipeResult=buttonRecipe({
+    class: className as string,
+    size,
+    variant,
+})>
+
+<button ...rest class=recipeResult>
+    <${input.content}/>
+</button>
