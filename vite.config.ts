@@ -4,6 +4,7 @@ import staticAdapter from "@marko/run-adapter-static";
 import tailwindcss from "@tailwindcss/vite";
 import satteri from "vite-plugin-satteri";
 import { lazyPlugins } from "vite-plus";
+import { getStaticPaths } from "./src/build/get-paths";
 
 export default defineConfig({
   staged: {
@@ -21,7 +22,11 @@ export default defineConfig({
   plugins: lazyPlugins(() => [
     marko({
       adapter: staticAdapter({
-        urls: ["/"],
+        urls: async () => {
+          const paths = await getStaticPaths();
+          console.log("[paths]", paths);
+          return ["/"];
+        },
       }),
     }),
     tailwindcss(),

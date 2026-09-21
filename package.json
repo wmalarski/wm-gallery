@@ -24,6 +24,7 @@
     "@marko/vite": "^6.1.12",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.2",
     "satteri": "^0.10.5",
     "vite-plugin-satteri": "^0.3.5",
     "vite-plus": "catalog:"
