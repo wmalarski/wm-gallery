@@ -1,27 +1,36 @@
 {
   "name": "wm-gallery",
-  "description": "The default Marko starter app with TypeScript",
   "version": "1.0.0",
+  "private": true,
+  "description": "The default Marko starter app with TypeScript",
   "type": "module",
+  "scripts": {
+    "dev": "marko-run",
+    "build": "marko-run build",
+    "preview": "marko-run preview",
+    "start": "node --enable-source-maps ./dist/index.mjs",
+    "prepare": "vp config"
+  },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
     "daisyui": "^5.7.32",
     "marko": "^6.3.42",
     "tailwind-variants": "^3.3.1",
     "tailwindcss": "^4.3.3",
-    "vite": "^8.2.2"
+    "vite": "catalog:"
   },
   "devDependencies": {
     "@marko/run": "^0.11.12",
     "@marko/vite": "^6.1.11",
     "satteri": "^0.10.5",
-    "vite-plugin-satteri": "^0.3.5"
+    "vite-plugin-satteri": "^0.3.5",
+    "vite-plus": "catalog:"
   },
-  "private": true,
-  "scripts": {
-    "dev": "marko-run",
-    "build": "marko-run build",
-    "preview": "marko-run preview",
-    "start": "node --enable-source-maps ./dist/index.mjs"
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.5.1",
+      "onFail": "download"
+    }
   }
 }
