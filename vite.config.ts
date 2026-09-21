@@ -1,5 +1,6 @@
 import { defineConfig } from "vite-plus";
 import marko from "@marko/run/vite";
+import staticAdapter from "@marko/run-adapter-static";
 import tailwindcss from "@tailwindcss/vite";
 import satteri from "vite-plugin-satteri";
 import { lazyPlugins } from "vite-plus";
@@ -18,7 +19,11 @@ export default defineConfig({
     ignorePatterns: [".marko-run"],
   },
   plugins: lazyPlugins(() => [
-    marko(),
+    marko({
+      adapter: staticAdapter({
+        urls: ["/"],
+      }),
+    }),
     tailwindcss(),
     satteri({
       features: {
