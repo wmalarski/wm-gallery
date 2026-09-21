@@ -13,7 +13,9 @@
   },
   "devDependencies": {
     "@marko/run": "^0.11.12",
-    "@marko/vite": "^6.1.11"
+    "@marko/vite": "^6.1.11",
+    "satteri": "^0.10.5",
+    "vite-plugin-satteri": "^0.3.5"
   },
   "private": true,
   "scripts": {

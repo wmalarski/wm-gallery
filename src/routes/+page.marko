@@ -1,3 +1,5 @@
+import postHtml, { frontmatter } from "../pages/homepage.md";
+
 <div class="container">
   <header><img src="./logo.svg" alt="Marko" class="logo"></header>
   <main>
@@ -8,5 +10,9 @@
       Learn Marko
     </a>
     <ds-button>Button</ds-button>
+
+    <pre>${JSON.stringify(frontmatter, null, 2)}</pre>
+
+    <div>$!{postHtml}</div>
   </main>
 </div>
