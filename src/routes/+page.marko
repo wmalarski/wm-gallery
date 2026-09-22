@@ -1,7 +1,6 @@
 import postHtml, { frontmatter } from "../pages/homepage.md";
 
 <div class="container">
-  <header><img src="./logo.svg" alt="Marko" class="logo"></header>
   <main>
     <p class="bg-red-900 text-3xl font-bold underline cont">
       Edit <code>./src/routes/+page.marko</code> and save to reload.
@@ -13,6 +12,7 @@ import postHtml, { frontmatter } from "../pages/homepage.md";
 
     <pre>${JSON.stringify(frontmatter, null, 2)}</pre>
 
+    <a href="/docs/second">AA</a>
     <div class="prose lg:prose-xl">$!{postHtml}</div>
   </main>
 </div>

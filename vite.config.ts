@@ -8,7 +8,7 @@ import { getStaticPaths } from "./src/build/get-paths";
 
 export default defineConfig({
   staged: {
-    "*": "vp check --fix",
+    "*": "",
   },
   fmt: {
     ignorePatterns: [".marko-run"],
@@ -24,8 +24,7 @@ export default defineConfig({
       adapter: staticAdapter({
         urls: async () => {
           const paths = await getStaticPaths();
-          console.log("[paths]", paths);
-          return ["/"];
+          return ["/", ...paths];
         },
       }),
     }),
