@@ -1,5 +1,3 @@
-import postHtml, { frontmatter } from "../../../pages/homepage.md";
-
 <div class="container">
   <main>
     <p class="bg-red-900 text-3xl font-bold underline cont">
@@ -10,8 +8,8 @@ import postHtml, { frontmatter } from "../../../pages/homepage.md";
     </a>
     <ds-button>Button</ds-button>
 
-    <pre>${JSON.stringify(frontmatter, null, 2)}</pre>
+    <pre>${JSON.stringify($global.data.module, null, 2)}</pre>
 
-    <div class="prose lg:prose-xl">$!{postHtml}</div>
+    <div class="prose lg:prose-xl">$!{$global.data.module.html}</div>
   </main>
 </div>

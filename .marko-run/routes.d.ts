@@ -14,12 +14,12 @@ import type * as $ from "@marko/run";
 declare module "@marko/run" {
 	interface App extends $.DefineRoutes<{
 		"/": [L1, P1, D1];
-		"/docs/$$": [H1, L1, P2, D2];
+		"/docs/$$all": [H1, L1, P2, D2];
 	}> {}
 }
 
-type H1 = $.Handler<"H1", typeof import("../src/routes/docs/$$/+handler")>;
-declare module "../src/routes/docs/$$/+handler" {
+type H1 = $.Handler<"H1", typeof import("../src/routes/docs/$$all/+handler")>;
+declare module "../src/routes/docs/$$all/+handler" {
   const Run: $.Namespace<H1>;
   namespace Run {
     type Context = $.ContextForFile<H1>;
@@ -29,7 +29,7 @@ declare module "../src/routes/docs/$$/+handler" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/docs/$$"];
+    export type Route = $.Routes["/docs/$$all"];
     /** @deprecated use `Run.Context` instead */
     export type Context = $.MultiRouteContext<Route>;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -65,7 +65,7 @@ declare module "../src/routes/+layout.marko" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/" | "/docs/$$"];
+    export type Route = $.Routes["/" | "/docs/$$all"];
     /** @deprecated use `Run.Context` instead */
     export type Context = Run.Context;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -124,8 +124,8 @@ declare module "../src/routes/+page.marko" {
   }
 }
 
-type P2 = $.Template<"P2", typeof import("../src/routes/docs/$$/+page.marko")>;
-declare module "../src/routes/docs/$$/+page.marko" {
+type P2 = $.Template<"P2", typeof import("../src/routes/docs/$$all/+page.marko")>;
+declare module "../src/routes/docs/$$all/+page.marko" {
   const Run: $.Namespace<P2>;
   namespace Run {
     type Context = $.ContextForFile<P2> & Marko.Global;
@@ -135,7 +135,7 @@ declare module "../src/routes/docs/$$/+page.marko" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/docs/$$"];
+    export type Route = $.Routes["/docs/$$all"];
     /** @deprecated use `Run.Context` instead */
     export type Context = Run.Context;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -160,4 +160,4 @@ declare module "../src/routes/docs/$$/+page.marko" {
 }
 
 type D1 = $.Meta<"D1", typeof import("../src/routes/+meta.json")>;
-type D2 = $.Meta<"D2", typeof import("../src/routes/docs/$$/+meta.json")>;
+type D2 = $.Meta<"D2", typeof import("../src/routes/docs/$$all/+meta.json")>;
