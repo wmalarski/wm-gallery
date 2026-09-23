@@ -1,6 +1,7 @@
 import fs from "fs/promises";
 import path from "path";
 import { markdownToHtml } from "satteri";
+import { parseFrontmatter } from "./frontmatter";
 
 const getPaths = async (dir: string): Promise<string[]> => {
   const dirents = await fs.readdir(dir, { withFileTypes: true });
@@ -26,13 +27,15 @@ export const getStaticPaths = async () => {
 
 export const getHtml = async (pathname: string) => {
   const markdownPath = `.${pathname}.md`;
-  const data = await fs.readFile(markdownPath, { encoding: "utf8" });
+  const raw = await fs.readFile(markdownPath, { encoding: "utf8" });
 
-  return markdownToHtml(data, {
+  const { html, frontmatter } = markdownToHtml(raw, {
     features: {
       gfm: true,
       frontmatter: true,
       math: true,
     },
   });
+
+  return { html, frontmatter: parseFrontmatter(frontmatter) };
 };

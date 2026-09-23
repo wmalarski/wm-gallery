@@ -1,3 +1,8 @@
+---
+title: "My Second MDX post"
+author: "Houston"
+---
+
 # Second
 
 Markdown was designed by John Gruber in 2004 as a plain-text format that

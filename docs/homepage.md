@@ -1,3 +1,8 @@
+---
+title: "Homepage post"
+author: "Houston"
+---
+
 # Markdown notes
 
 Markdown was designed by John Gruber in 2004 as a plain-text format that
