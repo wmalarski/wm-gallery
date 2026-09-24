@@ -1,14 +1,11 @@
 <div class="container">
   <main>
-    <p class="bg-red-900 text-3xl font-bold underline cont">
-      Edit <code>./src/routes/+page.marko</code> and save to reload.
-    </p>
     <a href="https://markojs.com/docs/introduction/getting-started">
       Learn Marko
     </a>
     <ds-button>Button</ds-button>
 
-    <pre>${JSON.stringify($global.data.module, null, 2)}</pre>
+    <pre>${JSON.stringify($global.data.module.frontmatter, null, 2)}</pre>
 
     <div class="prose lg:prose-xl">$!{$global.data.module.html}</div>
   </main>

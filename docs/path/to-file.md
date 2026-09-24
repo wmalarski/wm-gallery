@@ -1,6 +1,9 @@
 ---
 title: "Path To File"
 author: "Houston"
+category:
+  - Example1
+  - Example2
 ---
 
 # To File

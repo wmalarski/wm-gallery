@@ -1,10 +1,16 @@
 import type { Frontmatter } from "satteri";
 import { parse } from "yaml";
 
+export type FrontmatterValue = {
+  title: string;
+  author: string;
+  category: string[];
+};
+
 export const parseFrontmatter = (frontmatter: Frontmatter | null) => {
   if (frontmatter?.kind !== "yaml") {
-    return {};
+    return null;
   }
 
-  return parse(frontmatter.value);
+  return parse(frontmatter.value) as FrontmatterValue;
 };

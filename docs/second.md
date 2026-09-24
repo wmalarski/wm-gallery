@@ -1,6 +1,8 @@
 ---
 title: "My Second MDX post"
 author: "Houston"
+category:
+  - Second1
 ---
 
 # Second

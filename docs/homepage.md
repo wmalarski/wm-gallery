@@ -1,6 +1,9 @@
 ---
 title: "Homepage post"
 author: "Houston"
+category:
+  - Example1
+  - Example2
 ---
 
 # Markdown notes
