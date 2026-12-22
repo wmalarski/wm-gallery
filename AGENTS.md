@@ -55,3 +55,21 @@ https://markojs.com/docs/introduction/getting-started.
   `+handler.*`, `+middleware.*`, and `+meta.*`; generated route types live in
   `.marko-run/routes.d.ts`.
 - Component/design-system conventions: `docs/design-system.md`.
+
+## Cloudflare development
+
+This repo deploys a Marko Run app to Cloudflare Workers with Wrangler, R2, and
+Cloudflare Access. Project-local Cloudflare skills are vendored from
+https://github.com/cloudflare/skills (Apache-2.0, see
+`.opencode/skills/LICENSE-cloudflare`) under `.opencode/skills/`:
+
+- `cloudflare` — product discovery plus Workers/R2/static-assets/bindings/observability references.
+- `wrangler` — Wrangler CLI, `wrangler.jsonc`, deploy, secrets, and R2 management. Use Wrangler while this project stays on `wrangler.jsonc`; only migrate to `cf` with user approval.
+- `cloudflare-app-bootstrap` — bindings, secrets, and local data setup.
+- `workers-development` — local workerd debugging and Local Explorer.
+- `workers-best-practices` — production Worker configuration and runtime guidance.
+- `cloudflare-one` — Cloudflare Access policies, public path overrides, and service tokens.
+
+Cloudflare skill guidance: read the matching `SKILL.md` before changing
+Cloudflare config or Worker code, and retrieve current docs/installed schema
+rather than relying on memory.

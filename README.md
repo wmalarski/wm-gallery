@@ -1,21 +1,43 @@
-# Thanks for checking out Marko
+# wm-gallery
 
-# Installation
+Marko 6 + Marko Run gallery app deployed to Cloudflare Workers with R2 for
+image storage. See [docs/architecture.md](docs/architecture.md) for the full
+architecture.
+
+## Development
 
 ```
-npm init marko -- --template basic
-cd marko-app
-npm install
-npm run dev
+pnpm install
+pnpm run generate-types   # regenerate worker-configuration.d.ts from wrangler.jsonc
+pnpm run dev              # marko-run dev (runs in workerd with local R2 state)
 ```
 
-## Overview
+Local binding state is stored in `.wrangler/state`. Local secrets/vars for
+development can be placed in `.dev.vars` (git-ignored).
 
-This project is powered by [@marko/run](https://github.com/marko-js/run).
+## Build and deploy
 
-- Run `npm run dev` to start the development server
-- Run `npm run build` to build a production-ready node.js server
-- Run `npm run preview` to run the production server
+```
+pnpm run build            # outputs dist/ssr (Worker) and dist/client (assets)
+pnpm run preview          # build + serve the Worker locally with wrangler dev
+pnpm run deploy           # deploy with wrangler
+```
+
+`pnpm run build` also writes a redirected Wrangler configuration so
+`wrangler deploy` picks up the built Worker automatically.
+
+## Cloudflare types
+
+`wrangler types` generates `worker-configuration.d.ts` with:
+
+- `Cloudflare.Env` bindings from `wrangler.jsonc` (`PUBLIC_BUCKET`,
+  `ADMIN_BUCKET`, vars)
+- Workers runtime globals matching the configured compatibility date and flags
+
+Run `pnpm run generate-types` after changing `wrangler.jsonc`. The generated
+file is committed; `wrangler types --check` can verify it in CI. Source-owned
+augmentations (such as the adapter's `ASSETS` binding and the Marko Run
+`CloudflareEnv` bridge) live in `src/env.d.ts`.
 
 ## Design System
 

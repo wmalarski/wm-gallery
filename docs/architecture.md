@@ -1,0 +1,408 @@
+# Application architecture
+
+## Summary
+
+`wm-gallery` is a single Marko Run application deployed as one Cloudflare Worker.
+The Worker renders the gallery and admin UI, serves images from two private R2
+buckets, and enforces authorization. Cloudflare Access handles persistent
+identity (admin + email allowlist); temporary guests receive admin-generated
+one-time, time-limited links handled by the Worker.
+
+```
+Browser
+  │  HTTPS (custom domain)
+  ▼
+Cloudflare Access (Zero Trust)
+  │  identity, allowlist for admin + members
+  │  public path overrides for /invite/* and /guest/*
+  ▼
+Cloudflare Worker (Marko Run + @marko/run-adapter-cloudflare)
+  ├── SSR pages, JSON API, media streaming
+  ├── R2 bindings: PUBLIC_BUCKET and ADMIN_BUCKET (private, no public URLs)
+  └── R2 internal prefix _internal/invites/ for one-time link consumption
+```
+
+Static assets from the Marko/Vite build are served by Cloudflare Workers Static
+Assets through the `ASSETS` binding supplied by the Cloudflare adapter.
+
+## 1. Deployment
+
+### Runtime and adapter
+
+- Replace `@marko/run-adapter-static` with
+  `@marko/run-adapter-cloudflare` and add `wrangler` as a dev dependency.
+- The adapter wraps `@cloudflare/vite-plugin`, so:
+  - `marko-run dev` runs the app in `workerd` with local versions of R2 bindings.
+  - `marko-run preview` runs the built Worker with `wrangler dev`.
+  - `marko-run build` emits the Worker in `dist/ssr/` and static assets in
+    `dist/client/`; a bare `wrangler deploy` uses the emitted configuration.
+- Deploy only through a custom domain with Access in front of it. Disable
+  `workers.dev` and preview URLs (`"workers_dev": false`, `"preview_urls": false`)
+  so the Worker cannot be reached around Access.
+
+### Cloudflare configuration (`wrangler.jsonc`)
+
+Two buckets are used:
+
+```jsonc
+{
+  "name": "wm-gallery",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "gallery.example.com", "custom_domain": true }],
+  "r2_buckets": [
+    { "binding": "PUBLIC_BUCKET", "bucket_name": "wm-gallery-public" },
+    { "binding": "ADMIN_BUCKET", "bucket_name": "wm-gallery-admin" },
+  ],
+  "vars": {
+    "ADMIN_EMAIL": "you@example.com",
+    "ACCESS_TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+    "ACCESS_AUD": "<Access application AUD tag>",
+    "ENVIRONMENT": "production",
+  },
+  "observability": { "enabled": true },
+}
+```
+
+The custom-domain route and auth vars are added in Phase 2; the Phase 1 config
+declares the name, compatibility settings, observability, and both R2 bindings.
+
+Secrets are set with `wrangler secret put`:
+
+- `INVITE_SECRET` — HMAC key for one-time guest link tokens.
+- `SESSION_SECRET` — HMAC key for the guest session cookie.
+
+### TypeScript types
+
+Types are generated with Wrangler from `wrangler.jsonc`:
+
+```sh
+pnpm run generate-types   # wrangler types
+```
+
+This writes `worker-configuration.d.ts` containing `Cloudflare.Env` bindings
+and Workers runtime globals matching the compatibility date/flags. The file is
+committed and ignored by formatters/linters; run `wrangler types --check` in CI
+to detect stale types.
+
+Source-owned types live in `src/env.d.ts`: it adds the adapter-supplied
+`ASSETS` binding to `Cloudflare.Env` and bridges the generated env into the
+Marko Run Cloudflare adapter:
+
+```ts
+declare global {
+  namespace Cloudflare {
+    interface Env {
+      ASSETS: Fetcher;
+    }
+  }
+}
+
+declare module "@marko/run-adapter-cloudflare" {
+  interface CloudflareEnv extends Cloudflare.Env {}
+}
+```
+
+Route handlers read fully typed bindings from `ctx.platform.env` (for example
+`ctx.platform.env.PUBLIC_BUCKET` is `R2Bucket`). `tsconfig.json` includes
+`./worker-configuration.d.ts` in `compilerOptions.types`.
+
+### Delivery pipeline
+
+1. `vp check`, `vp test`, `pnpm run build`
+2. `wrangler deploy` (or Cloudflare Workers Builds / GitHub Actions with a
+   scoped API token)
+3. Separate staging and production Wrangler environments if needed.
+
+## 2. Authentication and authorization
+
+### Roles
+
+| Role            | How identity is established                                 | Access                                       |
+| --------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| `admin`         | Email equals `ADMIN_EMAIL` env var; authenticated by Access | Public gallery + admin UI + admin collection |
+| `member`        | Email in Access Allow policy (whitelist)                    | Public gallery only                          |
+| `guest`         | Valid one-time invite link → signed guest cookie            | Public gallery only                          |
+| unauthenticated | No valid Access session or guest cookie                     | Denied                                       |
+
+### Persistent users: Cloudflare Access
+
+Use a Cloudflare Access self-hosted application on the custom domain with an
+Allow policy listing the admin and whitelisted member emails. Login uses the
+built-in One-time PIN (OTP) identity provider or an IdP. The allowlist lives in
+Cloudflare Zero Trust, not in the project.
+
+### Temporary guests: admin-generated one-time links
+
+Admin UI creates a link; the guest opens it once and receives a time-limited
+session.
+
+**Token creation**
+
+- Admin UI calls `POST /admin/api/invites` with a chosen lifetime (for example
+  1 hour, 24 hours, or 7 days).
+- Worker generates a random `jti` and signs a payload
+  `{ typ: "invite", jti, iat, exp }` with HMAC-SHA256 using `INVITE_SECRET`.
+- Link format: `https://gallery.example.com/invite/<base64url-payload>.<sig>`.
+- The link's `exp` is also the guest session expiry.
+
+**Redemption (two-step to avoid link-preview consumption)**
+
+Email scanners and chat previews issue GET requests; consuming the token on GET
+would burn the link before the guest clicks it.
+
+1. `GET /invite/:token` verifies signature and expiry and renders a small
+   confirmation page ("Continue to gallery"). It does **not** consume the token.
+2. `POST /invite/:token` verifies again and atomically marks the token used by
+   writing an R2 marker:
+   - Key: `_internal/invites/<jti>` in `PUBLIC_BUCKET`.
+   - `put(key, "", { onlyIf: new Headers({ "If-None-Match": "*" }) })`.
+   - R2 conditional writes are atomic; a `null` result means the link was already
+     used → return `410 Gone`.
+3. On success, set `wm_guest` cookie:
+   - Value: HMAC-signed payload `{ typ: "guest", jti, iat, exp }` using
+     `SESSION_SECRET`.
+   - `HttpOnly; Secure; SameSite=Lax; Path=/`.
+4. Redirect to `/guest`.
+
+Markers are tiny and cleaned up by an R2 lifecycle rule on prefix
+`_internal/invites/` (for example expire after 30 days). Rotating
+`INVITE_SECRET` invalidates all unused links; rotating `SESSION_SECRET`
+invalidates all guest sessions.
+
+**Route split with Access**
+
+Because Access blocks everything by default, guest routes must be explicitly
+public path overrides in the Access application:
+
+| Path                                   | Access               | Worker auth                     |
+| -------------------------------------- | -------------------- | ------------------------------- |
+| `/`, `/api/images`, `/media/public/*`  | Access-protected     | Access JWT                      |
+| `/admin`, `/admin/*`, `/media/admin/*` | Access-protected     | Access JWT + `role === "admin"` |
+| `/invite`, `/invite/*`                 | Public path override | signed invite token             |
+| `/guest`, `/guest/*`                   | Public path override | signed `wm_guest` cookie        |
+
+Guest routes reuse the same gallery components and public-collection service,
+but live under `/guest` with guest-specific API and media URLs:
+
+- `GET /guest` — gallery page
+- `GET /guest/api/images` — public collection cursor pagination
+- `GET /guest/media/public/*` — stream public image bytes
+
+The Worker checks the guest cookie on all `/guest/*` routes; without a valid
+cookie it returns `401`/`403` or redirects to an expired-link page. Guest
+routes never touch `ADMIN_BUCKET` or the admin collection.
+
+### Worker-side guard
+
+A root middleware resolves the viewer before route handlers run:
+
+1. If the request has an Access JWT (`Cf-Access-Jwt-Assertion`), verify its
+   signature and claims (`iss`, `aud`, `exp`) against the team's Access certs.
+   Do not trust the email header alone.
+2. Otherwise, on `/guest/*` and `/guest/media/*`, verify the signed `wm_guest`
+   cookie and its `exp`.
+3. Resolve `{ email?, role, jti? }` and attach it to the request context.
+4. Reject unauthenticated requests (defense in depth if Access is
+   misconfigured).
+5. Admin routes require `role === "admin"`; otherwise return `403`.
+
+Local development has no Access in front of it, so use a development-only
+identity override (for example `DEV_AUTH_EMAIL` in `.dev.vars`) that is disabled
+when `ENVIRONMENT === "production"`.
+
+## 3. Data: R2 bucket layout
+
+Two private buckets provide physical isolation between the public and admin
+collections. All access goes through Worker routes that select the bucket
+server-side.
+
+Bindings `PUBLIC_BUCKET` and `ADMIN_BUCKET`:
+
+```
+PUBLIC_BUCKET:
+  <reverse-timestamp>-<ulid>.jpg|png
+  _internal/invites/<jti>
+
+ADMIN_BUCKET:
+  <reverse-timestamp>-<ulid>.jpg|png
+```
+
+Why two buckets:
+
+- Physical isolation: public route code is only given `PUBLIC_BUCKET`; an
+  accidental prefix mistake cannot expose admin objects.
+- Independent lifecycle rules, CORS, event notifications, and storage usage
+  reporting per collection.
+- Media/API handlers select a bucket by role/route with no key-prefix parsing.
+- Moving an image between collections is a cross-bucket read → put → delete.
+
+### Keys, ordering, and metadata
+
+- Key format: `<reverse-timestamp>-<ulid>.<ext>`, where
+  `reverse-timestamp = String(9999999999999 - Date.now()).padStart(13, "0")`.
+  R2 `list()` is lexicographic ascending, so this yields **newest first**.
+- `<ulid>` gives a unique, URL-safe id. `<ext>` is `jpg` or `png` derived from
+  the verified MIME type, never from the uploaded filename.
+- Metadata lives in R2 `customMetadata`: `title`, `alt`, `width`, `height`,
+  `uploadedAt`. `httpMetadata` stores `contentType` and `cacheControl`.
+- `list()` passes `include: ["customMetadata", "httpMetadata"]`. Because
+  metadata can reduce the number of returned objects, pagination must use
+  `truncated` and `cursor`, never `objects.length < limit`.
+
+Metadata edits that do not re-upload the object, full-text search, or custom
+sorting are the point to add a small D1 `images` index table.
+
+### Pagination
+
+Use R2's opaque continuation cursor directly:
+
+- Page size: 24 or 32.
+- `list({ cursor, limit, include: [...] })`.
+- If metadata causes an empty page while `truncated` is true, loop internally
+  until at least one item or no cursor.
+- Return `{ items, nextCursor: truncated ? cursor : null }`.
+- Client "Load more" button calls the collection's list endpoint with `cursor`
+  and appends; the button disappears when `nextCursor` is null. The first page
+  is rendered server-side by the page handler.
+
+### Image serving
+
+Public media routes:
+
+- Persistent: `GET /media/public/*` (behind Access)
+- Guest: `GET /guest/media/public/*` (guest cookie)
+
+Admin media route:
+
+- `GET /media/admin/*` (Access + admin role only)
+
+Handler behavior:
+
+- Authenticate and authorize before reading the object.
+- Validate the key matches the generated key pattern (no traversal or arbitrary
+  keys).
+- Fetch from the appropriate R2 bucket, stream the body directly, return `ETag`,
+  `Content-Type`, and `Cache-Control: private, max-age=31536000, immutable`.
+- Honor `If-None-Match` for `304`; optionally support `Range`.
+- No thumbnails are generated; the UI serves originals with `loading="lazy"`,
+  `decoding="async"`, and CSS sizing.
+
+## 4. Admin data and upload flow
+
+### Routes
+
+| Route                             | Access          | Purpose                                                   |
+| --------------------------------- | --------------- | --------------------------------------------------------- |
+| `GET /`                           | member/admin    | Gallery page for public collection, first page SSR        |
+| `GET /api/images`                 | member/admin    | Public collection list with cursor pagination             |
+| `GET /media/public/*`             | member/admin    | Stream public image bytes                                 |
+| `GET /guest`                      | guest           | Gallery page for guest session                            |
+| `GET /guest/api/images`           | guest           | Public collection list for guest                          |
+| `GET /guest/media/public/*`       | guest           | Stream public image bytes for guest                       |
+| `GET /invite/:token`              | public override | Invite confirmation page (does not consume)               |
+| `POST /invite/:token`             | public override | Consume invite, set guest cookie, redirect                |
+| `GET /admin`                      | admin           | Admin UI: both collections, upload form, invite generator |
+| `GET /admin/api/images`           | admin           | List images (collection parameter validated)              |
+| `POST /admin/api/images`          | admin           | Upload JPEG/PNG up to 10 MB                               |
+| `DELETE /admin/api/images/:id`    | admin           | Delete an image                                           |
+| `POST /admin/api/images/:id/move` | admin           | Move between public and admin collections                 |
+| `POST /admin/api/invites`         | admin           | Generate one-time guest link                              |
+| `GET /media/admin/*`              | admin           | Stream admin-only image bytes                             |
+
+Suggested route files:
+
+```
+src/
+  env.d.ts
+  lib/
+    auth.ts          # Access JWT verification, guest cookie, roles
+    invites.ts       # sign/verify invite tokens, atomic R2 consumption
+    gallery.ts       # R2 list/get/put/delete, cursor mapping
+  routes/
+    +middleware.ts   # resolve viewer/role on every request
+    +page.marko      # gallery (member/admin)
+    +handler.ts
+    api/images/+handler.ts
+    media/$collection/$$rest/+handler.ts
+    invite/$token/+page.marko
+    invite/$token/+handler.ts
+    guest/
+      +middleware.ts
+      +page.marko
+      +handler.ts
+      api/images/+handler.ts
+      media/public/$$rest/+handler.ts
+    admin/
+      +middleware.ts # admin-only guard
+      +layout.marko
+      +page.marko
+      admin/api/images/+handler.ts
+      admin/api/images/$id/+handler.ts
+      admin/api/invites/+handler.ts
+```
+
+### Upload
+
+- Admin submits multipart `FormData` with file, `title`, `alt`, and target
+  collection.
+- Validate admin role, `Content-Length`/file size ≤ 10 MB, MIME type
+  `image/jpeg` or `image/png`, and file magic bytes (JPEG `FF D8 FF`, PNG
+  `89 50 4E 47 0D 0A 1A 0A`).
+- Generate the key server-side; ignore the client filename except maybe for
+  display metadata.
+- `put(key, body, { httpMetadata, customMetadata })` with `contentType`,
+  `cacheControl: "private, max-age=31536000, immutable"`, and metadata fields.
+- Return `303` redirect to `/admin` (or JSON for a JS-enhanced form).
+- 10 MB fits comfortably within Worker request/memory limits; no presigned
+  uploads are needed.
+
+Admin collection images are never returned by `/api/images`,
+`/guest/api/images`, `/media/public/*`, or `/guest/media/public/*`; those
+handlers use only `PUBLIC_BUCKET`. Admin handlers validate the collection and
+use `ADMIN_BUCKET` only when the viewer is admin.
+
+## 5. Security checklist
+
+- Access on the only public hostname; `workers.dev` and previews disabled.
+- Validate Access JWT in the Worker, not just the email header.
+- Admin check uses exact email match against `ADMIN_EMAIL`.
+- One-time invite tokens: HMAC verified with constant-time compare, expiry
+  checked, consumed atomically via R2 `If-None-Match: *`, consumption is POST
+  only.
+- Guest cookie: HMAC signed, `HttpOnly; Secure; SameSite=Lax`, expiry checked.
+- R2 buckets have no public access.
+- Validate upload size, MIME type, and magic bytes; generate keys server-side.
+- `Cache-Control: private` on authenticated media so edge caches do not serve
+  one user's response to another.
+- Secrets in Wrangler secrets / `.dev.vars`, never in `vars` or source.
+- Add basic security headers and rate limiting on admin write and invite
+  endpoints if needed.
+
+## 6. Implementation phases
+
+1. **Cloudflare foundation:** install Cloudflare adapter + Wrangler, replace
+   static adapter, add `wrangler.jsonc`, create both R2 buckets, `CloudflareEnv`
+   types, verify `marko-run dev` with local R2 and first deploy.
+2. **Access auth:** create Access application and Allow policy (admin +
+   allowlist), configure public path overrides for `/invite/*` and `/guest/*`,
+   implement Access JWT verification, roles, admin guard, dev identity override.
+3. **One-time guest links:** invite token signing, `/invite/:token` confirmation
+   - POST consumption with R2 marker, guest cookie, `/guest` routes and
+     middleware.
+4. **Gallery:** R2 list/pagination service, newest-first keys, public media
+   streaming, gallery page with SSR first page and "Load more" append.
+5. **Admin:** admin layout/UI, JPEG/PNG upload (10 MB max), list/delete/move,
+   invite generator.
+
+## Resolved decisions
+
+1. **Temporary guest UX:** admin-generated one-time link with time-limited guest
+   session; consumed atomically via R2 conditional write; no user database.
+2. **Bucket layout:** two private R2 buckets — `PUBLIC_BUCKET` and
+   `ADMIN_BUCKET`.
+3. **Ordering:** newest first via reverse-timestamp + ULID keys.
+4. **Uploads:** JPEG/PNG only, max 10 MB per file; no Cloudflare Images
+   thumbnails.

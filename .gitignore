@@ -1,5 +1,7 @@
 .DS_Store
 .env
+.dev.vars
+.wrangler
 .vscode/settings.json
 *.log
 dist

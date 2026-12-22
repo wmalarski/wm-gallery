@@ -1,5 +1,6 @@
 allowBuilds:
   esbuild: true
+  workerd: true
 supportedArchitectures:
   cpu:
     - current
@@ -17,3 +18,5 @@ peerDependencyRules:
 minimumReleaseAgeExclude:
   - daisyui@5.7.43
   - "@marko/vite@6.2.1"
+  - miniflare@5.20261217.1
+  - wrangler@4.177.0
