@@ -55,6 +55,8 @@ https://markojs.com/docs/introduction/getting-started.
   `+handler.*`, `+middleware.*`, and `+meta.*`; generated route types live in
   `.marko-run/routes.d.ts`.
 - Component/design-system conventions: `docs/design-system.md`.
+- Error-response conventions: `docs/architecture.md#error-responses` (read
+  before adding or changing responses in route handlers or middleware).
 
 ## Cloudflare development
 

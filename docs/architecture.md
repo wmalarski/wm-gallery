@@ -213,6 +213,36 @@ Local development has no Access in front of it, so use a development-only
 identity override (for example `DEV_AUTH_EMAIL` in `.dev.vars`) that is disabled
 when `ENVIRONMENT === "production"`.
 
+### Error responses
+
+All reusable error-response helpers live in `src/utils/errors/responses.ts`.
+Never return hardcoded HTML strings (for example
+`new Response("<!doctype html>...", { headers: { "content-type": "text/html" } })`)
+from route handlers or middleware. Browser-facing errors must render the shared
+Marko template `src/utils/errors/error-page.marko` through the helpers:
+
+- `unauthorizedResponse(ctx)`, `forbiddenResponse(ctx)`, and
+  `guestExpiredResponse(ctx)` return JSON for API/media paths (`isApiPath`) and
+  a Marko error page otherwise.
+- `errorPageResponse(ctx, status, title, message)` renders the shared error
+  page for any other status, such as `400`/`410` invite errors.
+- `badRequest(error, message)` returns a JSON `400` error response for API
+  handlers.
+- `jsonErrorResponse(status, error, message?)` returns a generic JSON error
+  response with `cache-control: no-store`.
+- `serverNotConfiguredResponse()` returns the JSON `500`
+  `{ error: "server_not_configured" }` response for missing secrets/config.
+
+These helpers use `ctx.render` or `Response.json`, set
+`cache-control: no-store`, and keep API/media paths JSON-only. Do not call
+`Response.json` directly for errors in route handlers, and do not define
+reusable error-response helpers in route files. Route-specific Marko pages
+(such as the invite confirmation page) may be used for page content, but error
+responses must go through the shared error page helpers.
+
+- Helpers set `cache-control: no-store` and require a Marko Run context with
+  `ctx.render`; use the route context directly rather than `new Response(...)`.
+
 ## 3. Data: R2 bucket layout
 
 Two private buckets provide physical isolation between the public and admin
@@ -333,8 +363,8 @@ src/
       routes.ts        # route path checks
   utils/
     errors/
-      error-page.marko # Marko error page template
-      responses.ts     # JSON + Marko auth error responses
+      error-page.marko # shared Marko error page template
+      responses.ts     # JSON + Marko error response helpers
     tokens/
       tokens.ts        # shared JWT token helpers (jose)
   routes/

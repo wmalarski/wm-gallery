@@ -1,17 +1,21 @@
 import { describe, expect, it } from "vite-plus/test";
-import AuthErrorPage from "./error-page.marko";
+import ErrorPage from "./error-page.marko";
 import {
+  badRequest,
+  errorPageResponse,
   forbiddenResponse,
   guestExpiredResponse,
+  jsonErrorResponse,
+  serverNotConfiguredResponse,
   unauthorizedResponse,
-  type AuthResponseContext,
+  type ErrorPageContext,
 } from "./responses";
 
 function createContext(pathname: string) {
   let active = false;
-  let input: Parameters<AuthResponseContext["render"]>[1] | undefined;
+  let input: Parameters<ErrorPageContext["render"]>[1] | undefined;
   let init: ResponseInit | undefined;
-  const ctx: AuthResponseContext = {
+  const ctx: ErrorPageContext & { url: URL } = {
     url: new URL(`https://gallery.example.com${pathname}`),
     render(_template, nextInput, nextInit) {
       active = true;
@@ -40,6 +44,39 @@ function createContext(pathname: string) {
 }
 
 describe("auth error responses", () => {
+  it("builds JSON bad request responses", async () => {
+    const response = badRequest("invalid_lifetime", "Provide a valid lifetime.");
+    expect(response.status).toBe(400);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    await expect(response.json()).resolves.toEqual({
+      error: "invalid_lifetime",
+      message: "Provide a valid lifetime.",
+    });
+  });
+
+  it("builds generic JSON error responses with or without a message", async () => {
+    const withoutMessage = jsonErrorResponse(404, "not_found");
+    expect(withoutMessage.status).toBe(404);
+    expect(withoutMessage.headers.get("cache-control")).toBe("no-store");
+    await expect(withoutMessage.json()).resolves.toEqual({ error: "not_found" });
+
+    const withMessage = jsonErrorResponse(422, "invalid_input", "Input was invalid.");
+    expect(withMessage.status).toBe(422);
+    await expect(withMessage.json()).resolves.toEqual({
+      error: "invalid_input",
+      message: "Input was invalid.",
+    });
+  });
+
+  it("builds server-not-configured responses", async () => {
+    const response = serverNotConfiguredResponse();
+    expect(response.status).toBe(500);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    await expect(response.json()).resolves.toEqual({
+      error: "server_not_configured",
+    });
+  });
+
   it("builds JSON error responses for API paths", async () => {
     const unauthorizedApi = createContext("/admin/api/images");
     const unauthorizedApiResponse = unauthorizedResponse(unauthorizedApi.ctx);
@@ -84,8 +121,28 @@ describe("auth error responses", () => {
     });
   });
 
+  it("renders arbitrary status error pages through the shared template", () => {
+    const gone = createContext("/invite/token");
+    const response = errorPageResponse(
+      gone.ctx,
+      410,
+      "Invite link unavailable",
+      "This invite link has already been used.",
+    );
+    expect(response.status).toBe(410);
+    expect(gone.active).toBe(true);
+    expect(gone.input).toEqual({
+      status: 410,
+      title: "Invite link unavailable",
+      message: "This invite link has already been used.",
+    });
+    expect(gone.init?.headers).toMatchObject({
+      "cache-control": "no-store",
+    });
+  });
+
   it("renders the Marko error page template", async () => {
-    const rendered = await AuthErrorPage.render({
+    const rendered = await ErrorPage.render({
       status: 401,
       title: "Unauthorized",
       message: "Authentication is required to view this page.",

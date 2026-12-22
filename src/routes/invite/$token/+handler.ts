@@ -1,21 +1,17 @@
 import { createGuestSessionCookie } from "@/integration/auth/guest";
 import { consumeInvite, verifyInviteToken } from "@/integration/invites";
+import {
+  errorPageResponse,
+  serverNotConfiguredResponse,
+  type ErrorPageContext,
+} from "@/utils/errors/responses";
 import InvitePage from "./+page.marko";
 
-function inviteErrorResponse(reason: "expired" | "invalid"): Response {
+function inviteErrorResponse(ctx: ErrorPageContext, reason: "expired" | "invalid"): Response {
   const status = reason === "expired" ? 410 : 400;
   const message =
     reason === "expired" ? "This invite link has expired." : "This invite link is invalid.";
-  return new Response(
-    `<!doctype html><html><body><h1>Invite link unavailable</h1><p>${message}</p></body></html>`,
-    {
-      status,
-      headers: {
-        "content-type": "text/html; charset=UTF-8",
-        "cache-control": "no-store",
-      },
-    },
-  );
+  return errorPageResponse(ctx, status, "Invite link unavailable", message);
 }
 
 export const GET = Run.GET(async (ctx, next) => {
@@ -46,27 +42,20 @@ export const POST = Run.POST(async (ctx) => {
   const token = ctx.params.token;
   const verified = await verifyInviteToken(token, env.INVITE_SECRET);
   if (!verified.ok) {
-    return inviteErrorResponse(verified.reason);
+    return inviteErrorResponse(ctx, verified.reason);
   }
 
   if (!env.SESSION_SECRET) {
-    return Response.json(
-      { error: "server_not_configured" },
-      { status: 500, headers: { "cache-control": "no-store" } },
-    );
+    return serverNotConfiguredResponse();
   }
 
   const consumed = await consumeInvite(env.PUBLIC_BUCKET, verified.payload);
   if (!consumed) {
-    return new Response(
-      "<!doctype html><html><body><h1>Invite link unavailable</h1><p>This invite link has already been used.</p></body></html>",
-      {
-        status: 410,
-        headers: {
-          "content-type": "text/html; charset=UTF-8",
-          "cache-control": "no-store",
-        },
-      },
+    return errorPageResponse(
+      ctx,
+      410,
+      "Invite link unavailable",
+      "This invite link has already been used.",
     );
   }
 
