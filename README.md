@@ -13,7 +13,19 @@ pnpm run dev              # marko-run dev (runs in workerd with local R2 state)
 ```
 
 Local binding state is stored in `.wrangler/state`. Local secrets/vars for
-development can be placed in `.dev.vars` (git-ignored).
+development can be placed in `.dev.vars` (git-ignored); see
+`.dev.vars.example`. Copy it and set:
+
+- `ENVIRONMENT=development` so the local identity override is enabled.
+- `DEV_AUTH_EMAIL` to your admin email for admin access (ignored when
+  `ENVIRONMENT=production`).
+- `INVITE_SECRET` and `SESSION_SECRET` for guest invite links/cookies.
+
+Production uses Cloudflare Access in front of the custom domain. Configure
+`ADMIN_EMAIL`, `ACCESS_TEAM_DOMAIN`, and `ACCESS_AUD` in `wrangler.jsonc`, set
+the `INVITE_SECRET` and `SESSION_SECRET` secrets with `wrangler secret put`,
+and add public path overrides for `/invite/*` and `/guest/*` to the Access
+application.
 
 ## Build and deploy
 

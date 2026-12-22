@@ -1,0 +1,12 @@
+# Local-only Wrangler vars/secrets. Copy to .dev.vars (git-ignored).
+
+# Override the production env var so the local auth override is enabled.
+ENVIRONMENT=development
+
+# Optional local identity override (ignored when ENVIRONMENT=production).
+# Set this to ADMIN_EMAIL for admin access during `pnpm run dev`.
+DEV_AUTH_EMAIL=you@example.com
+
+# HMAC keys for one-time invite tokens and guest session cookies.
+INVITE_SECRET=replace-with-a-long-random-local-secret
+SESSION_SECRET=replace-with-a-different-long-random-local-secret

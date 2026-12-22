@@ -12,6 +12,12 @@ declare global {
     interface Env {
       /** Static assets binding supplied by @marko/run-adapter-cloudflare. */
       ASSETS: Fetcher;
+      /** HMAC key for one-time guest invite tokens (Wrangler secret / .dev.vars). */
+      INVITE_SECRET: string;
+      /** HMAC key for the guest session cookie (Wrangler secret / .dev.vars). */
+      SESSION_SECRET: string;
+      /** Local-only dev identity override; ignored when ENVIRONMENT=production. */
+      DEV_AUTH_EMAIL?: string;
     }
   }
 }

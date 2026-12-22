@@ -1,0 +1,25 @@
+import "../../styles/global.css";
+
+export interface Input {
+  status: number;
+  title: string;
+  message: string;
+}
+
+<const/heading=input.status + " " + input.title>
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${heading}</title>
+  </head>
+  <body class="bg-base-200">
+    <main class="container mx-auto flex min-h-screen max-w-md items-center p-6">
+      <ds-card title=heading size="lg">
+        <ds-alert color="error">${input.message}</ds-alert>
+      </ds-card>
+    </main>
+  </body>
+</html>

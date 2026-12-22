@@ -317,10 +317,26 @@ Suggested route files:
 ```
 src/
   env.d.ts
-  lib/
-    auth.ts          # Access JWT verification, guest cookie, roles
-    invites.ts       # sign/verify invite tokens, atomic R2 consumption
-    gallery.ts       # R2 list/get/put/delete, cursor mapping
+  integration/
+    auth/
+      access.ts        # Access viewer resolution + dev override
+      guest.ts         # guest cookie/token create, verify, resolve
+      jwks.ts          # Access JWT/JWKS verification
+      types.ts         # shared auth types
+      viewer.ts        # viewer role mapping + ctx viewer lookup
+    invites/
+      index.ts         # sign/verify invite tokens, atomic R2 consumption
+    gallery/
+      index.ts         # R2 list/get/put/delete, cursor mapping
+  integrations/
+    router/
+      routes.ts        # route path checks
+  utils/
+    errors/
+      error-page.marko # Marko error page template
+      responses.ts     # JSON + Marko auth error responses
+    tokens/
+      tokens.ts        # shared JWT token helpers (jose)
   routes/
     +middleware.ts   # resolve viewer/role on every request
     +page.marko      # gallery (member/admin)
