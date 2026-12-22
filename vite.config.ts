@@ -5,6 +5,20 @@ import cloudflareAdapter from "@marko/run-adapter-cloudflare";
 import tailwindcss from "@tailwindcss/vite";
 import { lazyPlugins } from "vite-plus";
 
+const errorPageTemplate = fileURLToPath(
+  new URL("./src/utils/errors/error-page.marko", import.meta.url),
+);
+
+const adapter = {
+  ...cloudflareAdapter(),
+  // The error page is rendered directly from middleware via `ctx.render`
+  // rather than through a route, so register it as an entry template to get
+  // Marko/Vite asset injection (including the global Tailwind stylesheet).
+  isEntryTemplate({ template }: { template: string; importer: string }) {
+    return template === errorPageTemplate;
+  },
+};
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -23,5 +37,5 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: [".marko-run", "worker-configuration.d.ts"],
   },
-  plugins: lazyPlugins(() => [marko({ adapter: cloudflareAdapter() }), tailwindcss()]),
+  plugins: lazyPlugins(() => [marko({ adapter }), tailwindcss()]),
 });
