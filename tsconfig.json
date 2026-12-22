@@ -1,5 +1,5 @@
 {
-  "include": ["src/**/*", ".marko-run/routes.d.ts"],
+  "include": ["src/**/*", ".storybook/**/*", ".marko-run/routes.d.ts"],
   "compilerOptions": {
     "allowSyntheticDefaultImports": true,
     "lib": ["dom", "ESNext"],

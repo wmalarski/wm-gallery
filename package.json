@@ -9,6 +9,8 @@
     "build": "marko-run build",
     "preview": "marko-run preview",
     "start": "node --enable-source-maps ./dist/index.mjs",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
     "prepare": "vp config"
   },
   "dependencies": {
@@ -22,8 +24,12 @@
     "@marko/run": "^0.11.12",
     "@marko/run-adapter-static": "^2.0.10",
     "@marko/vite": "^6.1.12",
+    "@storybook/addon-docs": "^10.6.11",
+    "@storybook/marko": "^10.1.0",
+    "@storybook/marko-vite": "^5.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.2",
+    "storybook": "^10.6.11",
     "vite-plus": "catalog:"
   },
   "devEngines": {

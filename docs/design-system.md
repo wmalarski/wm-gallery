@@ -6,7 +6,38 @@ Components live in `src/tags/ds-<name>/` and are auto-discovered by Marko as
 - `index.marko` — the component template
 - `<name>.recipe.ts` — styling variants (for example `button.recipe.ts`)
 - `index.test.ts` — tests for the recipe and rendered markup
+- `<name>.stories.ts` — Storybook stories (required, one story file per component, for example `button.stories.ts`)
+- `stories.fixture.marko` — optional story wrapper when stories need body content or named slots
 - `test.fixture.marko` — optional fixture when the test needs body content or slots
+
+## Stories
+
+Every design system component must have a Storybook story file in its component
+folder named `<name>.stories.ts` (for example
+`src/tags/ds-button/button.stories.ts`). A component is not complete until its
+stories exist. Stories are the living documentation and visual review surface
+for the design system.
+
+- Use the `Design System/<Component>` title namespace (for example
+  `Design System/Button`).
+- Use the component's recipe `VariantProps` (and the matching native
+  `Marko.Input<"...">`) to type the story input. Document recipe variants,
+  defaults, content and slots in `argTypes` so Storybook controls match the
+  recipe.
+- Cover the default state and the meaningful recipe variants, states, content
+  and slots. Include at least one story exercising the component's primary
+  visual variants and one covering a non-default state (error, disabled,
+  loading, status, size, etc.).
+- Because Marko 6 body content and named slots must be authored in Marko, add
+  a `stories.fixture.marko` wrapper when a component uses body content or slots.
+  Keep the story `component` metadata pointed at the real
+  `src/tags/ds-<name>/index.marko`, expose simple string/control-friendly inputs
+  on the fixture, and have the story `render` return
+  `{ component: StoryFixture, input: args }`. Components without body
+  content/slots can render directly.
+- Run `vp exec storybook build --disable-telemetry` (or
+  `pnpm run build-storybook`) to verify stories compile; use
+  `pnpm run storybook` for local development.
 
 ## Creating a component
 
@@ -39,6 +70,10 @@ Components live in `src/tags/ds-<name>/` and are auto-discovered by Marko as
 8. Add a recipe file for every component, even when it has only a `base` class.
    File names use kebab-case for folders/tags and camelCase export names, e.g.
    `src/tags/ds-badge/badge.recipe.ts` exports `badgeRecipe`.
+9. Add a required story file for every component at
+   `src/tags/ds-<name>/<name>.stories.ts` covering the component's variants,
+   states, content and slots. Add a `stories.fixture.marko` wrapper when the
+   component has body content or named slots. See the Stories section above.
 
 ## Using a component
 
@@ -63,9 +98,14 @@ Components live in `src/tags/ds-<name>/` and are auto-discovered by Marko as
 ## Testing and validation
 
 - Each component must have `index.test.ts` covering recipe variants/defaults and
-  server-rendered markup (attributes, content/slots, accessibility).
+  server-rendered markup (attributes, content/slots, accessibility), plus the
+  required `<name>.stories.ts` Storybook story file. Missing a story file is a
+  design system violation.
 - Render Marko templates with `await Template.render(input)`; use a
   `test.fixture.marko` file when testing body content or named attr-tag slots.
   `.marko` imports are typed by the ambient declaration in `src/marko.d.ts`.
 - Run `vp test` for tests and `vp check` for formatting, linting, and types
+  before submitting changes.
+- Run `pnpm run build-storybook` (or
+  `vp exec storybook build --disable-telemetry`) to verify all stories compile
   before submitting changes.

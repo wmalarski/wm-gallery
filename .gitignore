@@ -4,4 +4,5 @@
 *.log
 dist
 node_modules
+storybook-static
 Thumbs.db

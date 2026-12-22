@@ -21,6 +21,13 @@ This project is powered by [@marko/run](https://github.com/marko-js/run).
 
 See [docs/design-system.md](docs/design-system.md) for component conventions, recipes, and testing.
 
+## Storybook
+
+Run `pnpm run storybook` to develop design system components in isolation, and
+`pnpm run build-storybook` to build the static Storybook. Every design system
+component must include a `<name>.stories.ts` story file; see
+[docs/design-system.md](docs/design-system.md#stories).
+
 ## Adding Pages
 
 Pages map to the directory structure. You can add additional pages by creating files/directories under `src/routes` with `+page.marko` files. Learn more in the [`@marko/run` docs](https://github.com/marko-js/run/#file-based-routing).

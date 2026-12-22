@@ -1,0 +1,10 @@
+<const/{ content, header, footer, ...rest }=input>
+<ds-card ...rest>
+  <if=header>
+    <@header>${header}</@header>
+  </if>
+  ${content}
+  <if=footer>
+    <@footer>${footer}</@footer>
+  </if>
+</ds-card>

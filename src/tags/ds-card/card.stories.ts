@@ -1,0 +1,102 @@
+import type { Meta, Story } from "@storybook/marko";
+import type { VariantProps } from "tailwind-variants";
+import Card from "./index.marko";
+import CardStory from "./stories.fixture.marko";
+import { cardRecipe } from "./card.recipe";
+
+type CardInput = Marko.Input<"div"> &
+  VariantProps<typeof cardRecipe> & {
+    title?: string;
+    content?: string;
+    header?: string;
+    footer?: string;
+  };
+
+export default {
+  title: "Design System/Card",
+  component: Card,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          "DaisyUI card with optional title, header and footer slots, sizes, orientation and border variants.",
+      },
+    },
+  },
+  argTypes: {
+    content: {
+      control: "text",
+      description: "Card body content.",
+      table: { category: "Content" },
+    },
+    title: {
+      control: "text",
+      description: "Simple title used when no header slot is provided.",
+      table: { category: "Content" },
+    },
+    header: {
+      control: "text",
+      description: "Header section content. Takes precedence over title.",
+      table: { category: "Slots" },
+    },
+    footer: {
+      control: "text",
+      description: "Footer action content.",
+      table: { category: "Slots" },
+    },
+    size: {
+      control: "select",
+      options: ["xs", "sm", "md", "lg", "xl"],
+      description: "Card size.",
+      table: { defaultValue: { summary: "md" } },
+    },
+    orientation: {
+      control: "select",
+      options: ["side"],
+      description: "Horizontal card layout.",
+    },
+    variant: {
+      control: "select",
+      options: ["border", "dash"],
+      description: "Card border style.",
+    },
+  },
+  render: (args) => ({
+    component: CardStory,
+    input: args,
+  }),
+} satisfies Meta<CardInput>;
+
+export const WithTitle: Story<CardInput> = {
+  args: {
+    title: "Project summary",
+    content: "A short description of the project and its current status.",
+  },
+};
+
+export const WithHeaderAndFooter: Story<CardInput> = {
+  args: {
+    header: "Featured",
+    content: "Card body text with a custom header and footer section.",
+    footer: "Updated 5 minutes ago",
+    size: "lg",
+    variant: "border",
+  },
+};
+
+export const Side: Story<CardInput> = {
+  args: {
+    title: "Side card",
+    content: "Card content displayed beside the media area.",
+    orientation: "side",
+    class: "w-96",
+  },
+};
+
+export const Dashed: Story<CardInput> = {
+  args: {
+    title: "Draft",
+    content: "Dashed borders indicate an unfinished or placeholder item.",
+    variant: "dash",
+  },
+};

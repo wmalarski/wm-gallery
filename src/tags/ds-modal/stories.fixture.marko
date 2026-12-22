@@ -1,0 +1,7 @@
+<const/{ content, actions, ...rest }=input>
+<ds-modal ...rest>
+  ${content}
+  <if=actions>
+    <@actions>$!{actions}</@actions>
+  </if>
+</ds-modal>
