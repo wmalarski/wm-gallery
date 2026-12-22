@@ -1,7 +1,7 @@
 import * as v from "valibot";
-import { getViewer } from "../../../../integration/auth/viewer";
-import { createInviteToken, MAX_INVITE_LIFETIME_SECONDS } from "../../../../integration/invites";
-import { forbiddenResponse } from "../../../../utils/errors/responses";
+import { getViewer } from "@/integration/auth/viewer";
+import { createInviteToken, MAX_INVITE_LIFETIME_SECONDS } from "@/integration/invites";
+import { forbiddenResponse } from "@/utils/errors/responses";
 
 const LIFETIME_ALIASES: Record<string, number> = {
   "1h": 60 * 60,

@@ -7,7 +7,7 @@ import {
   MAX_INVITE_LIFETIME_SECONDS,
   verifyInviteToken,
 } from "./index";
-import { signToken } from "../../utils/tokens/tokens";
+import { signToken } from "@/utils/tokens/tokens";
 
 const NOW = Date.UTC(2026, 11, 22, 12, 0, 0);
 const SECRET = "invite-secret";

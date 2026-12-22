@@ -1,4 +1,4 @@
-import { isApiPath } from "../../integration/router/routes";
+import { isApiPath } from "@/integration/router/routes";
 import AuthErrorPage from "./error-page.marko";
 
 export interface AuthResponseContext {

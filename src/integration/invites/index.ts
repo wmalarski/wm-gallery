@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { signToken, verifyToken } from "../../utils/tokens/tokens";
+import { signToken, verifyToken } from "@/utils/tokens/tokens";
 
 export const INVITE_MARKER_PREFIX = "_internal/invites/";
 export const MAX_INVITE_LIFETIME_SECONDS = 30 * 24 * 60 * 60;

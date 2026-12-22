@@ -1,5 +1,5 @@
-import { createGuestSessionCookie } from "../../../integration/auth/guest";
-import { consumeInvite, verifyInviteToken } from "../../../integration/invites";
+import { createGuestSessionCookie } from "@/integration/auth/guest";
+import { consumeInvite, verifyInviteToken } from "@/integration/invites";
 import InvitePage from "./+page.marko";
 
 function inviteErrorResponse(reason: "expired" | "invalid"): Response {

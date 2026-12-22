@@ -1,6 +1,6 @@
 import { parseCookie, stringifySetCookie } from "cookie";
 import * as v from "valibot";
-import { signToken, verifyToken } from "../../utils/tokens/tokens";
+import { signToken, verifyToken } from "@/utils/tokens/tokens";
 import type { AuthEnv, GuestTokenPayload, Viewer } from "./types";
 
 export const GUEST_COOKIE_NAME = "wm_guest";

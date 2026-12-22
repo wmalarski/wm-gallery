@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import marko from "@marko/run/vite";
 import cloudflareAdapter from "@marko/run-adapter-cloudflare";
@@ -5,6 +6,11 @@ import tailwindcss from "@tailwindcss/vite";
 import { lazyPlugins } from "vite-plus";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
   staged: {
     "*": "",
   },

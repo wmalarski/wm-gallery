@@ -1,11 +1,11 @@
-import { resolveAccessViewer } from "../integration/auth/access";
-import { resolveGuestViewer } from "../integration/auth/guest";
-import { isAdminPath, isGuestPath, isInvitePath } from "../integration/router/routes";
+import { resolveAccessViewer } from "@/integration/auth/access";
+import { resolveGuestViewer } from "@/integration/auth/guest";
+import { isAdminPath, isGuestPath, isInvitePath } from "@/integration/router/routes";
 import {
   forbiddenResponse,
   guestExpiredResponse,
   unauthorizedResponse,
-} from "../utils/errors/responses";
+} from "@/utils/errors/responses";
 
 /**
  * Resolves the viewer for every request and enforces the Access/guest split.
