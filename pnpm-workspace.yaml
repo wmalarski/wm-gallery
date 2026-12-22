@@ -16,3 +16,4 @@ peerDependencyRules:
     vite: "*"
 minimumReleaseAgeExclude:
   - daisyui@5.7.43
+  - "@marko/vite@6.2.1"

@@ -201,8 +201,8 @@ importers:
         specifier: ^2.0.13
         version: 2.0.13(@marko/run@0.11.21(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(marko@6.5.8)(yaml@2.9.1))(supports-color@10.2.2)
       '@marko/vite':
-        specifier: ^6.2.0
-        version: 6.2.0(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: ^6.2.1
+        version: 6.2.1(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@storybook/addon-docs':
         specifier: ^10.6.11
         version: 10.6.11(@types/react@19.3.4)(storybook@10.6.11(@types/react@19.3.4)(react@19.3.1)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
@@ -463,8 +463,8 @@ packages:
     peerDependencies:
       marko: 5 - 6
 
-  '@marko/vite@6.2.0':
-    resolution: {integrity: sha512-FcQwe1+Q0OyY3fheS7w6Dfpi5BdPoMwcSqRw/wRI9pxO2tKO2lhB96m20rSwMFB5FICh3b/+L4LOFT1gDPIGhw==}
+  '@marko/vite@6.2.1':
+    resolution: {integrity: sha512-ek7UD37tFXQhWaXFI7Jj9+xKusP0CYJ29cictJhQBnBbKyF+ModQ1Mr5OpWHju2zP7CI9An1KhNVRuuB18DbOg==}
     peerDependencies:
       '@marko/compiler': ^5
       vite: ^8
@@ -2585,7 +2585,7 @@ snapshots:
     dependencies:
       '@marko/compiler': 5.45.0
       '@marko/run-explorer': 2.0.5(@marko/run@0.11.21(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(marko@6.5.8)(yaml@2.9.1))
-      '@marko/vite': 6.2.0(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@marko/vite': 6.2.1(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@remix-run/form-data-parser': 0.17.6
       '@standard-schema/spec': 1.1.0
       browserslist: 4.29.0
@@ -2627,7 +2627,7 @@ snapshots:
       - vue-tsc
       - yaml
 
-  '@marko/vite@6.2.0(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@marko/vite@6.2.1(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@chialab/estransform': 0.20.1
       '@marko/compiler': 5.45.0
@@ -2970,7 +2970,7 @@ snapshots:
   '@storybook/marko-vite@5.0.0(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(storybook@10.6.11(@types/react@19.3.4)(react@19.3.1)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@marko/compiler': 5.45.0
-      '@marko/vite': 6.2.0(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@marko/vite': 6.2.1(@marko/compiler@5.45.0)(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@storybook/builder-vite': 10.6.11(@voidzero-dev/vite-plus-core@8.4.4001(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(storybook@10.6.11(@types/react@19.3.4)(react@19.3.1)(vite-plus@1.11.1(@types/node@26.6.12)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
     transitivePeerDependencies:
       - storybook

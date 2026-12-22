@@ -10,16 +10,20 @@ Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.de
 
 `vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
 
+## Imports
+
+Import `defineConfig` from `vite-plus` in `vite.config.ts`. Import test APIs from `vite-plus/test`, for example `import { describe, expect, it } from 'vite-plus/test'`, not from `vitest`. A single `vite-plus` install provides them.
+
+## Running Scripts
+
+Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./scripts/seed.ts --dry-run`. It handles enums, decorators, JSX, and tsconfig `paths`, so do not add `tsx` or `ts-node` to run scripts. `vpx --watch <file>` reruns the file when a file it uses changes, in place of `tsx watch`. `vp node <file>` runs plain Node.js.
+
 ## Tool Versions
 
 Run `vp toolchain` to show versions and relationships in the active Vite+
 release. Add a tool name to select part of the graph. For example, run
 `vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use
 `vp why <package>` to show the package-manager dependency graph.
-
-## Project Docs
-
-- [Design system conventions](docs/design-system.md)
 
 ## Review Checklist
 
@@ -29,3 +33,25 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+## Marko development
+
+This is a Marko 6 (Tags API) + Marko Run project. Use the project skill at
+`.opencode/skills/marko/SKILL.md` (OpenCode skill ID `marko`) for collected
+Marko guidance, references, and links to the official docs:
+https://markojs.com/docs/introduction/getting-started.
+
+- Read the agent cheat sheets shipped with the installed packages before
+  editing templates or routes:
+  - `node_modules/marko/cheatsheet.md`
+  - `node_modules/@marko/run/cheatsheet.md`
+- Marko compiler and route errors append
+  `Fix guide: READ .../cheatsheet.md before writing a fix.` when a coding agent
+  is detected (`AI_AGENT`, e.g. `opencode`, plus Claude/Cursor/Gemini/Codex
+  markers). Override with `MARKO_AGENT_FIX_GUIDE=1` or `0`.
+- `tsc` skips `.marko` files; use `mtc` from `@marko/type-check` for template
+  type checking (e.g. `pnpm dlx --package=@marko/type-check@3.4.2 mtc`).
+- Marko Run routes live in `src/routes/` using `+page.marko`, `+layout.marko`,
+  `+handler.*`, `+middleware.*`, and `+meta.*`; generated route types live in
+  `.marko-run/routes.d.ts`.
+- Component/design-system conventions: `docs/design-system.md`.
