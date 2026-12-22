@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { getViewer } from "../../../../integration/auth/viewer";
 import { createInviteToken, MAX_INVITE_LIFETIME_SECONDS } from "../../../../integration/invites";
 import { forbiddenResponse } from "../../../../utils/errors/responses";
@@ -11,51 +12,56 @@ const LIFETIME_ALIASES: Record<string, number> = {
   "7 days": 7 * 24 * 60 * 60,
 };
 
-function parseLifetimeSeconds(input: Record<string, unknown>): number | null {
-  const raw = input.lifetimeSeconds ?? input.expiresInSeconds ?? input.lifetime;
+const jsonObjectSchema = v.custom<Record<string, unknown>>(
+  (value) => typeof value === "object" && value !== null && !Array.isArray(value),
+  "Expected a JSON object",
+);
 
-  let seconds: number | null = null;
-  if (typeof raw === "number") {
-    seconds = raw;
-  } else if (typeof raw === "string") {
-    const normalized = raw.trim().toLowerCase();
-    seconds = LIFETIME_ALIASES[normalized] ?? null;
-    if (seconds === null && /^\d+$/.test(normalized)) {
-      seconds = Number(normalized);
-    }
-  }
+const inviteLifetimeSchema = v.union([
+  v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_INVITE_LIFETIME_SECONDS)),
+  v.pipe(
+    v.string(),
+    v.trim(),
+    v.toLowerCase(),
+    v.transform((value) =>
+      Object.hasOwn(LIFETIME_ALIASES, value)
+        ? LIFETIME_ALIASES[value]
+        : /^\d+$/.test(value)
+          ? Number(value)
+          : 0,
+    ),
+    v.number(),
+    v.integer(),
+    v.minValue(1),
+    v.maxValue(MAX_INVITE_LIFETIME_SECONDS),
+  ),
+]);
 
-  if (
-    seconds === null ||
-    !Number.isInteger(seconds) ||
-    seconds <= 0 ||
-    seconds > MAX_INVITE_LIFETIME_SECONDS
-  ) {
-    return null;
-  }
-  return seconds;
+function badRequest(error: string, message: string): Response {
+  return Response.json(
+    { error, message },
+    { status: 400, headers: { "cache-control": "no-store" } },
+  );
 }
 
 export const POST = Run.POST(
   {
     json(value: unknown) {
-      if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        throw Response.json(
-          { error: "invalid_request", message: "Expected a JSON object" },
-          { status: 400, headers: { "cache-control": "no-store" } },
+      const body = v.safeParse(jsonObjectSchema, value);
+      if (!body.success) {
+        throw badRequest("invalid_request", "Expected a JSON object");
+      }
+
+      const raw =
+        body.output.lifetimeSeconds ?? body.output.expiresInSeconds ?? body.output.lifetime;
+      const lifetime = v.safeParse(inviteLifetimeSchema, raw);
+      if (!lifetime.success) {
+        throw badRequest(
+          "invalid_lifetime",
+          "Provide lifetimeSeconds (up to 30 days) or lifetime (1h, 24h, 7d).",
         );
       }
-      const lifetimeSeconds = parseLifetimeSeconds(value as Record<string, unknown>);
-      if (lifetimeSeconds === null) {
-        throw Response.json(
-          {
-            error: "invalid_lifetime",
-            message: "Provide lifetimeSeconds (up to 30 days) or lifetime (1h, 24h, 7d).",
-          },
-          { status: 400, headers: { "cache-control": "no-store" } },
-        );
-      }
-      return { lifetimeSeconds };
+      return { lifetimeSeconds: lifetime.output };
     },
   },
   async (ctx) => {

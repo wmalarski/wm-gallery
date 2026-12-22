@@ -1,6 +1,6 @@
 import { resolveAccessViewer } from "../integration/auth/access";
 import { resolveGuestViewer } from "../integration/auth/guest";
-import { isAdminPath, isGuestPath, isInvitePath } from "../integrations/router/routes";
+import { isAdminPath, isGuestPath, isInvitePath } from "../integration/router/routes";
 import {
   forbiddenResponse,
   guestExpiredResponse,

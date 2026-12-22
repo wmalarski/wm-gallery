@@ -22,6 +22,7 @@
     "marko": "^6.5.8",
     "tailwind-variants": "^4.1.0",
     "tailwindcss": "^4.3.5",
+    "valibot": "^1.6.0",
     "vite": "catalog:"
   },
   "devDependencies": {

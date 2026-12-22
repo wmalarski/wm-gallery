@@ -1,24 +1,16 @@
 import { parseCookie, stringifySetCookie } from "cookie";
+import * as v from "valibot";
 import { signToken, verifyToken } from "../../utils/tokens/tokens";
 import type { AuthEnv, GuestTokenPayload, Viewer } from "./types";
 
 export const GUEST_COOKIE_NAME = "wm_guest";
 
-function isValidGuestPayload(value: unknown): value is GuestTokenPayload {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const payload = value as Record<string, unknown>;
-  return (
-    payload.typ === "guest" &&
-    typeof payload.jti === "string" &&
-    /^[A-Za-z0-9_-]{16,64}$/.test(payload.jti) &&
-    typeof payload.iat === "number" &&
-    Number.isFinite(payload.iat) &&
-    typeof payload.exp === "number" &&
-    Number.isFinite(payload.exp)
-  );
-}
+const guestTokenPayloadSchema = v.object({
+  typ: v.literal("guest"),
+  jti: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{16,64}$/)),
+  iat: v.pipe(v.number(), v.finite()),
+  exp: v.pipe(v.number(), v.finite()),
+});
 
 export async function verifyGuestToken(
   token: string,
@@ -26,14 +18,18 @@ export async function verifyGuestToken(
   nowMs = Date.now(),
 ): Promise<GuestTokenPayload | null> {
   const verification = await verifyToken<unknown>(token, secret, nowMs);
-  if (!verification.ok || !isValidGuestPayload(verification.payload)) {
+  if (!verification.ok) {
+    return null;
+  }
+  const parsed = v.safeParse(guestTokenPayloadSchema, verification.payload);
+  if (!parsed.success) {
     return null;
   }
   const nowSeconds = Math.floor(nowMs / 1000);
-  if (verification.payload.exp <= nowSeconds) {
+  if (parsed.output.exp <= nowSeconds) {
     return null;
   }
-  return verification.payload;
+  return parsed.output;
 }
 
 export async function createGuestSessionCookie(

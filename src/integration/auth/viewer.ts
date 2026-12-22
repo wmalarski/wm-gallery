@@ -1,4 +1,11 @@
+import * as v from "valibot";
 import type { Viewer } from "./types";
+
+const viewerSchema = v.object({
+  role: v.picklist(["admin", "member", "guest"]),
+  email: v.optional(v.string()),
+  jti: v.optional(v.string()),
+});
 
 export function viewerFromEmail(email: string, adminEmail: string): Viewer {
   return {
@@ -8,13 +15,6 @@ export function viewerFromEmail(email: string, adminEmail: string): Viewer {
 }
 
 export function getViewer(ctx: { data?: Record<string, unknown> }): Viewer | null {
-  const viewer = ctx.data?.viewer;
-  if (typeof viewer !== "object" || viewer === null) {
-    return null;
-  }
-  const candidate = viewer as Partial<Viewer>;
-  if (candidate.role !== "admin" && candidate.role !== "member" && candidate.role !== "guest") {
-    return null;
-  }
-  return candidate as Viewer;
+  const parsed = v.safeParse(viewerSchema, ctx.data?.viewer);
+  return parsed.success ? parsed.output : null;
 }

@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { signToken, verifyToken } from "../../utils/tokens/tokens";
 
 export const INVITE_MARKER_PREFIX = "_internal/invites/";
@@ -14,22 +15,22 @@ export type InviteVerification =
   | { ok: true; payload: InvitePayload }
   | { ok: false; reason: "expired" | "invalid" };
 
-function isValidInvitePayload(value: unknown): value is InvitePayload {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const payload = value as Record<string, unknown>;
-  return (
-    payload.typ === "invite" &&
-    typeof payload.jti === "string" &&
-    /^[A-Za-z0-9_-]{16,64}$/.test(payload.jti) &&
-    typeof payload.iat === "number" &&
-    Number.isFinite(payload.iat) &&
-    typeof payload.exp === "number" &&
-    Number.isFinite(payload.exp) &&
-    payload.exp > payload.iat
-  );
-}
+const invitePayloadSchema = v.pipe(
+  v.object({
+    typ: v.literal("invite"),
+    jti: v.pipe(v.string(), v.regex(/^[A-Za-z0-9_-]{16,64}$/)),
+    iat: v.pipe(v.number(), v.finite()),
+    exp: v.pipe(v.number(), v.finite()),
+  }),
+  v.check((payload) => payload.exp > payload.iat, "Invite expiry must be after issue time"),
+);
+
+const inviteLifetimeSchema = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(1),
+  v.maxValue(MAX_INVITE_LIFETIME_SECONDS),
+);
 
 export interface CreatedInvite {
   token: string;
@@ -41,11 +42,7 @@ export async function createInviteToken(
   expiresInSeconds: number,
   nowMs = Date.now(),
 ): Promise<CreatedInvite> {
-  if (
-    !Number.isInteger(expiresInSeconds) ||
-    expiresInSeconds <= 0 ||
-    expiresInSeconds > MAX_INVITE_LIFETIME_SECONDS
-  ) {
+  if (!v.safeParse(inviteLifetimeSchema, expiresInSeconds).success) {
     throw new RangeError(
       `Invite lifetime must be between 1 and ${MAX_INVITE_LIFETIME_SECONDS} seconds`,
     );
@@ -71,11 +68,12 @@ export async function verifyInviteToken(
   if (!verification.ok) {
     return { ok: false, reason: verification.reason };
   }
-  if (!isValidInvitePayload(verification.payload)) {
+  const parsed = v.safeParse(invitePayloadSchema, verification.payload);
+  if (!parsed.success) {
     return { ok: false, reason: "invalid" };
   }
 
-  return { ok: true, payload: verification.payload };
+  return { ok: true, payload: parsed.output };
 }
 
 export function inviteMarkerKey(jti: string): string {

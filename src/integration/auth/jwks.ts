@@ -1,4 +1,5 @@
 import { createRemoteJWKSet, customFetch, jwtVerify } from "jose";
+import * as v from "valibot";
 
 const JWKS_CACHE_MAX_AGE_MS = 60 * 60 * 1000;
 const jwksCache = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
@@ -64,29 +65,17 @@ export async function verifyAccessJwt(
       requiredClaims: ["exp", "email"],
     });
 
-    if (
-      payload.iat !== undefined &&
-      (typeof payload.iat !== "number" ||
-        !Number.isFinite(payload.iat) ||
-        payload.iat > nowSeconds + 60)
-    ) {
-      return null;
-    }
-    if (
-      payload.nbf !== undefined &&
-      (typeof payload.nbf !== "number" ||
-        !Number.isFinite(payload.nbf) ||
-        payload.nbf > nowSeconds + 60)
-    ) {
+    const accessClaimsSchema = v.object({
+      email: v.pipe(v.string(), v.trim(), v.minLength(1)),
+      iat: v.optional(v.pipe(v.number(), v.finite(), v.maxValue(nowSeconds + 60))),
+      nbf: v.optional(v.pipe(v.number(), v.finite(), v.maxValue(nowSeconds + 60))),
+    });
+    const parsed = v.safeParse(accessClaimsSchema, payload);
+    if (!parsed.success) {
       return null;
     }
 
-    const email = typeof payload.email === "string" ? payload.email.trim() : "";
-    if (!email) {
-      return null;
-    }
-
-    return { email };
+    return { email: parsed.output.email };
   } catch {
     return null;
   }
