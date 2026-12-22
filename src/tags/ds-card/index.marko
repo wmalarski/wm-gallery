@@ -1,0 +1,37 @@
+import { cardRecipe } from "./card.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"div"> &
+  VariantProps<typeof cardRecipe> & {
+    title?: string;
+    content?: Marko.Body;
+    header?: Marko.AttrTag<{ content: Marko.Body }>;
+    footer?: Marko.AttrTag<{ content: Marko.Body }>;
+  };
+
+<const/{ title, size, variant, orientation, header, footer, content, class: className, ...rest }=input>
+<const/cardClass=cardRecipe({
+  class: className as string,
+  orientation,
+  size,
+  variant,
+})>
+
+<div ...rest class=cardClass>
+  <div class="card-body">
+    <if=header>
+      <header>
+        <${header.content}/>
+      </header>
+    </if>
+    <else if=title>
+      <h2 class="card-title">${title}</h2>
+    </else>
+    <${content}/>
+    <if=footer>
+      <footer class="card-actions justify-end">
+        <${footer.content}/>
+      </footer>
+    </if>
+  </div>
+</div>

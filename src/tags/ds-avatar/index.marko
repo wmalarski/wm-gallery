@@ -1,0 +1,29 @@
+import { avatarRecipe } from "./avatar.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Omit<Marko.Input<"div">, "size"> &
+  VariantProps<typeof avatarRecipe> & {
+    src?: string;
+    alt?: string;
+    initials?: string;
+  };
+
+<const/{ src, alt, initials, size, status, class: className, ...rest }=input>
+<const/avatarClass=avatarRecipe({
+  class: className as string,
+  size,
+  status,
+})>
+
+<div ...rest class=[avatarClass, !src && "avatar-placeholder"]>
+  <div class="h-full w-full overflow-hidden rounded-full bg-base-300">
+    <if=src>
+      <img src=src alt=alt ?? "" class="h-full w-full object-cover">
+    </if>
+    <else>
+      <span class="flex h-full w-full items-center justify-center text-sm font-medium text-base-content">
+        ${initials ?? alt ?? ""}
+      </span>
+    </else>
+  </div>
+</div>

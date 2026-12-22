@@ -1,0 +1,23 @@
+import { alertRecipe } from "./alert.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"div"> &
+  VariantProps<typeof alertRecipe> & {
+    icon?: string;
+    content?: Marko.Body;
+  };
+
+<const/{ icon, color, orientation, variant, content, class: className, ...rest }=input>
+<const/alertClass=alertRecipe({
+  class: className as string,
+  color,
+  orientation,
+  variant,
+})>
+
+<div ...rest role="alert" class=alertClass>
+  <if=icon>
+    <span aria-hidden="true">${icon}</span>
+  </if>
+  <${content}/>
+</div>

@@ -1,0 +1,19 @@
+import { badgeRecipe } from "./badge.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"span"> &
+  VariantProps<typeof badgeRecipe> & {
+    content?: Marko.Body;
+  };
+
+<const/{ size, color, variant, content, class: className, ...rest }=input>
+<const/badgeClass=badgeRecipe({
+  class: className as string,
+  color,
+  size,
+  variant,
+})>
+
+<span ...rest class=badgeClass>
+  <${content}/>
+</span>

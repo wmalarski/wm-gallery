@@ -1,0 +1,34 @@
+import { selectRecipe } from "./select.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Omit<Marko.Input<"select">, "size"> &
+  VariantProps<typeof selectRecipe> & {
+    label?: string;
+    hint?: string;
+    error?: string;
+    content?: Marko.Body;
+  };
+
+<const/{ label, hint, error, content, size, color, variant, class: className, ...rest }=input>
+<const/resolvedColor=error ? "error" : color>
+<const/selectClass=selectRecipe({
+  class: className as string,
+  color: resolvedColor,
+  size,
+  variant,
+})>
+
+<label class="flex w-full flex-col gap-1.5">
+  <if=label>
+    <span class="text-sm font-medium text-base-content">${label}</span>
+  </if>
+  <select ...rest class=selectClass aria-invalid=(error ? "true" : undefined)>
+    <${content}/>
+  </select>
+  <if=error>
+    <span class="text-sm text-error">${error}</span>
+  </if>
+  <else if=hint>
+    <span class="text-sm text-base-content/60">${hint}</span>
+  </else>
+</label>

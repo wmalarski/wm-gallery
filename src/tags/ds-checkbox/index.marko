@@ -1,0 +1,21 @@
+import { checkboxRecipe } from "./checkbox.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Omit<Marko.Input<"input">, "size" | "type"> &
+  VariantProps<typeof checkboxRecipe> & {
+    label?: string;
+  };
+
+<const/{ label, size, color, class: className, ...rest }=input>
+<const/checkboxClass=checkboxRecipe({
+  class: className as string,
+  color,
+  size,
+})>
+
+<label class="label cursor-pointer justify-start gap-2">
+  <input type="checkbox" ...rest class=checkboxClass>
+  <if=label>
+    <span class="label-text">${label}</span>
+  </if>
+</label>

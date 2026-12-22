@@ -1,0 +1,71 @@
+# Design system conventions
+
+Components live in `src/tags/ds-<name>/` and are auto-discovered by Marko as
+`<ds-name>`. Each component folder contains:
+
+- `index.marko` — the component template
+- `<name>.recipe.ts` — styling variants (for example `button.recipe.ts`)
+- `index.test.ts` — tests for the recipe and rendered markup
+- `test.fixture.marko` — optional fixture when the test needs body content or slots
+
+## Creating a component
+
+1. Use `daisyUI` component classes as the base and Tailwind utilities for layout,
+   spacing, and responsive behavior. Avoid custom CSS when a daisyUI class exists.
+2. Define all visual variants in the separate `<name>.recipe.ts` file using
+   `tv()` from `tailwind-variants`. Put shared daisyUI/Tailwind classes in
+   `base`, allowed values in `variants`, and sensible defaults in
+   `defaultVariants`. Do not build variant class strings inside `index.marko`.
+3. Type the component with `VariantProps<typeof <name>Recipe>` and extend the
+   matching native Marko input type (`Marko.Input<"button">`, `<"input">`, etc.).
+   Omit native attributes that conflict with variant names, such as `size`.
+4. Destructure recipe props and custom props from `input`, then spread the
+   remaining native attributes onto the root element. Pass a caller-supplied
+   `class` through the recipe's `class` option so `tailwind-variants` merges it
+   with variant classes:
+   ```marko
+   <const/{ size, color, class: className, ...rest }=input>
+   <const/rootClass=myRecipe({ class: className as string, size, color })>
+   <div ...rest class=rootClass>...</div>
+   ```
+5. Use native elements and attributes whenever possible. Keep accessibility
+   built in (labels, `role`, `aria-*`, semantic tags) and forward events,
+   `disabled`, `name`, `placeholder`, and other native attributes via `...rest`.
+6. Use Marko 6 syntax: `<const/...>`, `<if=...>`, `<${input.content}/>` for body
+   content, and attr tags (`<@header>`) typed with `Marko.AttrTag` for named
+   slots. Do not use Marko 5 `renderBody` or `input.renderBody`.
+7. Keep markup simple and composable. Prefer content/slots over hard-coded copy
+   and expose small props such as `label`, `hint`, `error`, `title`, or `actions`.
+8. Add a recipe file for every component, even when it has only a `base` class.
+   File names use kebab-case for folders/tags and camelCase export names, e.g.
+   `src/tags/ds-badge/badge.recipe.ts` exports `badgeRecipe`.
+
+## Using a component
+
+- Import is automatic; render `<ds-button color="primary" size="lg">Save</ds-button>`.
+- Pass variant props directly (`color`, `size`, `variant`, etc.) and native
+  attributes as usual. Use `class` for occasional Tailwind overrides; do not
+  re-create variant styles in route or feature templates.
+- Prefer daisyUI semantic colors (`primary`, `secondary`, `accent`, `info`,
+  `success`, `warning`, `error`) over hard-coded Tailwind colors.
+- For body content use children; for named sections use attr tags:
+  ```marko
+  <ds-card title="Summary" size="lg">Body content</ds-card>
+  <ds-card>
+    <@header><h2>Header</h2></@header>
+    Body content
+    <@footer><ds-button size="sm">Save</ds-button></@footer>
+  </ds-card>
+  ```
+- Keep component-specific behavior in `index.marko`; keep only visual class
+  mappings in the recipe file.
+
+## Testing and validation
+
+- Each component must have `index.test.ts` covering recipe variants/defaults and
+  server-rendered markup (attributes, content/slots, accessibility).
+- Render Marko templates with `await Template.render(input)`; use a
+  `test.fixture.marko` file when testing body content or named attr-tag slots.
+  `.marko` imports are typed by the ambient declaration in `src/marko.d.ts`.
+- Run `vp test` for tests and `vp check` for formatting, linting, and types
+  before submitting changes.

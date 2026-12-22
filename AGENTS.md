@@ -17,6 +17,10 @@ release. Add a tool name to select part of the graph. For example, run
 `vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use
 `vp why <package>` to show the package-manager dependency graph.
 
+## Project Docs
+
+- [Design system conventions](docs/design-system.md)
+
 ## Review Checklist
 
 - [ ] Run `vp install` after pulling remote changes and before getting started.
