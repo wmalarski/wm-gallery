@@ -7,6 +7,14 @@ import {
 } from "@/utils/errors/responses";
 import InvitePage from "./+page.marko";
 
+// Shared by the valid and error renders; the error branch uses ctx.render, so
+// its mutated ctx.data is not included in next()'s inferred data type.
+type InvitePageData = {
+  valid: boolean;
+  expiresAt: number;
+  reason?: "expired" | "invalid";
+};
+
 function inviteErrorResponse(ctx: ErrorPageContext, reason: "expired" | "invalid"): Response {
   const status = reason === "expired" ? 410 : 400;
   const message =
@@ -31,10 +39,11 @@ export const GET = Run.GET(async (ctx, next) => {
     );
   }
 
-  return next({
+  const data: InvitePageData = {
     valid: true,
     expiresAt: verified.payload.exp * 1000,
-  });
+  };
+  return next(data);
 });
 
 export const POST = Run.POST(async (ctx) => {

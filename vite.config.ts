@@ -23,10 +23,5 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: [".marko-run", "worker-configuration.d.ts"],
   },
-  plugins: lazyPlugins(() => [
-    marko({
-      adapter: cloudflareAdapter(),
-    }),
-    tailwindcss(),
-  ]),
+  plugins: lazyPlugins(() => [marko({ adapter: cloudflareAdapter() }), tailwindcss()]),
 });
