@@ -1,6 +1,6 @@
 # Design system conventions
 
-Components live in `src/tags/ds-<name>/` and are auto-discovered by Marko as
+Components live in `src/tags/design-system/ds-<name>/` and are auto-discovered by Marko as
 `<ds-name>`. Each component folder contains:
 
 - `index.marko` — the component template
@@ -14,7 +14,7 @@ Components live in `src/tags/ds-<name>/` and are auto-discovered by Marko as
 
 Every design system component must have a Storybook story file in its component
 folder named `<name>.stories.ts` (for example
-`src/tags/ds-button/button.stories.ts`). A component is not complete until its
+`src/tags/design-system/ds-button/button.stories.ts`). A component is not complete until its
 stories exist. Stories are the living documentation and visual review surface
 for the design system.
 
@@ -31,7 +31,7 @@ for the design system.
 - Because Marko 6 body content and named slots must be authored in Marko, add
   a `stories.fixture.marko` wrapper when a component uses body content or slots.
   Keep the story `component` metadata pointed at the real
-  `src/tags/ds-<name>/index.marko`, expose simple string/control-friendly inputs
+  `src/tags/design-system/ds-<name>/index.marko`, expose simple string/control-friendly inputs
   on the fixture, and have the story `render` return
   `{ component: StoryFixture, input: args }`. Components without body
   content/slots can render directly.
@@ -42,7 +42,7 @@ for the design system.
 ## Creating a component
 
 Before building a component or styling a raw HTML control, first check the
-existing design system components in `src/tags/ds-*` and compose them instead
+existing design system components in `src/tags/design-system/ds-*` and compose them instead
 of duplicating daisyUI classes. For example, use `<ds-select>` rather than
 styling a raw `<select>`, and `<ds-button>` rather than styling a raw `<button>`.
 Only create a new component when the design system lacks the needed capability.
@@ -75,9 +75,9 @@ Only create a new component when the design system lacks the needed capability.
    and expose small props such as `label`, `hint`, `error`, `title`, or `actions`.
 8. Add a recipe file for every component, even when it has only a `base` class.
    File names use kebab-case for folders/tags and camelCase export names, e.g.
-   `src/tags/ds-badge/badge.recipe.ts` exports `badgeRecipe`.
+   `src/tags/design-system/ds-badge/badge.recipe.ts` exports `badgeRecipe`.
 9. Add a required story file for every component at
-   `src/tags/ds-<name>/<name>.stories.ts` covering the component's variants,
+   `src/tags/design-system/ds-<name>/<name>.stories.ts` covering the component's variants,
    states, content and slots. Add a `stories.fixture.marko` wrapper when the
    component has body content or named slots. See the Stories section above.
 

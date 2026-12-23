@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vite-plus/test";
-import { m } from "@/integration/paraglide/messages";
-import { paraglideMiddleware } from "@/integration/paraglide/server";
-import { getLocale } from "@/integration/paraglide/runtime";
+import { m } from "@/integrations/paraglide/messages";
+import { paraglideMiddleware } from "@/integrations/paraglide/server";
+import { getLocale } from "@/integrations/paraglide/runtime";
 import { formatDateTime } from "@/utils/i18n";
 
 function messageKeys(locale: string): string[] {

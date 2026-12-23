@@ -1,11 +1,11 @@
-import { getViewer } from "@/integration/auth/viewer";
+import { getViewer } from "@/integrations/auth/viewer";
 import {
   ADMIN_COLLECTION,
   listImages,
   PUBLIC_COLLECTION,
   type Collection,
-} from "@/integration/gallery";
-import { parseListImagesQuery } from "@/integration/gallery/query";
+} from "@/integrations/gallery";
+import { parseListImagesQuery } from "@/integrations/gallery/query";
 import {
   badRequest,
   jsonForbiddenResponse,

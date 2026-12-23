@@ -1,6 +1,6 @@
-import { createGuestSessionCookie } from "@/integration/auth/guest";
-import { consumeInvite, verifyInviteToken } from "@/integration/invites";
-import { m } from "@/integration/paraglide/messages";
+import { createGuestSessionCookie } from "@/integrations/auth/guest";
+import { consumeInvite, verifyInviteToken } from "@/integrations/invites";
+import { m } from "@/integrations/paraglide/messages";
 import {
   errorPageResponse,
   serverNotConfiguredResponse,

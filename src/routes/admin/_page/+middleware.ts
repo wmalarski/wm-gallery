@@ -1,4 +1,4 @@
-import { resolveAccessViewer } from "@/integration/auth/access";
+import { resolveAccessViewer } from "@/integrations/auth/access";
 import { forbiddenResponse, unauthorizedResponse } from "@/utils/errors/responses";
 
 export default Run.ALL(async (ctx, next) => {

@@ -1,4 +1,4 @@
-import { paraglideMiddleware } from "@/integration/paraglide/server";
+import { paraglideMiddleware } from "@/integrations/paraglide/server";
 
 /**
  * Runs the request chain inside Paraglide's request-scoped locale context so

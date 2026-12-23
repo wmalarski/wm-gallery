@@ -351,7 +351,7 @@ Suggested route files:
 ```
 src/
   env.d.ts
-  integration/
+  integrations/
     auth/
       access.ts        # Access viewer resolution + dev override
       guest.ts         # guest cookie/token create, verify, resolve
@@ -362,9 +362,11 @@ src/
       index.ts         # sign/verify invite tokens, atomic R2 consumption
     gallery/
       index.ts         # R2 list/get/put/delete, cursor mapping
-  integrations/
     router/
       routes.ts        # route path checks
+  tags/
+    design-system/
+      ds-<name>/       # design system components
   utils/
     errors/
       error-page.marko # shared Marko error page template

@@ -1,6 +1,6 @@
 import * as v from "valibot";
-import { getViewer } from "@/integration/auth/viewer";
-import { createInviteToken, MAX_INVITE_LIFETIME_SECONDS } from "@/integration/invites";
+import { getViewer } from "@/integrations/auth/viewer";
+import { createInviteToken, MAX_INVITE_LIFETIME_SECONDS } from "@/integrations/invites";
 import {
   badRequest,
   jsonForbiddenResponse,

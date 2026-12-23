@@ -1,5 +1,5 @@
-import { getViewer } from "@/integration/auth/viewer";
-import { createImageResponse } from "@/integration/gallery/serve";
+import { getViewer } from "@/integrations/auth/viewer";
+import { createImageResponse } from "@/integrations/gallery/serve";
 import { jsonGuestExpiredResponse } from "@/utils/errors/responses";
 
 export const GET = Run.GET(async (ctx) => {

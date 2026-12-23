@@ -1,4 +1,4 @@
-import { getLocale, type Locale } from "@/integration/paraglide/runtime";
+import { getLocale, type Locale } from "@/integrations/paraglide/runtime";
 
 export function formatDateTime(timestampMs: number, locale: Locale = getLocale()): string {
   return new Intl.DateTimeFormat(locale, {

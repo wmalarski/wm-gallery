@@ -56,10 +56,10 @@ https://markojs.com/docs/introduction/getting-started.
   `.marko-run/routes.d.ts`.
 - Component/design-system conventions: `docs/design-system.md`.
 - Before creating a component or styling a raw HTML control, first check the
-  existing design system components in `src/tags/ds-*` and compose them (for
+  existing design system components in `src/tags/design-system/ds-*` and compose them (for
   example use `<ds-select>` instead of styling a raw `<select>`). Only build a
   custom element when the design system lacks the needed component.
-- Built integrations live under `src/integration/<name>/` (auth, gallery,
+- Built integrations live under `src/integrations/<name>/` (auth, gallery,
   invites, router, paraglide). Place future third-party integrations and
   generated integration output there too.
 - Error-response conventions: `docs/architecture.md#error-responses` (read

@@ -1,4 +1,4 @@
-import { resolveGuestViewer } from "@/integration/auth/guest";
+import { resolveGuestViewer } from "@/integrations/auth/guest";
 import { jsonGuestExpiredResponse } from "@/utils/errors/responses";
 
 export default Run.ALL(async (ctx, next) => {

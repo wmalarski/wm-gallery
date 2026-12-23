@@ -1,6 +1,6 @@
-import { getViewer } from "@/integration/auth/viewer";
-import { ADMIN_COLLECTION, PUBLIC_COLLECTION } from "@/integration/gallery";
-import { createImageResponse } from "@/integration/gallery/serve";
+import { getViewer } from "@/integrations/auth/viewer";
+import { ADMIN_COLLECTION, PUBLIC_COLLECTION } from "@/integrations/gallery";
+import { createImageResponse } from "@/integrations/gallery/serve";
 import {
   badRequest,
   jsonForbiddenResponse,

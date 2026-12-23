@@ -1,5 +1,5 @@
-import { resolveAccessViewer } from "@/integration/auth/access";
-import { resolveGuestViewer } from "@/integration/auth/guest";
+import { resolveAccessViewer } from "@/integrations/auth/access";
+import { resolveGuestViewer } from "@/integrations/auth/guest";
 import { unauthorizedResponse } from "@/utils/errors/responses";
 
 export default Run.ALL(async (ctx, next) => {

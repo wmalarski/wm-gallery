@@ -13,7 +13,7 @@ This skill collects the Marko 6 development guidance this repo needs. The primar
    - `node_modules/marko/cheatsheet.md` — Marko 6 Tags API syntax, state/reactivity, control flow, async, components, client effects, TypeScript, and a "DON'T" table of React/Vue/Marko 5 habits.
    - `node_modules/@marko/run/cheatsheet.md` — Marko Run routing files, `ctx`/`$global`, handler and middleware contracts, validation, layouts, and typed links.
    - Resolve them dynamically when needed: `require.resolve("marko/cheatsheet.md")` and `require.resolve("@marko/run/cheatsheet.md")`.
-2. **Read the project's conventions.** For component/design-system work in this repo, read `docs/design-system.md` and follow the existing `src/tags/ds-*` patterns (recipe, stories, tests, fixtures).
+2. **Read the project's conventions.** For component/design-system work in this repo, read `docs/design-system.md` and follow the existing `src/tags/design-system/ds-*` patterns (recipe, stories, tests, fixtures).
 3. **Use this skill's references for deeper topics** (paths relative to this skill directory):
    - `references/language-and-components.md` — language rules, attributes, content, slots/attribute tags, tag variables/params, custom tag discovery, compatibility.
    - `references/reactivity-and-core-tags.md` — `<let>`, `<const>`, control flow, `<show>`, `<for>`, `<script>`, `<style>`, `<lifecycle>`, `<try>`/`<await>`, and other core tags.

@@ -18,24 +18,24 @@ on Cloudflare Workers with request-scoped `AsyncLocalStorage`.
 | `messages/en.json` | Source translations; the only file to edit for copy changes |
 | `project.inlang/settings.json` | Locales (`en`), base locale, and JSON format plugin |
 | `project.inlang/paraglide.config.ts` | Output dir, TS declarations, locale strategy |
-| `src/integration/paraglide/` | Generated output; git-ignored, fmt/lint-ignored, never edit |
+| `src/integrations/paraglide/` | Generated output; git-ignored, fmt/lint-ignored, never edit |
 | `src/routes/+middleware.ts` | Wraps all requests in `paraglideMiddleware()` for request-scoped locale |
 | `src/utils/i18n/index.ts` | `formatDateTime()` using `Intl.DateTimeFormat` and active locale |
 | `src/utils/i18n/index.test.ts` | Key parity, formatting, and locale fallback tests |
 | `src/utils/errors/responses.ts` | Localized browser error pages; API JSON error codes stay stable |
 
-Integration output lives under `src/integration/<name>/` (for example
-`src/integration/paraglide/`), alongside auth, gallery, invites, and router.
+Integration output lives under `src/integrations/<name>/` (for example
+`src/integrations/paraglide/`), alongside auth, gallery, invites, and router.
 
 ## Rules
 
 - Add or change user-facing copy in `messages/en.json`; do not hardcode it in
   templates or handlers.
-- Import messages with `import { m } from "@/integration/paraglide/messages";`
+- Import messages with `import { m } from "@/integrations/paraglide/messages";`
   and call `m.key()` or `m.key({ param })`. Message files use `{param}`
   placeholders and support inlang plurals/selects/variants.
 - Use `getLocale()` and `getTextDirection()` from
-  `@/integration/paraglide/runtime` for `<html lang>` and `dir`.
+  `@/integrations/paraglide/runtime` for `<html lang>` and `dir`.
 - Format dates/numbers with `formatDateTime()` or `Intl` using `getLocale()`,
   not `toLocaleString()` without a locale.
 - Keep markup in the Marko template and split a message around it (for example
@@ -58,7 +58,7 @@ Integration output lives under `src/integration/<name>/` (for example
   run `vp run i18n:compile` and `vp test`. `prepare` compiles messages after
   install.
 - The Vite plugin in `vite.config.ts` compiles messages during `dev` and
-  `build`; `src/integration/paraglide/` is generated and must not be committed.
+  `build`; `src/integrations/paraglide/` is generated and must not be committed.
 - Locale resolution order is `PARAGLIDE_LOCALE` cookie, `Accept-Language` /
   browser preference, then the `en` base locale. Unsupported locales fall back
   to `en`. There are no localized URL prefixes, preserving `/invite/*`,

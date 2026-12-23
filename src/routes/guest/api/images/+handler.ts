@@ -1,6 +1,6 @@
-import { getViewer } from "@/integration/auth/viewer";
-import { listImages } from "@/integration/gallery";
-import { parseListImagesQuery } from "@/integration/gallery/query";
+import { getViewer } from "@/integrations/auth/viewer";
+import { listImages } from "@/integrations/gallery";
+import { parseListImagesQuery } from "@/integrations/gallery/query";
 import { badRequest, jsonGuestExpiredResponse } from "@/utils/errors/responses";
 
 export const GET = Run.GET(async (ctx) => {

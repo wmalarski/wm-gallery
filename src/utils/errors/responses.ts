@@ -1,4 +1,4 @@
-import { m } from "@/integration/paraglide/messages";
+import { m } from "@/integrations/paraglide/messages";
 import ErrorPage from "./error-page.marko";
 
 export interface ErrorPageContext {
