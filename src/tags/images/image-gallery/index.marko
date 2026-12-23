@@ -1,6 +1,8 @@
 import type { Collection, GalleryImage } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
 
+export type ImageGalleryCardType = "guest" | "admin";
+
 export interface Input {
   images: GalleryImage[];
   page?: number;
@@ -8,7 +10,7 @@ export interface Input {
   basePath?: string;
   mediaBaseUrl?: string;
   collection?: Collection;
-  canRemoveImage?: boolean;
+  cardType?: ImageGalleryCardType;
 }
 
 static function pageHref(basePath: string, page: number): string {
@@ -21,50 +23,29 @@ static function pageHref(basePath: string, page: number): string {
 <const/totalPages=input.totalPages ?? 1>
 <const/basePath=input.basePath ?? "/">
 <const/collection=input.collection ?? "public">
-<const/canRemoveImage=input.canRemoveImage ?? false>
+<const/cardType=input.cardType ?? "guest">
 <let/images=input.images>
-<let/removeKey="">
 
 <div>
   <if=images.length>
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
       <for|image| of=images by="key">
-        <const/imageAlt=image.alt || image.title || m.gallery_image_alt()>
-        <figure class="overflow-hidden rounded-box bg-base-100 shadow-sm">
-          <img
-            src=`${mediaBaseUrl}/${encodeURIComponent(image.key)}`
-            alt=imageAlt
-            width=(image.width > 0 ? image.width : undefined)
-            height=(image.height > 0 ? image.height : undefined)
-            loading="lazy"
-            decoding="async"
-            class="aspect-square w-full object-cover"
-          >
-          <if=(image.title || canRemoveImage)>
-            <div class="flex items-center gap-2 p-2">
-              <if=image.title>
-                <figcaption class="min-w-0 flex-1 truncate text-sm">${image.title}</figcaption>
-              </if>
-              <else>
-                <div class="flex-1"></div>
-              </else>
-              <if=canRemoveImage>
-                <ds-button
-                  type="button"
-                  size="xs"
-                  color="error"
-                  variant="ghost"
-                  aria-label=m.image_remove_label({ title: image.title || imageAlt })
-                  onClick() {
-                    removeKey = image.key;
-                  }
-                >
-                  ${m.image_remove_button()}
-                </ds-button>
-              </if>
-            </div>
-          </if>
-        </figure>
+        <if=(cardType === "admin")>
+          <admin-image-card
+            image=image
+            collection=collection
+            mediaBaseUrl=mediaBaseUrl
+            onUpdated=(updated) => {
+              images = images.map((item) => (item.key === updated.key ? updated : item));
+            }
+            onRemoved=(key) => {
+              images = images.filter((item) => item.key !== key);
+            }
+          />
+        </if>
+        <else>
+          <image-card image=image mediaBaseUrl=mediaBaseUrl />
+        </else>
       </for>
     </div>
   </if>
@@ -84,22 +65,6 @@ static function pageHref(basePath: string, page: number): string {
       previousLabel=m.gallery_previous()
       nextLabel=m.gallery_next()
       pageLabel=(pageNumber) => m.gallery_page_link({ page: pageNumber })
-    />
-  </if>
-
-  <if=canRemoveImage>
-    <image-remove-dialog
-      open=(removeKey !== "")
-      imageKey=removeKey
-      collection=collection
-      openChange=(open) => {
-        if (!open) {
-          removeKey = "";
-        }
-      }
-      onRemoved=(key) => {
-        images = images.filter((image) => image.key !== key);
-      }
     />
   </if>
 </div>

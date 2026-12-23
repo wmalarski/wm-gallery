@@ -6,6 +6,7 @@ import {
   MAX_IMAGE_UPLOAD_BODY_BYTES,
   normalizeImageContentType,
   parseCollection,
+  parseImageUpdate,
   parseUploadForm,
   readValidatedImageBytes,
 } from "./upload";
@@ -145,6 +146,35 @@ describe("upload form parsing", () => {
     );
     expect(badWidth.status).toBe(400);
     expect(await badWidth.json()).toMatchObject({ error: "invalid_dimensions" });
+  });
+});
+
+describe("image update parsing", () => {
+  it("parses and trims provided metadata fields", () => {
+    expect(parseImageUpdate({ title: "  New title  ", alt: "  New alt  " })).toEqual({
+      title: "New title",
+      alt: "New alt",
+    });
+    expect(parseImageUpdate({ title: "Only title" })).toEqual({ title: "Only title" });
+    expect(parseImageUpdate({ title: "", alt: "" })).toEqual({ title: "", alt: "" });
+  });
+
+  it("rejects non-objects, empty updates, and invalid metadata", async () => {
+    const notObject = await thrownResponse(() => parseImageUpdate(null));
+    expect(notObject.status).toBe(400);
+    expect(await notObject.json()).toMatchObject({ error: "invalid_body" });
+
+    const empty = await thrownResponse(() => parseImageUpdate({}));
+    expect(empty.status).toBe(400);
+    expect(await empty.json()).toMatchObject({ error: "invalid_update" });
+
+    const wrongType = await thrownResponse(() => parseImageUpdate({ alt: 42 }));
+    expect(wrongType.status).toBe(400);
+    expect(await wrongType.json()).toMatchObject({ error: "invalid_alt" });
+
+    const tooLong = await thrownResponse(() => parseImageUpdate({ title: "x".repeat(201) }));
+    expect(tooLong.status).toBe(400);
+    expect(await tooLong.json()).toMatchObject({ error: "invalid_title" });
   });
 });
 

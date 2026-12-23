@@ -1,0 +1,26 @@
+import type { GalleryImage } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+
+export interface Input {
+  image: GalleryImage;
+  mediaBaseUrl: string;
+}
+
+<const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
+
+<ds-card size="xs" class="overflow-hidden [&>.card-body]:p-0">
+  <figure class="m-0">
+    <img
+      src=`${input.mediaBaseUrl}/${encodeURIComponent(input.image.key)}`
+      alt=imageAlt
+      width=(input.image.width > 0 ? input.image.width : undefined)
+      height=(input.image.height > 0 ? input.image.height : undefined)
+      loading="lazy"
+      decoding="async"
+      class="aspect-square w-full object-cover"
+    >
+    <if=input.image.title>
+      <figcaption class="truncate p-2 text-sm">${input.image.title}</figcaption>
+    </if>
+  </figure>
+</ds-card>

@@ -1,0 +1,92 @@
+import type { Collection, GalleryImage } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+
+export interface Input {
+  image: GalleryImage;
+  collection: Collection;
+  mediaBaseUrl: string;
+  onUpdated?: (image: GalleryImage) => void;
+  onRemoved?: (key: string) => void;
+}
+
+<const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
+<let/updateOpen=false>
+<let/removeOpen=false>
+
+<ds-card size="xs" class="overflow-hidden [&>.card-body]:p-0">
+  <figure class="m-0">
+    <img
+      src=`${input.mediaBaseUrl}/${encodeURIComponent(input.image.key)}`
+      alt=imageAlt
+      width=(input.image.width > 0 ? input.image.width : undefined)
+      height=(input.image.height > 0 ? input.image.height : undefined)
+      loading="lazy"
+      decoding="async"
+      class="aspect-square w-full object-cover"
+    >
+    <div class="flex items-center gap-2 p-2">
+      <if=input.image.title>
+        <figcaption class="min-w-0 flex-1 truncate text-sm">${input.image.title}</figcaption>
+      </if>
+      <else>
+        <div class="flex-1"></div>
+      </else>
+      <ds-button
+        type="button"
+        size="xs"
+        color="primary"
+        variant="ghost"
+        aria-label=m.image_update_label({ title: input.image.title || imageAlt })
+        onClick() {
+          updateOpen = true;
+        }
+      >
+        ${m.image_update_button()}
+      </ds-button>
+      <ds-button
+        type="button"
+        size="xs"
+        color="error"
+        variant="ghost"
+        aria-label=m.image_remove_label({ title: input.image.title || imageAlt })
+        onClick() {
+          removeOpen = true;
+        }
+      >
+        ${m.image_remove_button()}
+      </ds-button>
+    </div>
+  </figure>
+</ds-card>
+
+<if=updateOpen>
+  <image-update-dialog
+    open=true
+    image=input.image
+    collection=input.collection
+    openChange=(open) => {
+      if (!open) {
+        updateOpen = false;
+      }
+    }
+    onUpdated=(updated) => {
+      input.onUpdated?.(updated);
+    }
+  />
+</if>
+
+<if=removeOpen>
+  <image-remove-dialog
+    open=true
+    imageKey=input.image.key
+    collection=input.collection
+    openChange=(open) => {
+      if (!open) {
+        removeOpen = false;
+      }
+    }
+    onRemoved=(key) => {
+      input.onRemoved?.(key);
+    }
+  />
+</if>

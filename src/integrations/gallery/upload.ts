@@ -60,10 +60,7 @@ function isUploadedFile(value: unknown): value is File {
   );
 }
 
-function parseOptionalText(value: unknown, field: "title" | "alt"): string {
-  if (value === undefined || value === null) {
-    return "";
-  }
+function parseMetadataText(value: unknown, field: "title" | "alt"): string {
   if (typeof value !== "string") {
     throw badRequest(`invalid_${field}`, `The ${field} field must be a string.`);
   }
@@ -75,6 +72,13 @@ function parseOptionalText(value: unknown, field: "title" | "alt"): string {
     );
   }
   return trimmed;
+}
+
+function parseOptionalText(value: unknown, field: "title" | "alt"): string {
+  if (value === undefined || value === null) {
+    return "";
+  }
+  return parseMetadataText(value, field);
 }
 
 function parseOptionalDimension(value: unknown): number | undefined {
@@ -125,6 +129,33 @@ export function parseUploadForm(value: Record<string, unknown>): ValidatedImageU
     width: parseOptionalDimension(value.width),
     height: parseOptionalDimension(value.height),
   };
+}
+
+export interface ValidatedImageUpdate {
+  title?: string;
+  alt?: string;
+}
+
+/**
+ * Validates a JSON metadata update for an existing image. Omitted fields keep
+ * their current values; at least one field must be provided.
+ */
+export function parseImageUpdate(value: unknown): ValidatedImageUpdate {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw badRequest("invalid_body", "Request body must be a JSON object.");
+  }
+  const record = value as Record<string, unknown>;
+  const update: ValidatedImageUpdate = {};
+  if (record.title !== undefined) {
+    update.title = parseMetadataText(record.title, "title");
+  }
+  if (record.alt !== undefined) {
+    update.alt = parseMetadataText(record.alt, "alt");
+  }
+  if (update.title === undefined && update.alt === undefined) {
+    throw badRequest("invalid_update", "Provide a title or alt field to update.");
+  }
+  return update;
 }
 
 export async function readValidatedImageBytes(

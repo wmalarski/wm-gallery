@@ -1,0 +1,104 @@
+import type { Collection, GalleryImage } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+
+export interface Input {
+  open: boolean;
+  image: GalleryImage;
+  collection: Collection;
+  openChange?: (open: boolean) => void;
+  onUpdated?: (image: GalleryImage) => void;
+}
+
+<let/title=input.image.title>
+<let/alt=input.image.alt>
+<let/saving=false>
+<let/error="">
+<const/updateErrorText=m.image_update_error()>
+<const/formId=`image-update-${input.image.key}-form`>
+
+<ds-modal
+  open=input.open
+  size="md"
+  title=m.image_update_title()
+  onCancel(e) {
+    e.preventDefault();
+    if (!saving) {
+      error = "";
+      input.openChange?.(false);
+    }
+  }
+>
+  <form
+    id=formId
+    class="flex flex-col gap-4"
+    async onSubmit(e) {
+      e.preventDefault();
+      if (saving) {
+        return;
+      }
+      saving = true;
+      error = "";
+      try {
+        const response = await fetch(
+          `/admin/api/images/${encodeURIComponent(input.image.key)}?collection=${input.collection}`,
+          {
+            method: "PATCH",
+            headers: {
+              accept: "application/json",
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({ title, alt }),
+          },
+        );
+        if (!response.ok) {
+          throw new Error("update_failed");
+        }
+        const payload = await response.json();
+        input.onUpdated?.(payload.image);
+        input.openChange?.(false);
+      } catch {
+        error = updateErrorText;
+      } finally {
+        saving = false;
+      }
+    }
+  >
+    <ds-fieldset legend=m.image_update_details()>
+      <ds-input
+        label=m.image_update_title_label()
+        name="title"
+        type="text"
+        maxlength=200
+        autocomplete="off"
+        value:=title
+      />
+      <ds-input
+        label=m.image_update_alt_label()
+        name="alt"
+        type="text"
+        maxlength=200
+        autocomplete="off"
+        value:=alt
+      />
+    </ds-fieldset>
+    <if=error>
+      <ds-alert color="error">${error}</ds-alert>
+    </if>
+  </form>
+  <@actions>
+    <ds-button
+      type="button"
+      onClick() {
+        if (!saving) {
+          error = "";
+          input.openChange?.(false);
+        }
+      }
+    >
+      ${m.image_update_cancel()}
+    </ds-button>
+    <ds-button type="submit" color="primary" form=formId isLoading=saving>
+      ${m.image_update_submit()}
+    </ds-button>
+  </@actions>
+</ds-modal>

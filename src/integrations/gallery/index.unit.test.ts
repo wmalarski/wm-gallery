@@ -13,6 +13,7 @@ import {
   parseImageKey,
   putImage,
   reverseTimestamp,
+  updateImage,
 } from "./index";
 
 const NOW = Date.UTC(2026, 11, 22, 12, 0, 0);
@@ -181,6 +182,95 @@ describe("image writes", () => {
         nowMs: NOW,
       }),
     ).rejects.toBeInstanceOf(TypeError);
+  });
+
+  it("updates metadata in place while preserving the key, bytes, and original metadata", async () => {
+    const key = createImageKey("image/jpeg", NOW, RANDOM);
+    const bodyBytes = new Uint8Array([1, 2, 3]);
+    const existing = {
+      key,
+      size: 3,
+      etag: "etag-1",
+      httpEtag: '"etag-1"',
+      uploaded: new Date(NOW),
+      httpMetadata: { contentType: "image/jpeg" },
+      customMetadata: {
+        title: "Old title",
+        alt: "Old alt",
+        width: "640",
+        height: "480",
+        uploadedAt: new Date(NOW).toISOString(),
+      },
+      async arrayBuffer() {
+        return bodyBytes.buffer.slice(0);
+      },
+    } as unknown as R2ObjectBody;
+    const puts: Array<{ key: string; body: unknown; options: R2PutOptions | undefined }> = [];
+    const bucket = {
+      async get(requested: string) {
+        if (requested !== key) {
+          return null;
+        }
+        return existing;
+      },
+      async put(requested: string, body: unknown, options?: R2PutOptions) {
+        puts.push({ key: requested, body, options });
+        return createObject(requested, {
+          customMetadata: options?.customMetadata,
+          etag: "new-etag",
+          httpEtag: '"new-etag"',
+        });
+      },
+    } as unknown as Pick<R2Bucket, "get" | "put">;
+
+    const updated = await updateImage(bucket, key, { metadata: { title: "  New title  " } });
+
+    expect(puts).toHaveLength(1);
+    expect(puts[0]?.key).toBe(key);
+    expect(new Uint8Array(puts[0]?.body as ArrayBuffer)).toEqual(bodyBytes);
+    expect(puts[0]?.options?.customMetadata).toEqual({
+      title: "New title",
+      alt: "Old alt",
+      width: "640",
+      height: "480",
+      uploadedAt: new Date(NOW).toISOString(),
+    });
+    expect(puts[0]?.options?.httpMetadata).toEqual({
+      contentType: "image/jpeg",
+      cacheControl: IMAGE_CACHE_CONTROL,
+    });
+    expect(updated).toMatchObject({
+      key,
+      title: "New title",
+      alt: "Old alt",
+      width: 640,
+      height: 480,
+      uploadedAt: new Date(NOW).toISOString(),
+      contentType: "image/jpeg",
+      etag: '"new-etag"',
+    });
+  });
+
+  it("returns null when updating an invalid or missing image key", async () => {
+    const getCalls: string[] = [];
+    const bucket = {
+      async get(key: string) {
+        getCalls.push(key);
+        return null;
+      },
+      async put() {
+        throw new Error("should not be called");
+      },
+    } as unknown as Pick<R2Bucket, "get" | "put">;
+
+    await expect(
+      updateImage(bucket, "../secret", { metadata: { title: "x" } }),
+    ).resolves.toBeNull();
+    expect(getCalls).toEqual([]);
+
+    const key = createImageKey("image/jpeg", NOW, RANDOM);
+    await expect(updateImage(bucket, key, { metadata: { title: "x" } })).resolves.toBeNull();
+    expect(getCalls).toEqual([key]);
   });
 
   it("gets and deletes only keys matching the generated pattern", async () => {

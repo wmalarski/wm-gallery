@@ -361,6 +361,7 @@ Handler behavior:
 | `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
 | `GET /admin`                         | admin           | Admin UI: both collections, upload form, invite generator |
 | `POST /admin/api/images`             | admin           | Upload JPEG/PNG up to 10 MB                               |
+| `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                           |
 | `DELETE /admin/api/images/:id`       | admin           | Delete an image                                           |
 | `POST /admin/api/images/:id/move`    | admin           | Move between public and admin collections                 |
 | `POST /admin/api/invites`            | admin           | Generate one-time guest link                              |

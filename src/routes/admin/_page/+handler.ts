@@ -20,7 +20,7 @@ export const GET = Run.GET(async (ctx, next) => {
   });
   return next({
     gallery,
+    isAdmin: viewer.role === "admin",
     canAddImage: viewer.role === "admin",
-    canRemoveImage: viewer.role === "admin",
   });
 });

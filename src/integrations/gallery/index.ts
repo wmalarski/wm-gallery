@@ -278,6 +278,68 @@ export async function putImage(
   };
 }
 
+export interface UpdateImageInput {
+  metadata?: {
+    title?: string;
+    alt?: string;
+  };
+}
+
+const metadataUpdateSchema = v.object({
+  title: v.optional(v.pipe(v.string(), v.trim())),
+  alt: v.optional(v.pipe(v.string(), v.trim())),
+});
+
+/**
+ * Updates an image's editable metadata in place while preserving its key,
+ * ordering, dimensions, upload time, and image bytes.
+ */
+export async function updateImage(
+  bucket: Pick<R2Bucket, "get" | "put">,
+  key: string,
+  input: UpdateImageInput,
+): Promise<GalleryImage | null> {
+  if (!isImageKey(key)) {
+    return null;
+  }
+  const parsedMetadata = v.safeParse(metadataUpdateSchema, input.metadata ?? {});
+  if (!parsedMetadata.success) {
+    throw new TypeError("Invalid image metadata");
+  }
+
+  const existing = await bucket.get(key);
+  if (!existing) {
+    return null;
+  }
+
+  const current = readImageMetadata(existing);
+  const metadata: ImageMetadata = {
+    ...current,
+    title: parsedMetadata.output.title ?? current.title,
+    alt: parsedMetadata.output.alt ?? current.alt,
+  };
+  const parsedKey = parseImageKey(key)!;
+  const contentType =
+    normalizeImageContentType(existing.httpMetadata?.contentType) ?? parsedKey.contentType;
+  const body = await existing.arrayBuffer();
+  const stored = await bucket.put(key, body, {
+    httpMetadata: {
+      ...existing.httpMetadata,
+      contentType,
+      cacheControl: IMAGE_CACHE_CONTROL,
+    },
+    customMetadata: serializeImageMetadata(metadata),
+  });
+
+  return {
+    key,
+    ...metadata,
+    contentType,
+    size: stored.size ?? existing.size ?? body.byteLength,
+    etag: etagOf(stored) || etagOf(existing),
+  };
+}
+
 export async function getImage(
   bucket: Pick<R2Bucket, "get">,
   key: string,

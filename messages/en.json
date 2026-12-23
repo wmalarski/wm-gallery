@@ -54,5 +54,14 @@
   "image_remove_confirm": "Are you sure you want to remove this image? This action cannot be undone.",
   "image_remove_cancel": "Cancel",
   "image_remove_confirm_action": "Remove",
-  "image_remove_error": "The image could not be removed. Please try again."
+  "image_remove_error": "The image could not be removed. Please try again.",
+  "image_update_button": "Update",
+  "image_update_label": "Update {title}",
+  "image_update_title": "Update image",
+  "image_update_details": "Image details",
+  "image_update_title_label": "Title",
+  "image_update_alt_label": "Alt text",
+  "image_update_cancel": "Cancel",
+  "image_update_submit": "Save changes",
+  "image_update_error": "The image could not be updated. Please try again."
 }
