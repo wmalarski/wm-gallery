@@ -1,5 +1,6 @@
 import type { Collection, GalleryImage } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
+import { apiFetch } from "@/utils/api-routes";
 
 export interface Input {
   open: boolean;
@@ -39,21 +40,16 @@ export interface Input {
       saving = true;
       error = "";
       try {
-        const response = await fetch(
-          `/admin/api/images/${encodeURIComponent(input.image.key)}?collection=${input.collection}`,
-          {
-            method: "PATCH",
-            headers: {
-              accept: "application/json",
-              "content-type": "application/json",
-            },
-            body: JSON.stringify({ title, alt }),
-          },
-        );
+        const response = await apiFetch("/admin/api/images/$id", {
+          method: "PATCH",
+          params: { id: input.image.key },
+          search: { collection: input.collection },
+          json: { title, alt },
+        });
         if (!response.ok) {
           throw new Error("update_failed");
         }
-        const payload = await response.json();
+        const payload: { image: GalleryImage } = await response.json();
         input.onUpdated?.(payload.image);
         input.openChange?.(false);
       } catch {

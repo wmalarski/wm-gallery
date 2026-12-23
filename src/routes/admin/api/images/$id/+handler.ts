@@ -1,13 +1,12 @@
 import { getViewer } from "@/integrations/auth/viewer";
 import {
   ADMIN_COLLECTION,
-  PUBLIC_COLLECTION,
   deleteImage,
-  isImageKey,
+  parseImageKey,
   updateImage,
   type Collection,
 } from "@/integrations/gallery";
-import { parseImageUpdate } from "@/integrations/gallery/upload";
+import { parseCollection, parseImageUpdate } from "@/integrations/gallery/upload";
 import {
   badRequest,
   jsonErrorResponse,
@@ -15,83 +14,86 @@ import {
   jsonUnauthorizedResponse,
 } from "@/utils/errors/responses";
 
-function parseCollection(value: string | null): Collection | null {
-  return value === PUBLIC_COLLECTION || value === ADMIN_COLLECTION ? value : null;
+function parseImageParams(value: Record<string, unknown>): { id: string } {
+  const parsed = parseImageKey(value.id);
+  if (!parsed) {
+    throw badRequest("invalid_image_key", "The image key is invalid.");
+  }
+  return { id: parsed.key };
 }
 
-export const PATCH = Run.PATCH(async (ctx) => {
-  const viewer = getViewer(ctx);
-  if (!viewer) {
-    return jsonUnauthorizedResponse();
-  }
-  if (viewer.role !== "admin") {
-    return jsonForbiddenResponse();
-  }
-
-  const key = ctx.params.id;
-  if (!isImageKey(key)) {
-    return badRequest("invalid_image_key", "The image key is invalid.");
-  }
-
-  const collection = parseCollection(ctx.url.searchParams.get("collection"));
+function parseCollectionSearch(value: Record<string, unknown>): { collection: Collection } {
+  const collection = parseCollection(value.collection);
   if (!collection) {
-    return badRequest("invalid_collection", 'Collection must be "public" or "admin".');
+    throw badRequest("invalid_collection", 'Collection must be "public" or "admin".');
   }
+  return { collection };
+}
 
-  let body: unknown;
-  try {
-    body = await ctx.request.json();
-  } catch {
-    return badRequest("invalid_body", "Request body must be valid JSON.");
-  }
-  let update: ReturnType<typeof parseImageUpdate>;
-  try {
-    update = parseImageUpdate(body);
-  } catch (error) {
-    if (error instanceof Response) {
-      return error;
+export const PATCH = Run.PATCH(
+  {
+    params: parseImageParams,
+    search: parseCollectionSearch,
+    json: parseImageUpdate,
+  },
+  async (ctx) => {
+    const viewer = getViewer(ctx);
+    if (!viewer) {
+      return jsonUnauthorizedResponse();
     }
-    throw error;
-  }
+    if (viewer.role !== "admin") {
+      return jsonForbiddenResponse();
+    }
 
-  const env = ctx.platform.env;
-  const bucket = collection === ADMIN_COLLECTION ? env.ADMIN_BUCKET : env.PUBLIC_BUCKET;
-  const image = await updateImage(bucket, key, { metadata: update });
-  if (!image) {
-    return jsonErrorResponse(404, "not_found", "The image was not found.");
-  }
+    const key = ctx.params.id;
+    const { collection } = ctx.search;
+    let update: ReturnType<typeof parseImageUpdate>;
+    try {
+      update = await ctx.body;
+    } catch (error) {
+      if (error instanceof Response) {
+        return error;
+      }
+      return badRequest("invalid_body", "Request body must be valid JSON.");
+    }
 
-  return Response.json({ image }, { status: 200, headers: { "cache-control": "no-store" } });
-});
+    const env = ctx.platform.env;
+    const bucket = collection === ADMIN_COLLECTION ? env.ADMIN_BUCKET : env.PUBLIC_BUCKET;
+    const image = await updateImage(bucket, key, { metadata: update });
+    if (!image) {
+      return jsonErrorResponse(404, "not_found", "The image was not found.");
+    }
 
-export const DELETE = Run.DELETE(async (ctx) => {
-  const viewer = getViewer(ctx);
-  if (!viewer) {
-    return jsonUnauthorizedResponse();
-  }
-  if (viewer.role !== "admin") {
-    return jsonForbiddenResponse();
-  }
+    return Response.json({ image }, { status: 200, headers: { "cache-control": "no-store" } });
+  },
+);
 
-  const key = ctx.params.id;
-  if (!isImageKey(key)) {
-    return badRequest("invalid_image_key", "The image key is invalid.");
-  }
+export const DELETE = Run.DELETE(
+  {
+    params: parseImageParams,
+    search: parseCollectionSearch,
+  },
+  async (ctx) => {
+    const viewer = getViewer(ctx);
+    if (!viewer) {
+      return jsonUnauthorizedResponse();
+    }
+    if (viewer.role !== "admin") {
+      return jsonForbiddenResponse();
+    }
 
-  const collection = parseCollection(ctx.url.searchParams.get("collection"));
-  if (!collection) {
-    return badRequest("invalid_collection", 'Collection must be "public" or "admin".');
-  }
+    const key = ctx.params.id;
+    const { collection } = ctx.search;
+    const env = ctx.platform.env;
+    const bucket = collection === ADMIN_COLLECTION ? env.ADMIN_BUCKET : env.PUBLIC_BUCKET;
+    const deleted = await deleteImage(bucket, key);
+    if (!deleted) {
+      return badRequest("invalid_image_key", "The image key is invalid.");
+    }
 
-  const env = ctx.platform.env;
-  const bucket = collection === ADMIN_COLLECTION ? env.ADMIN_BUCKET : env.PUBLIC_BUCKET;
-  const deleted = await deleteImage(bucket, key);
-  if (!deleted) {
-    return badRequest("invalid_image_key", "The image key is invalid.");
-  }
-
-  return Response.json(
-    { key, collection },
-    { status: 200, headers: { "cache-control": "no-store" } },
-  );
-});
+    return Response.json(
+      { key, collection },
+      { status: 200, headers: { "cache-control": "no-store" } },
+    );
+  },
+);

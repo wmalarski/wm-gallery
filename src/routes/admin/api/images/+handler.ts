@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { getViewer } from "@/integrations/auth/viewer";
 import { ADMIN_COLLECTION, putImage } from "@/integrations/gallery";
 import {
@@ -11,6 +12,14 @@ import {
   jsonForbiddenResponse,
   jsonUnauthorizedResponse,
 } from "@/utils/errors/responses";
+
+const contentLengthSchema = v.pipe(
+  v.string(),
+  v.regex(/^\d+$/),
+  v.transform(Number),
+  v.integer(),
+  v.minValue(0),
+);
 
 function wantsJson(request: Request): boolean {
   const accept = request.headers.get("accept");
@@ -38,8 +47,8 @@ export const POST = Run.POST(
 
     const contentLength = ctx.request.headers.get("content-length");
     if (contentLength !== null) {
-      const size = Number(contentLength);
-      if (Number.isFinite(size) && size > MAX_IMAGE_UPLOAD_BODY_BYTES) {
+      const size = v.safeParse(contentLengthSchema, contentLength);
+      if (size.success && size.output > MAX_IMAGE_UPLOAD_BODY_BYTES) {
         return jsonErrorResponse(413, "payload_too_large", "Request body is too large.");
       }
     }

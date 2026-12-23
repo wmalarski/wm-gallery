@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { MAX_PAGE_SIZE, type ListImagesPageOptions } from "./index";
 
-const listImagesQuerySchema = v.object({
+export const listImagesQuerySchema = v.object({
   page: v.optional(
     v.pipe(v.string(), v.regex(/^[1-9]\d*$/), v.transform(Number), v.integer(), v.minValue(1)),
   ),

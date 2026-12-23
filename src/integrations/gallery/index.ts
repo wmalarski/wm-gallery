@@ -38,6 +38,38 @@ export interface ParsedImageKey {
   contentType: ImageContentType;
 }
 
+const imageContentTypeSchema = v.picklist(["image/jpeg", "image/png"]);
+
+const imageKeySchema = v.pipe(
+  v.string(),
+  v.regex(IMAGE_KEY_PATTERN),
+  v.transform((key): ParsedImageKey => {
+    const [, reverseTimestamp, ulid, extension] = IMAGE_KEY_PATTERN.exec(key)!;
+    const parsedExtension = extension as ImageExtension;
+    return {
+      key,
+      reverseTimestamp,
+      ulid,
+      extension: parsedExtension,
+      contentType: CONTENT_TYPE_BY_EXTENSION[parsedExtension],
+    };
+  }),
+);
+
+const dimensionSchema = v.pipe(
+  v.string(),
+  v.regex(/^\d+$/),
+  v.transform(Number),
+  v.integer(),
+  v.minValue(1),
+  v.maxValue(Number.MAX_SAFE_INTEGER),
+);
+
+const timestampSchema = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_TIMESTAMP));
+const ulidTimestampSchema = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(2 ** 48 - 1));
+const pageLimitSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_PAGE_SIZE));
+const pageNumberSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
+
 export interface ImageMetadata {
   title: string;
   alt: string;
@@ -103,10 +135,11 @@ const metadataInputSchema = v.object({
 });
 
 export function reverseTimestamp(nowMs = Date.now()): string {
-  if (!Number.isInteger(nowMs) || nowMs < 0 || nowMs > MAX_TIMESTAMP) {
+  const parsed = v.safeParse(timestampSchema, nowMs);
+  if (!parsed.success) {
     throw new RangeError("Timestamp must be an integer between 0 and 9999999999999");
   }
-  return String(MAX_TIMESTAMP - nowMs).padStart(13, "0");
+  return String(MAX_TIMESTAMP - parsed.output).padStart(13, "0");
 }
 
 function encodeUlidTime(nowMs: number): string {
@@ -138,26 +171,29 @@ function encodeUlidRandomBytes(bytes: Uint8Array): string {
 }
 
 export function createUlid(nowMs = Date.now(), randomBytes?: Uint8Array): string {
-  if (!Number.isInteger(nowMs) || nowMs < 0 || nowMs > 2 ** 48 - 1) {
+  const parsed = v.safeParse(ulidTimestampSchema, nowMs);
+  if (!parsed.success) {
     throw new RangeError("ULID timestamp must be a 48-bit unsigned integer");
   }
   const bytes = randomBytes ?? crypto.getRandomValues(new Uint8Array(10));
-  return encodeUlidTime(nowMs) + encodeUlidRandomBytes(bytes);
+  return encodeUlidTime(parsed.output) + encodeUlidRandomBytes(bytes);
 }
 
 export function extensionForContentType(contentType: string): ImageExtension {
-  if (contentType === "image/jpeg" || contentType === "image/png") {
-    return EXTENSION_BY_CONTENT_TYPE[contentType];
+  const parsed = v.safeParse(imageContentTypeSchema, contentType);
+  if (!parsed.success) {
+    throw new RangeError(`Unsupported image content type: ${contentType}`);
   }
-  throw new RangeError(`Unsupported image content type: ${contentType}`);
+  return EXTENSION_BY_CONTENT_TYPE[parsed.output];
 }
 
 export function contentTypeForExtension(extension: ImageExtension): ImageContentType {
   return CONTENT_TYPE_BY_EXTENSION[extension];
 }
 
-function normalizeImageContentType(value: string | undefined): ImageContentType | null {
-  return value === "image/jpeg" || value === "image/png" ? value : null;
+function normalizeImageContentType(value: unknown): ImageContentType | null {
+  const parsed = v.safeParse(imageContentTypeSchema, value);
+  return parsed.success ? parsed.output : null;
 }
 
 export function createImageKey(
@@ -169,31 +205,21 @@ export function createImageKey(
   return `${reverseTimestamp(nowMs)}-${createUlid(nowMs, randomBytes)}.${extension}`;
 }
 
-export function parseImageKey(key: string): ParsedImageKey | null {
-  const match = IMAGE_KEY_PATTERN.exec(key);
-  if (!match) {
-    return null;
-  }
-  const extension = match[3] as ImageExtension;
-  return {
-    key,
-    reverseTimestamp: match[1],
-    ulid: match[2],
-    extension,
-    contentType: CONTENT_TYPE_BY_EXTENSION[extension],
-  };
+export function parseImageKey(value: unknown): ParsedImageKey | null {
+  const parsed = v.safeParse(imageKeySchema, value);
+  return parsed.success ? parsed.output : null;
 }
 
-export function isImageKey(key: string): boolean {
-  return IMAGE_KEY_PATTERN.test(key);
+export function isImageKey(value: unknown): value is string {
+  return v.safeParse(imageKeySchema, value).success;
 }
 
 function parseDimension(value: string | undefined): number {
   if (!value) {
     return 0;
   }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : 0;
+  const parsed = v.safeParse(dimensionSchema, value);
+  return parsed.success ? parsed.output : 0;
 }
 
 function etagOf(object: Pick<R2Object, "httpEtag" | "etag">): string {
@@ -403,10 +429,11 @@ export async function listImages(
   bucket: Pick<R2Bucket, "list">,
   options: ListImagesOptions = {},
 ): Promise<ImagePage> {
-  const limit = options.limit ?? DEFAULT_PAGE_SIZE;
-  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE_SIZE) {
+  const parsedLimit = v.safeParse(pageLimitSchema, options.limit ?? DEFAULT_PAGE_SIZE);
+  if (!parsedLimit.success) {
     throw new RangeError(`Page limit must be an integer between 1 and ${MAX_PAGE_SIZE}`);
   }
+  const limit = parsedLimit.output;
 
   let cursor = options.cursor || undefined;
   while (true) {
@@ -449,14 +476,16 @@ export async function listImagesPage(
   bucket: Pick<R2Bucket, "list">,
   options: ListImagesPageOptions = {},
 ): Promise<PaginatedImages> {
-  const limit = options.limit ?? DEFAULT_PAGE_SIZE;
-  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE_SIZE) {
+  const parsedLimit = v.safeParse(pageLimitSchema, options.limit ?? DEFAULT_PAGE_SIZE);
+  if (!parsedLimit.success) {
     throw new RangeError(`Page limit must be an integer between 1 and ${MAX_PAGE_SIZE}`);
   }
-  const requestedPage = options.page ?? 1;
-  if (!Number.isInteger(requestedPage) || requestedPage < 1) {
+  const parsedPage = v.safeParse(pageNumberSchema, options.page ?? 1);
+  if (!parsedPage.success) {
     throw new RangeError("Page must be a positive integer");
   }
+  const limit = parsedLimit.output;
+  const requestedPage = parsedPage.output;
 
   let cursor: string | null = null;
   let currentPage = 1;

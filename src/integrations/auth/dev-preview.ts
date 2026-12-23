@@ -1,4 +1,8 @@
+import * as v from "valibot";
+
 export type DevPreviewRole = "admin" | "guest";
+
+const devPreviewRoleSchema = v.picklist(["admin", "guest"]);
 
 /**
  * Returns the preview role selected for the current dev server run.
@@ -10,6 +14,6 @@ export function getDevPreviewRole(environment: string | undefined): DevPreviewRo
   if (environment === "production") {
     return null;
   }
-  const role = import.meta.env.VITE_DEV_PREVIEW_ROLE;
-  return role === "admin" || role === "guest" ? role : null;
+  const parsed = v.safeParse(devPreviewRoleSchema, import.meta.env.VITE_DEV_PREVIEW_ROLE);
+  return parsed.success ? parsed.output : null;
 }

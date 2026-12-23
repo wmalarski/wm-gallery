@@ -1,5 +1,6 @@
 import type { Collection } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
+import { apiFetch } from "@/utils/api-routes";
 
 export interface Input {
   open: boolean;
@@ -56,13 +57,11 @@ export interface Input {
         removing = true;
         error = "";
         try {
-          const response = await fetch(
-            `/admin/api/images/${encodeURIComponent(key)}?collection=${input.collection}`,
-            {
-              method: "DELETE",
-              headers: { accept: "application/json" },
-            },
-          );
+          const response = await apiFetch("/admin/api/images/$id", {
+            method: "DELETE",
+            params: { id: key },
+            search: { collection: input.collection },
+          });
           if (!response.ok) {
             throw new Error("remove_failed");
           }

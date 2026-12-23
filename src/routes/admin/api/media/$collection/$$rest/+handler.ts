@@ -1,13 +1,29 @@
 import { getViewer } from "@/integrations/auth/viewer";
-import { ADMIN_COLLECTION, PUBLIC_COLLECTION } from "@/integrations/gallery";
+import { parseImageKey, type Collection } from "@/integrations/gallery";
 import { createImageResponse } from "@/integrations/gallery/serve";
+import { bucketForCollection, parseCollection } from "@/integrations/gallery/upload";
 import {
   badRequest,
   jsonForbiddenResponse,
   jsonUnauthorizedResponse,
 } from "@/utils/errors/responses";
 
-export const GET = Run.GET(async (ctx) => {
+function parseMediaParams(value: Record<string, unknown>): {
+  collection: Collection;
+  rest: string;
+} {
+  const collection = parseCollection(value.collection);
+  if (!collection) {
+    throw badRequest("invalid_collection", 'Collection must be "public" or "admin".');
+  }
+  const parsedKey = parseImageKey(value.rest);
+  if (!parsedKey) {
+    throw badRequest("invalid_image_key", "The image key is invalid.");
+  }
+  return { collection, rest: parsedKey.key };
+}
+
+export const GET = Run.GET({ params: parseMediaParams }, async (ctx) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
     return jsonUnauthorizedResponse();
@@ -17,11 +33,6 @@ export const GET = Run.GET(async (ctx) => {
   }
 
   const { collection, rest } = ctx.params;
-  if (collection === PUBLIC_COLLECTION) {
-    return createImageResponse(ctx.platform.env.PUBLIC_BUCKET, ctx.request, rest);
-  }
-  if (collection === ADMIN_COLLECTION) {
-    return createImageResponse(ctx.platform.env.ADMIN_BUCKET, ctx.request, rest);
-  }
-  return badRequest("invalid_collection", 'Collection must be "public" or "admin".');
+  const bucket = bucketForCollection(ctx.platform.env, collection);
+  return createImageResponse(bucket, ctx.request, rest);
 });

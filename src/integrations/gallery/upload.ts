@@ -1,3 +1,4 @@
+import * as v from "valibot";
 import { badRequest, jsonErrorResponse } from "@/utils/errors/responses";
 import {
   ADMIN_COLLECTION,
@@ -18,6 +19,47 @@ export const MAX_IMAGE_METADATA_TEXT_LENGTH = 200;
 const JPEG_MAGIC_BYTES = [0xff, 0xd8, 0xff] as const;
 const PNG_MAGIC_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
 
+const collectionSchema = v.picklist([PUBLIC_COLLECTION, ADMIN_COLLECTION]);
+
+const normalizedContentTypeSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.toLowerCase(),
+  v.picklist(["image/jpeg", "image/png"]),
+);
+
+const uploadedFileSchema = v.custom<File>((value) => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Partial<File>;
+  return (
+    typeof candidate.type === "string" &&
+    typeof candidate.size === "number" &&
+    typeof candidate.arrayBuffer === "function"
+  );
+}, "Expected an uploaded file");
+
+const metadataTextSchema = v.pipe(
+  v.string(),
+  v.trim(),
+  v.maxLength(MAX_IMAGE_METADATA_TEXT_LENGTH),
+);
+
+const dimensionSchema = v.pipe(
+  v.string(),
+  v.regex(/^\d+$/),
+  v.transform(Number),
+  v.integer(),
+  v.minValue(1),
+  v.maxValue(Number.MAX_SAFE_INTEGER),
+);
+
+const imageUpdateRecordSchema = v.custom<Record<string, unknown>>(
+  (value) => typeof value === "object" && value !== null && !Array.isArray(value),
+  "Expected a JSON object",
+);
+
 export interface ValidatedImageUpload {
   collection: Collection;
   file: File;
@@ -29,15 +71,13 @@ export interface ValidatedImageUpload {
 }
 
 export function parseCollection(value: unknown): Collection | null {
-  return value === PUBLIC_COLLECTION || value === ADMIN_COLLECTION ? value : null;
+  const parsed = v.safeParse(collectionSchema, value);
+  return parsed.success ? parsed.output : null;
 }
 
 export function normalizeImageContentType(value: unknown): ImageContentType | null {
-  if (typeof value !== "string") {
-    return null;
-  }
-  const contentType = value.trim().toLowerCase();
-  return contentType === "image/jpeg" || contentType === "image/png" ? contentType : null;
+  const parsed = v.safeParse(normalizedContentTypeSchema, value);
+  return parsed.success ? parsed.output : null;
 }
 
 export function hasImageMagicBytes(contentType: ImageContentType, bytes: Uint8Array): boolean {
@@ -48,30 +88,16 @@ export function hasImageMagicBytes(contentType: ImageContentType, bytes: Uint8Ar
   return signature.every((byte, index) => bytes[index] === byte);
 }
 
-function isUploadedFile(value: unknown): value is File {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const candidate = value as Partial<File>;
-  return (
-    typeof candidate.type === "string" &&
-    typeof candidate.size === "number" &&
-    typeof candidate.arrayBuffer === "function"
-  );
-}
-
 function parseMetadataText(value: unknown, field: "title" | "alt"): string {
-  if (typeof value !== "string") {
-    throw badRequest(`invalid_${field}`, `The ${field} field must be a string.`);
+  const parsed = v.safeParse(metadataTextSchema, value);
+  if (!parsed.success) {
+    const message =
+      typeof value !== "string"
+        ? `The ${field} field must be a string.`
+        : `The ${field} field must be ${MAX_IMAGE_METADATA_TEXT_LENGTH} characters or fewer.`;
+    throw badRequest(`invalid_${field}`, message);
   }
-  const trimmed = value.trim();
-  if (trimmed.length > MAX_IMAGE_METADATA_TEXT_LENGTH) {
-    throw badRequest(
-      `invalid_${field}`,
-      `The ${field} field must be ${MAX_IMAGE_METADATA_TEXT_LENGTH} characters or fewer.`,
-    );
-  }
-  return trimmed;
+  return parsed.output;
 }
 
 function parseOptionalText(value: unknown, field: "title" | "alt"): string {
@@ -85,14 +111,11 @@ function parseOptionalDimension(value: unknown): number | undefined {
   if (value === undefined || value === null || value === "") {
     return undefined;
   }
-  if (typeof value !== "string" || !/^\d+$/.test(value)) {
+  const parsed = v.safeParse(dimensionSchema, value);
+  if (!parsed.success) {
     throw badRequest("invalid_dimensions", "Image width and height must be positive integers.");
   }
-  const dimension = Number(value);
-  if (!Number.isSafeInteger(dimension) || dimension < 1) {
-    throw badRequest("invalid_dimensions", "Image width and height must be positive integers.");
-  }
-  return dimension;
+  return parsed.output;
 }
 
 /**
@@ -105,10 +128,11 @@ export function parseUploadForm(value: Record<string, unknown>): ValidatedImageU
     throw badRequest("invalid_collection", 'Collection must be "public" or "admin".');
   }
 
-  const file = value.file;
-  if (!isUploadedFile(file)) {
+  const parsedFile = v.safeParse(uploadedFileSchema, value.file);
+  if (!parsedFile.success) {
     throw badRequest("missing_file", "Provide an image file in the file field.");
   }
+  const file = parsedFile.output;
   if (file.size === 0) {
     throw badRequest("empty_file", "The image file is empty.");
   }
@@ -141,10 +165,11 @@ export interface ValidatedImageUpdate {
  * their current values; at least one field must be provided.
  */
 export function parseImageUpdate(value: unknown): ValidatedImageUpdate {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  const parsed = v.safeParse(imageUpdateRecordSchema, value);
+  if (!parsed.success) {
     throw badRequest("invalid_body", "Request body must be a JSON object.");
   }
-  const record = value as Record<string, unknown>;
+  const record = parsed.output;
   const update: ValidatedImageUpdate = {};
   if (record.title !== undefined) {
     update.title = parseMetadataText(record.title, "title");
