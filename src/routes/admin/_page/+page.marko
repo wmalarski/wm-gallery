@@ -1,10 +1,20 @@
 import { m } from "@/integrations/paraglide/messages";
 
-<div class="container mx-auto max-w-3xl p-6">
-  <ds-card title=m.admin_title()>
+<main class="container mx-auto max-w-7xl p-6">
+  <ds-card title=m.admin_title() class="mb-6">
     <p>
       ${m.admin_signed_in_as({ email: $global.data.viewer?.email ?? m.admin_unknown_email() })}
     </p>
-    <p>${m.admin_placeholder()}</p>
   </ds-card>
-</div>
+
+  <header class="mb-6">
+    <h1 class="text-3xl font-bold">${m.admin_gallery_title()}</h1>
+  </header>
+  <image-gallery
+    images=$global.data.gallery.items
+    page=$global.data.gallery.page
+    totalPages=$global.data.gallery.totalPages
+    basePath="/admin"
+    mediaBaseUrl="/admin/api/media/admin"
+  />
+</main>

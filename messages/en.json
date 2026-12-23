@@ -14,6 +14,8 @@
   "admin_signed_in_as": "Signed in as {email}.",
   "admin_unknown_email": "unknown",
   "admin_placeholder": "Admin gallery tools will live here.",
+  "admin_gallery_title": "Admin gallery",
+  "admin_gallery_invalid_page": "The requested admin gallery page is invalid.",
   "invite_title": "Guest invitation",
   "invite_intro": "You have been invited to view a private gallery.",
   "invite_expires_lead": "This one-time link expires",

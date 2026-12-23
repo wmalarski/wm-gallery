@@ -187,7 +187,6 @@ Guest routes reuse the same gallery components and public-collection service,
 but live under `/guest` with guest-specific API and media URLs:
 
 - `GET /guest` — gallery page
-- `GET /guest/api/images` — public collection page pagination
 - `GET /guest/api/media/*` — stream public image bytes
 
 The Worker accepts an Access admin viewer or checks the guest cookie on all
@@ -357,12 +356,10 @@ Handler behavior:
 | ------------------------------------ | --------------- | --------------------------------------------------------- |
 | `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page  |
 | `GET /guest`                         | admin or guest  | Gallery page for guest session                            |
-| `GET /guest/api/images`              | admin or guest  | Public collection list for guest                          |
 | `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                       |
 | `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)               |
 | `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
 | `GET /admin`                         | admin           | Admin UI: both collections, upload form, invite generator |
-| `GET /admin/api/images`              | admin           | List images (collection parameter validated)              |
 | `POST /admin/api/images`             | admin           | Upload JPEG/PNG up to 10 MB                               |
 | `DELETE /admin/api/images/:id`       | admin           | Delete an image                                           |
 | `POST /admin/api/images/:id/move`    | admin           | Move between public and admin collections                 |
@@ -441,10 +438,9 @@ src/
 - 10 MB fits comfortably within Worker request/memory limits; no presigned
   uploads are needed.
 
-Admin collection images are never returned by `/admin/api/media/public/*`,
-`/guest/api/images`, or `/guest/api/media/*`; those handlers use only
-`PUBLIC_BUCKET`. Admin handlers validate the collection and use `ADMIN_BUCKET`
-only when the viewer is admin.
+Admin collection images are never returned by `/admin/api/media/public/*` or
+`/guest/api/media/*`; those handlers use only `PUBLIC_BUCKET`. Admin handlers
+validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
 
 ## 5. Security checklist
 
