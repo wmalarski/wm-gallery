@@ -1,0 +1,69 @@
+import { paginationItemRecipe, paginationRecipe } from "./pagination.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Omit<Marko.Input<"nav">, "size"> &
+  Pick<VariantProps<typeof paginationItemRecipe>, "size"> & {
+    page: number;
+    totalPages: number;
+    hrefForPage: (page: number) => string;
+    label?: string;
+    previousLabel?: string;
+    nextLabel?: string;
+    pageLabel?: (page: number) => string;
+  };
+
+<const/{ page, totalPages, hrefForPage, label, previousLabel, nextLabel, pageLabel, size, class: className, ...rest }=input>
+<const/navClass=paginationRecipe({ class: className as string })>
+<const/resolvedPreviousLabel=previousLabel ?? "Previous">
+<const/resolvedNextLabel=nextLabel ?? "Next">
+
+<if=(totalPages > 1)>
+  <nav ...rest class=navClass aria-label=label>
+    <ds-join>
+      <if=(page > 1)>
+        <a
+          class=paginationItemRecipe({ size })
+          href=hrefForPage(page - 1)
+          rel="prev"
+        >${resolvedPreviousLabel}</a>
+      </if>
+      <else>
+        <span
+          class=paginationItemRecipe({ size, state: "disabled" })
+          aria-disabled="true"
+        >${resolvedPreviousLabel}</span>
+      </else>
+
+      <for|pageNumber| from=1 to=totalPages>
+        <if=(pageNumber === page)>
+          <span
+            class=paginationItemRecipe({ size, state: "active" })
+            aria-current="page"
+            aria-label=(pageLabel ? pageLabel(pageNumber) : undefined)
+          >${pageNumber}</span>
+        </if>
+        <else>
+          <a
+            class=paginationItemRecipe({ size })
+            href=hrefForPage(pageNumber)
+            aria-label=(pageLabel ? pageLabel(pageNumber) : undefined)
+          >${pageNumber}</a>
+        </else>
+      </for>
+
+      <if=(page < totalPages)>
+        <a
+          class=paginationItemRecipe({ size })
+          href=hrefForPage(page + 1)
+          rel="next"
+        >${resolvedNextLabel}</a>
+      </if>
+      <else>
+        <span
+          class=paginationItemRecipe({ size, state: "disabled" })
+          aria-disabled="true"
+        >${resolvedNextLabel}</span>
+      </else>
+    </ds-join>
+  </nav>
+</if>

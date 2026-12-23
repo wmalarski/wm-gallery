@@ -81,6 +81,19 @@ export interface ImagePage {
   nextCursor: string | null;
 }
 
+export interface ListImagesPageOptions {
+  page?: number;
+  limit?: number;
+}
+
+export interface PaginatedImages {
+  items: GalleryImage[];
+  page: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
 const metadataInputSchema = v.object({
   title: v.optional(v.pipe(v.string(), v.trim())),
   alt: v.optional(v.pipe(v.string(), v.trim())),
@@ -363,4 +376,51 @@ export async function listImages(
     // though more objects remain. Continue until a page yields an item.
     cursor = result.cursor;
   }
+}
+
+/**
+ * Resolves a 1-based page number by walking R2's forward-only cursor pages.
+ * Scanning the remaining cursors also gives the total page count needed for
+ * numbered page links. Out-of-range pages clamp to the last page.
+ */
+export async function listImagesPage(
+  bucket: Pick<R2Bucket, "list">,
+  options: ListImagesPageOptions = {},
+): Promise<PaginatedImages> {
+  const limit = options.limit ?? DEFAULT_PAGE_SIZE;
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE_SIZE) {
+    throw new RangeError(`Page limit must be an integer between 1 and ${MAX_PAGE_SIZE}`);
+  }
+  const requestedPage = options.page ?? 1;
+  if (!Number.isInteger(requestedPage) || requestedPage < 1) {
+    throw new RangeError("Page must be a positive integer");
+  }
+
+  let cursor: string | null = null;
+  let currentPage = 1;
+  let requestedItems: GalleryImage[] | null = null;
+  let lastItems: GalleryImage[] = [];
+
+  while (true) {
+    const result = await listImages(bucket, { cursor, limit });
+    lastItems = result.items;
+    if (currentPage === requestedPage) {
+      requestedItems = result.items;
+    }
+    if (!result.nextCursor) {
+      break;
+    }
+    cursor = result.nextCursor;
+    currentPage++;
+  }
+
+  const totalPages = currentPage;
+  const page = Math.min(requestedPage, totalPages);
+  return {
+    items: requestedItems ?? lastItems,
+    page,
+    totalPages,
+    hasPreviousPage: page > 1,
+    hasNextPage: page < totalPages,
+  };
 }

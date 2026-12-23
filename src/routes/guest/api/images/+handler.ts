@@ -1,5 +1,5 @@
 import { getViewer } from "@/integrations/auth/viewer";
-import { listImages } from "@/integrations/gallery";
+import { listImagesPage } from "@/integrations/gallery";
 import { parseListImagesQuery } from "@/integrations/gallery/query";
 import { badRequest, jsonGuestExpiredResponse } from "@/utils/errors/responses";
 
@@ -14,7 +14,7 @@ export const GET = Run.GET(async (ctx) => {
     return badRequest("invalid_query", query.message);
   }
 
-  const page = await listImages(ctx.platform.env.PUBLIC_BUCKET, query.value);
+  const page = await listImagesPage(ctx.platform.env.PUBLIC_BUCKET, query.value);
   return Response.json(page, {
     headers: { "cache-control": "private, no-store" },
   });

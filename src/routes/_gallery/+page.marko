@@ -1,13 +1,12 @@
 import { m } from "@/integrations/paraglide/messages";
 
-<div class="container">
-  <main>
-    <p class="bg-red-900 text-3xl font-bold underline cont">
-      ${m.home_edit_lead()} <code>./src/routes/_gallery/+page.marko</code> ${m.home_edit_trail()}
-    </p>
-    <a href="https://markojs.com/docs/introduction/getting-started">
-      ${m.home_learn_marko()}
-    </a>
-    <ds-button>${m.home_button()}</ds-button>
-  </main>
-</div>
+<main class="container mx-auto max-w-7xl p-6">
+  <header class="mb-6">
+    <h1 class="text-3xl font-bold">${m.gallery_title()}</h1>
+  </header>
+  <image-gallery
+    images=$global.data.gallery.items
+    page=$global.data.gallery.page
+    totalPages=$global.data.gallery.totalPages
+  />
+</main>

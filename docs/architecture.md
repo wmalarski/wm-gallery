@@ -187,7 +187,7 @@ Guest routes reuse the same gallery components and public-collection service,
 but live under `/guest` with guest-specific API and media URLs:
 
 - `GET /guest` — gallery page
-- `GET /guest/api/images` — public collection cursor pagination
+- `GET /guest/api/images` — public collection page pagination
 - `GET /guest/api/media/*` — stream public image bytes
 
 The Worker accepts an Access admin viewer or checks the guest cookie on all
@@ -306,16 +306,26 @@ sorting are the point to add a small D1 `images` index table.
 
 ### Pagination
 
-Use R2's opaque continuation cursor directly:
+R2 exposes only opaque forward cursors, so the data layer wraps them in
+regular 1-based page numbers for the UI and HTTP API:
 
 - Page size: 24 or 32.
-- `list({ cursor, limit, include: [...] })`.
-- If metadata causes an empty page while `truncated` is true, loop internally
-  until at least one item or no cursor.
-- Return `{ items, nextCursor: truncated ? cursor : null }`.
-- Client "Load more" button calls the collection's list endpoint with `cursor`
-  and appends; the button disappears when `nextCursor` is null. The first page
-  is rendered server-side by the page handler.
+- `listImages(bucket, { cursor, limit })` uses
+  `list({ cursor, limit, include: [...] })`. If metadata or internal marker
+  keys cause an empty page while `truncated` is true, loop internally until at
+  least one item or no cursor.
+- `listImagesPage(bucket, { page, limit })` walks R2's forward cursor pages to
+  find the requested page and count the total pages. Pages beyond the last
+  clamp to the last page. This is O(total pages) R2 list calls per request; add
+  a D1 index if the collection grows enough to need cheaper random access.
+- List endpoints accept `?page=<n>` and optional `?limit=<n>` and return
+  `{ items, page, totalPages, hasPreviousPage, hasNextPage }`. Invalid page or
+  limit values return `400`.
+- The gallery page is rendered server-side from `?page=<n>` (`/?page=2`, or
+  `/guest?page=2` for the guest page). It renders numbered page links plus
+  Previous/Next links; the active page is marked with `aria-current="page"`,
+  unavailable Previous/Next controls are disabled, and pagination is hidden
+  when there is only one page. No client-side "Load more" requests are needed.
 
 ### Image serving
 
@@ -345,7 +355,7 @@ Handler behavior:
 
 | Route                                | Access          | Purpose                                                   |
 | ------------------------------------ | --------------- | --------------------------------------------------------- |
-| `GET /`                              | admin or guest  | Gallery page for public collection, first page SSR        |
+| `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page  |
 | `GET /guest`                         | admin or guest  | Gallery page for guest session                            |
 | `GET /guest/api/images`              | admin or guest  | Public collection list for guest                          |
 | `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                       |
@@ -374,7 +384,7 @@ src/
     invites/
       index.ts         # sign/verify invite tokens, atomic R2 consumption
     gallery/
-      index.ts         # R2 list/get/put/delete, cursor mapping
+      index.ts         # R2 list/get/put/delete, cursor + page mapping
     router/
       routes.ts        # route path checks
   tags/
@@ -465,7 +475,8 @@ only when the viewer is admin.
    - POST consumption with R2 marker, guest cookie, `/guest` routes and
      middleware.
 4. **Gallery:** R2 list/pagination service, newest-first keys, public media
-   streaming, gallery page with SSR first page and "Load more" append.
+   streaming, server-rendered gallery pages with numbered page links and
+   prev/next controls.
 5. **Admin:** admin layout/UI, JPEG/PNG upload (10 MB max), list/delete/move,
    invite generator.
 

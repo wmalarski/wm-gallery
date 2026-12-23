@@ -1,0 +1,6 @@
+<const/{ basePath = "/gallery", pageLabelPrefix = "Page", ...rest }=input>
+<ds-pagination
+  ...rest
+  hrefForPage=(page) => `${basePath}?page=${page}`
+  pageLabel=(page) => `${pageLabelPrefix} ${page}`
+/>

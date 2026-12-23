@@ -1,0 +1,15 @@
+import type { VariantProps } from "tailwind-variants";
+import { joinRecipe } from "./join.recipe";
+
+export type Input = Marko.Input<"div"> &
+  VariantProps<typeof joinRecipe> & {
+    itemCount?: number;
+    itemLabel?: string;
+  };
+
+<const/{ itemCount = 3, itemLabel = "Button", ...rest }=input>
+<ds-join ...rest>
+  <for|i| from=1 to=itemCount>
+    <button type="button" class="btn join-item">${itemLabel} ${i}</button>
+  </for>
+</ds-join>

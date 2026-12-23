@@ -1,7 +1,7 @@
 import { getViewer } from "@/integrations/auth/viewer";
 import {
   ADMIN_COLLECTION,
-  listImages,
+  listImagesPage,
   PUBLIC_COLLECTION,
   type Collection,
 } from "@/integrations/gallery";
@@ -42,7 +42,7 @@ export const GET = Run.GET(async (ctx) => {
     collection === ADMIN_COLLECTION
       ? ctx.platform.env.ADMIN_BUCKET
       : ctx.platform.env.PUBLIC_BUCKET;
-  const page = await listImages(bucket, query.value);
+  const page = await listImagesPage(bucket, query.value);
   return Response.json(page, {
     headers: { "cache-control": "private, no-store" },
   });

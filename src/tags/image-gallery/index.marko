@@ -1,0 +1,62 @@
+import type { GalleryImage } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+
+export interface Input {
+  images: GalleryImage[];
+  page?: number;
+  totalPages?: number;
+  basePath?: string;
+  mediaBaseUrl?: string;
+}
+
+static function pageHref(basePath: string, page: number): string {
+  const separator = basePath.includes("?") ? "&" : "?";
+  return `${basePath}${separator}page=${page}`;
+}
+
+<const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
+<const/page=input.page ?? 1>
+<const/totalPages=input.totalPages ?? 1>
+<const/basePath=input.basePath ?? "/">
+
+<div>
+  <if=input.images.length>
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      <for|image| of=input.images by="key">
+        <const/imageAlt=image.alt || image.title || m.gallery_image_alt()>
+        <figure class="overflow-hidden rounded-box bg-base-100 shadow-sm">
+          <img
+            src=`${mediaBaseUrl}/${encodeURIComponent(image.key)}`
+            alt=imageAlt
+            width=(image.width > 0 ? image.width : undefined)
+            height=(image.height > 0 ? image.height : undefined)
+            loading="lazy"
+            decoding="async"
+            class="aspect-square w-full object-cover"
+          >
+          <if=image.title>
+            <figcaption class="truncate p-2 text-sm">${image.title}</figcaption>
+          </if>
+        </figure>
+      </for>
+    </div>
+  </if>
+  <else>
+    <ds-card>
+      <p class="text-center opacity-70">${m.gallery_empty()}</p>
+    </ds-card>
+  </else>
+
+  <if=(totalPages > 1)>
+    <ds-pagination
+      class="mt-6"
+      page=page
+      totalPages=totalPages
+      hrefForPage=(pageNumber) => pageHref(basePath, pageNumber)
+      label=m.gallery_pagination_label()
+      previousLabel=m.gallery_previous()
+      nextLabel=m.gallery_next()
+      pageLabel=(pageNumber) => m.gallery_page_link({ page: pageNumber })
+    />
+  </if>
+</div>

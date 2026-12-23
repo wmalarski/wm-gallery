@@ -28,5 +28,13 @@
   "error_forbidden_title": "Forbidden",
   "error_forbidden_message": "You do not have access to this resource.",
   "error_guest_expired_title": "Guest link expired",
-  "error_guest_expired_message": "This guest link is invalid, expired, or has already been used. Ask the gallery admin for a new link."
+  "error_guest_expired_message": "This guest link is invalid, expired, or has already been used. Ask the gallery admin for a new link.",
+  "gallery_title": "Gallery",
+  "gallery_empty": "No images have been added yet.",
+  "gallery_image_alt": "Gallery image",
+  "gallery_previous": "Previous",
+  "gallery_next": "Next",
+  "gallery_pagination_label": "Gallery pagination",
+  "gallery_page_link": "Page {page}",
+  "gallery_invalid_page": "The requested gallery page is invalid."
 }
