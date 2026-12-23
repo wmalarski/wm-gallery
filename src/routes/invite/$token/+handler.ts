@@ -1,5 +1,6 @@
 import { createGuestSessionCookie } from "@/integration/auth/guest";
 import { consumeInvite, verifyInviteToken } from "@/integration/invites";
+import { m } from "@/integration/paraglide/messages";
 import {
   errorPageResponse,
   serverNotConfiguredResponse,
@@ -17,9 +18,8 @@ type InvitePageData = {
 
 function inviteErrorResponse(ctx: ErrorPageContext, reason: "expired" | "invalid"): Response {
   const status = reason === "expired" ? 410 : 400;
-  const message =
-    reason === "expired" ? "This invite link has expired." : "This invite link is invalid.";
-  return errorPageResponse(ctx, status, "Invite link unavailable", message);
+  const message = reason === "expired" ? m.invite_expired() : m.invite_invalid();
+  return errorPageResponse(ctx, status, m.invite_unavailable_title(), message);
 }
 
 export const GET = Run.GET(async (ctx, next) => {
@@ -60,12 +60,7 @@ export const POST = Run.POST(async (ctx) => {
 
   const consumed = await consumeInvite(env.PUBLIC_BUCKET, verified.payload);
   if (!consumed) {
-    return errorPageResponse(
-      ctx,
-      410,
-      "Invite link unavailable",
-      "This invite link has already been used.",
-    );
+    return errorPageResponse(ctx, 410, m.invite_unavailable_title(), m.invite_already_used());
   }
 
   const cookie = await createGuestSessionCookie(

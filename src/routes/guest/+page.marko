@@ -1,8 +1,10 @@
+import { m } from "@/integration/paraglide/messages";
+
 <div class="container mx-auto max-w-3xl p-6">
-  <ds-card title="Guest gallery">
-    <p>You are viewing the public gallery as a guest.</p>
+  <ds-card title=m.guest_gallery_title()>
+    <p>${m.guest_gallery_intro()}</p>
     <p class="text-sm opacity-70">
-      Guest session: ${$global.data.viewer?.jti ?? "unknown"}
+      ${m.guest_session_label({ id: $global.data.viewer?.jti ?? m.guest_unknown() })}
     </p>
   </ds-card>
 </div>

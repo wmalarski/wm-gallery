@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import marko from "@marko/run/vite";
 import cloudflareAdapter from "@marko/run-adapter-cloudflare";
 import tailwindcss from "@tailwindcss/vite";
@@ -29,13 +30,29 @@ export default defineConfig({
     "*": "",
   },
   fmt: {
-    ignorePatterns: [".marko-run", ".opencode", "worker-configuration.d.ts"],
+    ignorePatterns: [
+      ".marko-run",
+      ".opencode",
+      "project.inlang/cache",
+      "src/integration/paraglide",
+      "worker-configuration.d.ts",
+    ],
   },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: [".marko-run", ".opencode", "worker-configuration.d.ts"],
+    ignorePatterns: [
+      ".marko-run",
+      ".opencode",
+      "project.inlang/cache",
+      "src/integration/paraglide",
+      "worker-configuration.d.ts",
+    ],
   },
-  plugins: lazyPlugins(() => [marko({ adapter }), tailwindcss()]),
+  plugins: lazyPlugins(() => [
+    paraglideVitePlugin({ project: "./project.inlang" }),
+    marko({ adapter }),
+    tailwindcss(),
+  ]),
 });

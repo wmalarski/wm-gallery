@@ -1,6 +1,10 @@
+import { m } from "@/integration/paraglide/messages";
+
 <div class="container mx-auto max-w-3xl p-6">
-  <ds-card title="Admin">
-    <p>Signed in as ${$global.data.viewer?.email ?? "unknown"}.</p>
-    <p>Admin gallery tools will live here.</p>
+  <ds-card title=m.admin_title()>
+    <p>
+      ${m.admin_signed_in_as({ email: $global.data.viewer?.email ?? m.admin_unknown_email() })}
+    </p>
+    <p>${m.admin_placeholder()}</p>
   </ds-card>
 </div>

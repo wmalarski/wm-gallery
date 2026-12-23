@@ -1,0 +1,64 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vite-plus/test";
+import { m } from "@/integration/paraglide/messages";
+import { paraglideMiddleware } from "@/integration/paraglide/server";
+import { getLocale } from "@/integration/paraglide/runtime";
+import { formatDateTime } from "@/utils/i18n";
+
+function messageKeys(locale: string): string[] {
+  const url = new URL(`../../../messages/${locale}.json`, import.meta.url);
+  const messages = JSON.parse(readFileSync(url, "utf8")) as Record<string, unknown>;
+  return Object.keys(messages)
+    .filter((key) => key !== "$schema")
+    .sort();
+}
+
+function configuredLocales(): string[] {
+  const url = new URL("../../../project.inlang/settings.json", import.meta.url);
+  const settings = JSON.parse(readFileSync(url, "utf8")) as { locales: string[] };
+  return settings.locales;
+}
+
+describe("i18n", () => {
+  it("keeps message keys in sync across configured locales", () => {
+    const [baseLocale, ...otherLocales] = configuredLocales();
+    if (!baseLocale) {
+      throw new Error("Expected at least one configured locale");
+    }
+    const baseKeys = messageKeys(baseLocale);
+    expect(baseKeys.length).toBeGreaterThan(0);
+    for (const locale of otherLocales) {
+      expect(messageKeys(locale)).toEqual(baseKeys);
+    }
+  });
+
+  it("formats messages and dates for the active locale", () => {
+    expect(m.guest_gallery_title({}, { locale: "en" })).toBe("Guest gallery");
+    expect(m.guest_session_label({ id: "abc" }, { locale: "en" })).toContain("abc");
+
+    const timestamp = Date.UTC(2026, 0, 2, 12, 30);
+    expect(formatDateTime(timestamp, "en")).toContain("2026");
+  });
+
+  it("resolves the supported locale and falls back to the base locale", async () => {
+    const resolveLocale = (headers: HeadersInit) =>
+      paraglideMiddleware(
+        new Request("https://gallery.example.com/", { headers }),
+        async () => new Response(JSON.stringify({ locale: getLocale(), button: m.home_button() })),
+      );
+
+    const cookieResponse = await resolveLocale({ cookie: "PARAGLIDE_LOCALE=en" });
+    await expect(cookieResponse.json()).resolves.toEqual({
+      locale: "en",
+      button: "Button",
+    });
+
+    const unsupportedResponse = await resolveLocale({
+      "accept-language": "pl-PL,pl;q=0.9,en;q=0.8",
+    });
+    await expect(unsupportedResponse.json()).resolves.toEqual({
+      locale: "en",
+      button: "Button",
+    });
+  });
+});

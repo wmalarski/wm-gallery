@@ -10,10 +10,11 @@
     "preview": "marko-run preview",
     "deploy": "wrangler deploy",
     "generate-types": "wrangler types",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang",
     "start": "wrangler dev --config dist/ssr/wrangler.json",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "prepare": "vp config"
+    "prepare": "vp config && paraglide-js compile --project ./project.inlang"
   },
   "dependencies": {
     "cookie": "^2.0.2",
@@ -26,6 +27,8 @@
     "vite": "catalog:"
   },
   "devDependencies": {
+    "@inlang/paraglide-js": "^3.5.1",
+    "@inlang/plugin-message-format": "^4.6.4",
     "@marko/run": "^0.11.21",
     "@marko/run-adapter-cloudflare": "^0.1.1",
     "@marko/vite": "^6.2.1",

@@ -1,0 +1,65 @@
+---
+name: i18n
+description: Localize UI copy and maintain the Paraglide/inlang i18n setup in this Marko Run app. Use when adding or changing user-facing strings, error messages, date/number formatting, locale handling, or files under messages/, project.inlang/, or src/utils/i18n/.
+---
+
+# Internationalization (i18n)
+
+This app uses Paraglide JS (`@inlang/paraglide-js`) compiled from the inlang
+project in `project.inlang/`. English (`en`) is currently the only supported
+locale, and there is no locale picker in the UI. Paraglide is used because it
+is Vite-native, compiles messages to typed tree-shakable functions, and works
+on Cloudflare Workers with request-scoped `AsyncLocalStorage`.
+
+## Files
+
+| Path | Purpose |
+| --- | --- |
+| `messages/en.json` | Source translations; the only file to edit for copy changes |
+| `project.inlang/settings.json` | Locales (`en`), base locale, and JSON format plugin |
+| `project.inlang/paraglide.config.ts` | Output dir, TS declarations, locale strategy |
+| `src/integration/paraglide/` | Generated output; git-ignored, fmt/lint-ignored, never edit |
+| `src/routes/+middleware.ts` | Wraps all requests in `paraglideMiddleware()` for request-scoped locale |
+| `src/utils/i18n/index.ts` | `formatDateTime()` using `Intl.DateTimeFormat` and active locale |
+| `src/utils/i18n/index.test.ts` | Key parity, formatting, and locale fallback tests |
+| `src/utils/errors/responses.ts` | Localized browser error pages; API JSON error codes stay stable |
+
+Integration output lives under `src/integration/<name>/` (for example
+`src/integration/paraglide/`), alongside auth, gallery, invites, and router.
+
+## Rules
+
+- Add or change user-facing copy in `messages/en.json`; do not hardcode it in
+  templates or handlers.
+- Import messages with `import { m } from "@/integration/paraglide/messages";`
+  and call `m.key()` or `m.key({ param })`. Message files use `{param}`
+  placeholders and support inlang plurals/selects/variants.
+- Use `getLocale()` and `getTextDirection()` from
+  `@/integration/paraglide/runtime` for `<html lang>` and `dir`.
+- Format dates/numbers with `formatDateTime()` or `Intl` using `getLocale()`,
+  not `toLocaleString()` without a locale.
+- Keep markup in the Marko template and split a message around it (for example
+  `${m.home_edit_lead()} <code>...</code> ${m.home_edit_trail()}`). Marko
+  escapes `${...}`; never inject translations with `$!{...}`.
+- API JSON error codes (`unauthorized`, `forbidden`, etc.) remain stable English
+  identifiers. Localize browser-facing error responses via
+  `src/utils/errors/responses.ts` and `m.*()`.
+- There is no language switcher while only English is supported. If a picker is
+  added later, first read `docs/design-system.md` and build it with the design
+  system `<ds-select>` component; do not style a raw `<select>`.
+
+## Workflow
+
+- Change copy: edit `messages/en.json`, use `m.*()` in the template/handler,
+  then run `vp run i18n:compile` (dev/build also recompiles), `vp check`, and
+  `vp test`.
+- Add a locale: add the tag to `locales` in `project.inlang/settings.json`,
+  create `messages/<locale>.json` with the same keys as `messages/en.json`, then
+  run `vp run i18n:compile` and `vp test`. `prepare` compiles messages after
+  install.
+- The Vite plugin in `vite.config.ts` compiles messages during `dev` and
+  `build`; `src/integration/paraglide/` is generated and must not be committed.
+- Locale resolution order is `PARAGLIDE_LOCALE` cookie, `Accept-Language` /
+  browser preference, then the `en` base locale. Unsupported locales fall back
+  to `en`. There are no localized URL prefixes, preserving `/invite/*`,
+  `/guest/*`, and `/admin/*` paths for Cloudflare Access.

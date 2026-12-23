@@ -41,6 +41,12 @@ for the design system.
 
 ## Creating a component
 
+Before building a component or styling a raw HTML control, first check the
+existing design system components in `src/tags/ds-*` and compose them instead
+of duplicating daisyUI classes. For example, use `<ds-select>` rather than
+styling a raw `<select>`, and `<ds-button>` rather than styling a raw `<button>`.
+Only create a new component when the design system lacks the needed capability.
+
 1. Use `daisyUI` component classes as the base and Tailwind utilities for layout,
    spacing, and responsive behavior. Avoid custom CSS when a daisyUI class exists.
 2. Define all visual variants in the separate `<name>.recipe.ts` file using

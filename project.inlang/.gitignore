@@ -1,0 +1,9 @@
+# Inlang project metadata/cache; keep only tracked configuration files.
+*
+!.gitignore
+!settings.json
+!descriptions.json
+!paraglide.config.js
+!paraglide.config.mjs
+!paraglide.config.ts
+!paraglide.config.cjs

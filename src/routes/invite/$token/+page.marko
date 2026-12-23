@@ -1,27 +1,30 @@
+import { m } from "@/integration/paraglide/messages";
+import { formatDateTime } from "@/utils/i18n";
+
 <div class="container mx-auto max-w-md p-6">
-  <ds-card title="Guest invitation">
+  <ds-card title=m.invite_title()>
     <if=$global.data.valid>
-      <p>You have been invited to view a private gallery.</p>
+      <p>${m.invite_intro()}</p>
       <p>
-        This one-time link expires
+        ${m.invite_expires_lead()}
         <time datetime=new Date($global.data.expiresAt).toISOString()>
-          ${new Date($global.data.expiresAt).toLocaleString()}
+          ${formatDateTime($global.data.expiresAt)}
         </time>.
       </p>
       <form method="post">
-        <ds-button type="submit" color="primary">Continue to gallery</ds-button>
+        <ds-button type="submit" color="primary">${m.invite_continue()}</ds-button>
       </form>
     </if>
     <else>
       <ds-alert color="error">
         <if=($global.data.reason === "expired")>
-          This invite link has expired.
+          ${m.invite_expired()}
         </if>
         <else>
-          This invite link is invalid.
+          ${m.invite_invalid()}
         </else>
       </ds-alert>
-      <p>Ask the gallery admin for a new link.</p>
+      <p>${m.invite_ask_admin()}</p>
     </else>
   </ds-card>
 </div>

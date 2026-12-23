@@ -1,4 +1,5 @@
 import { isApiPath } from "@/integration/router/routes";
+import { m } from "@/integration/paraglide/messages";
 import ErrorPage from "./error-page.marko";
 
 export interface ErrorPageContext {
@@ -63,19 +64,14 @@ export function unauthorizedResponse(ctx: AuthResponseContext): Response {
   if (isApiPath(ctx.url.pathname)) {
     return jsonErrorResponse(401, "unauthorized");
   }
-  return errorPageResponse(
-    ctx,
-    401,
-    "Unauthorized",
-    "Authentication is required to view this page.",
-  );
+  return errorPageResponse(ctx, 401, m.error_unauthorized_title(), m.error_unauthorized_message());
 }
 
 export function forbiddenResponse(ctx: AuthResponseContext): Response {
   if (isApiPath(ctx.url.pathname)) {
     return jsonErrorResponse(403, "forbidden");
   }
-  return errorPageResponse(ctx, 403, "Forbidden", "You do not have access to this resource.");
+  return errorPageResponse(ctx, 403, m.error_forbidden_title(), m.error_forbidden_message());
 }
 
 export function guestExpiredResponse(ctx: AuthResponseContext): Response {
@@ -85,7 +81,7 @@ export function guestExpiredResponse(ctx: AuthResponseContext): Response {
   return errorPageResponse(
     ctx,
     401,
-    "Guest link expired",
-    "This guest link is invalid, expired, or has already been used. Ask the gallery admin for a new link.",
+    m.error_guest_expired_title(),
+    m.error_guest_expired_message(),
   );
 }

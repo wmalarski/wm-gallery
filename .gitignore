@@ -6,5 +6,6 @@
 *.log
 dist
 node_modules
+src/integration/paraglide
 storybook-static
 Thumbs.db
