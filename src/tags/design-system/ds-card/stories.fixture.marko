@@ -1,5 +1,10 @@
-<const/{ content, header, footer, ...rest }=input>
-<ds-card ...rest>
+<const/{ content, header, footer, media, bodyless, ...rest }=input>
+<ds-card ...rest bodyless=bodyless>
+  <if=media>
+    <@media>
+      <img src=media alt="Card media" class="aspect-video w-full object-cover">
+    </@media>
+  </if>
   <if=header>
     <@header>${header}</@header>
   </if>

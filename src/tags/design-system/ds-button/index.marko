@@ -3,7 +3,8 @@ import type { VariantProps } from "tailwind-variants";
 
 export type Input = Marko.Input<"button"> & VariantProps<typeof buttonRecipe>;
 
-<const/{ behaviour, color, content, isLoading, shape, size, variant, class: className, ...rest }=input>
+<const/{ behaviour, color, content, disabled, isLoading, shape, size, variant, class: className, ...rest }=input>
+<const/isDisabled=Boolean(disabled || behaviour === "disabled" || isLoading)>
 <const/recipeResult=buttonRecipe({
   behaviour,
   class: className as string,
@@ -14,6 +15,12 @@ export type Input = Marko.Input<"button"> & VariantProps<typeof buttonRecipe>;
   variant,
 })>
 
-<button ...rest class=recipeResult>
+<button
+  ...rest
+  class=recipeResult
+  disabled=isDisabled
+  aria-disabled=(isDisabled ? "true" : undefined)
+  aria-busy=(isLoading ? "true" : undefined)
+>
   <${content}/>
 </button>

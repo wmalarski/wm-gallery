@@ -1,5 +1,4 @@
 import {
-  fieldsetLabelRecipe,
   fieldsetLegendRecipe,
   fieldsetRecipe,
 } from "./fieldset.recipe";
@@ -24,6 +23,6 @@ export type Input = Marko.Input<"fieldset"> &
   </if>
   <${content}/>
   <if=hint>
-    <p class=fieldsetLabelRecipe()>${hint}</p>
+    <ds-label as="p">${hint}</ds-label>
   </if>
 </fieldset>

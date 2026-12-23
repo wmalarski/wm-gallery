@@ -53,7 +53,7 @@ describe("image-gallery", () => {
     expect(img?.getAttribute("decoding")).toBe("async");
     expect(img?.getAttribute("width")).toBe("640");
     expect(img?.getAttribute("height")).toBe("480");
-    expect(root.querySelector("figcaption")?.textContent).toBe("Image 1");
+    expect(root.querySelector(".card-body")?.textContent).toBe("Image 1");
 
     const nav = root.querySelector("nav");
     expect(nav?.getAttribute("aria-label")).toBe("Gallery pagination");
@@ -77,7 +77,7 @@ describe("image-gallery", () => {
       images: [image(1, { title: "" })],
     });
 
-    expect(root.querySelector("figcaption")).toBeNull();
+    expect(root.querySelector(".card-body")).toBeNull();
     expect(root.querySelector("img")?.alt).toBe("Alt 1");
   });
 
@@ -157,13 +157,13 @@ describe("image-gallery admin cards", () => {
     );
     expect(buttonByText(root, "Update")).toBeDefined();
     expect(buttonByText(root, "Remove")).toBeDefined();
-    expect(root.querySelectorAll("figure button")).toHaveLength(4);
-    expect(
-      root.querySelector("figure button[aria-label='Update Image 1']")?.textContent?.trim(),
-    ).toBe("Update");
-    expect(
-      root.querySelector("figure button[aria-label='Remove Image 1']")?.textContent?.trim(),
-    ).toBe("Remove");
+    expect(root.querySelectorAll(".card button")).toHaveLength(4);
+    expect(root.querySelector("button[aria-label='Update Image 1']")?.textContent?.trim()).toBe(
+      "Update",
+    );
+    expect(root.querySelector("button[aria-label='Remove Image 1']")?.textContent?.trim()).toBe(
+      "Remove",
+    );
     expect(linksByText(root).Next?.getAttribute("href")).toBe("/admin?page=2");
     expect(root.querySelectorAll("dialog")).toHaveLength(0);
   });
@@ -219,7 +219,7 @@ describe("image-gallery admin cards", () => {
       });
 
       expect(root.querySelectorAll("dialog")).toHaveLength(0);
-      expect(root.querySelector("figcaption")?.textContent).toBe("Updated title");
+      expect(root.querySelector(".card-body p")?.textContent).toBe("Updated title");
       expect(root.querySelector("img")?.alt).toBe("Updated alt");
     } finally {
       globalThis.fetch = originalFetch;
@@ -266,7 +266,7 @@ describe("image-gallery admin cards", () => {
       );
       expect(calls[0]?.init?.method).toBe("DELETE");
       expect(root.querySelectorAll("figure")).toHaveLength(1);
-      expect(root.querySelector("figcaption")?.textContent).toBe("Image 2");
+      expect(root.querySelector(".card-body p")?.textContent).toBe("Image 2");
       expect(root.querySelectorAll("dialog")).toHaveLength(0);
     } finally {
       globalThis.fetch = originalFetch;

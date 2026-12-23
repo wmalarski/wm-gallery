@@ -19,6 +19,7 @@ describe("ds-button", () => {
     expect(classes).toContain("btn-lg");
     expect(classes).toContain("btn-outline");
     expect(classes).toContain("rounded-full");
+    expect(classes).not.toContain("flex");
   });
 
   it("renders a button with content and native attributes", () => {
@@ -35,5 +36,30 @@ describe("ds-button", () => {
     expect(button?.classList.contains("btn-lg")).toBe(true);
     expect(button?.type).toBe("submit");
     expect(button?.disabled).toBe(true);
+    expect(button?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("disables the button for the disabled behaviour", () => {
+    const root = mountTemplate(ButtonFixture, {
+      behaviour: "disabled",
+    });
+
+    const button = root.querySelector<HTMLButtonElement>("button");
+    expect(button?.classList.contains("btn-disabled")).toBe(true);
+    expect(button?.disabled).toBe(true);
+    expect(button?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("sets busy and disabled attributes while loading", () => {
+    const root = mountTemplate(ButtonFixture, {
+      isLoading: true,
+    });
+
+    const button = root.querySelector<HTMLButtonElement>("button");
+    expect(button?.classList.contains("after:loading")).toBe(true);
+    expect(button?.classList.contains("after:loading-spinner")).toBe(true);
+    expect(button?.disabled).toBe(true);
+    expect(button?.getAttribute("aria-disabled")).toBe("true");
+    expect(button?.getAttribute("aria-busy")).toBe("true");
   });
 });

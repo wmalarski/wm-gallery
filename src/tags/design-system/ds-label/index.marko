@@ -1,0 +1,35 @@
+import { labelRecipe } from "./label.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"label"> &
+  VariantProps<typeof labelRecipe> & {
+    as?: "div" | "label" | "p" | "span";
+    content?: Marko.Body;
+  };
+
+<const/{ as = "label", variant, content, class: className, ...rest }=input>
+<const/labelClass=labelRecipe({
+  class: className as string,
+  variant,
+})>
+
+<if=(as === "span")>
+  <span ...rest class=labelClass>
+    <${content}/>
+  </span>
+</if>
+<else if=(as === "p")>
+  <p ...rest class=labelClass>
+    <${content}/>
+  </p>
+</else>
+<else if=(as === "div")>
+  <div ...rest class=labelClass>
+    <${content}/>
+  </div>
+</else>
+<else>
+  <label ...rest class=labelClass>
+    <${content}/>
+  </label>
+</else>

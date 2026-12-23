@@ -10,6 +10,6 @@ export type Input = Marko.Input<"div"> &
 <const/{ itemCount = 3, itemLabel = "Button", ...rest }=input>
 <ds-join ...rest>
   <for|i| from=1 to=itemCount>
-    <button type="button" class="btn join-item">${itemLabel} ${i}</button>
+    <ds-button type="button" class="join-item">${itemLabel} ${i}</ds-button>
   </for>
 </ds-join>

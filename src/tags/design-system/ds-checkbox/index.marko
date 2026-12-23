@@ -13,9 +13,9 @@ export type Input = Omit<Marko.Input<"input">, "size" | "type"> &
   size,
 })>
 
-<label class="label cursor-pointer justify-start gap-2">
+<ds-label class="cursor-pointer gap-2">
   <input type="checkbox" ...rest class=checkboxClass>
   <if=label>
-    <span class="label-text">${label}</span>
+    <span>${label}</span>
   </if>
-</label>
+</ds-label>

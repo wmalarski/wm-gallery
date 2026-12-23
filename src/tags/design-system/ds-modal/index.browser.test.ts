@@ -36,6 +36,10 @@ describe("ds-modal", () => {
     expect(root.textContent).toContain("Modal body");
     expect(root.textContent).toContain("Close");
     expect(root.querySelector(".modal-action")).not.toBeNull();
+    expect(root.querySelector("form.modal-backdrop[method='dialog'] button")).not.toBeNull();
+    const labelledBy = dialog?.getAttribute("aria-labelledby");
+    expect(labelledBy).toBeTruthy();
+    expect(root.querySelector(`#${labelledBy}`)?.textContent).toBe("Confirm");
   });
 
   it("omits the open attribute when closed", () => {

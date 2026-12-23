@@ -1,0 +1,16 @@
+<const/{ content, as = "label", variant, placeholder, value, withInput = false, ...rest }=input>
+<if=(variant === "floating")>
+  <ds-label ...rest as=as variant=variant>
+    <span>${content}</span>
+    <input type="text" class="input input-md" placeholder=placeholder value=value>
+  </ds-label>
+</if>
+<else if=withInput>
+  <label class="input">
+    <ds-label ...rest as="span">${content}</ds-label>
+    <input type="text" placeholder=placeholder value=value>
+  </label>
+</else>
+<else>
+  <ds-label ...rest as=as variant=variant>${content}</ds-label>
+</else>

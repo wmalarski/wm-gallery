@@ -44,7 +44,7 @@ export default {
     },
     shape: {
       control: "select",
-      options: ["block", "circle", "ellipsis", "square", "wide"],
+      options: ["block", "circle", "square", "wide"],
       description: "Button shape.",
     },
     behaviour: {

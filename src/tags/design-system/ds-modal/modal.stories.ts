@@ -10,7 +10,10 @@ type ModalInput = Omit<Marko.Input<"dialog">, "open"> &
     open?: boolean;
     title?: string;
     content?: string;
-    actions?: string;
+    showActions?: boolean;
+    cancelLabel?: string;
+    confirmLabel?: string;
+    danger?: boolean;
   };
 
 export default {
@@ -39,9 +42,24 @@ export default {
       description: "Modal body content.",
       table: { category: "Content" },
     },
-    actions: {
+    showActions: {
+      control: "boolean",
+      description: "Show cancel and confirm action buttons.",
+      table: { category: "Slots" },
+    },
+    cancelLabel: {
       control: "text",
-      description: "Action section markup.",
+      description: "Cancel action label.",
+      table: { category: "Slots" },
+    },
+    confirmLabel: {
+      control: "text",
+      description: "Confirm action label.",
+      table: { category: "Slots" },
+    },
+    danger: {
+      control: "boolean",
+      description: "Render the confirm action with error color.",
       table: { category: "Slots" },
     },
     position: {
@@ -77,8 +95,10 @@ export const WithActions: Story<ModalInput> = {
     position: "middle",
     title: "Delete project",
     content: "This action cannot be undone.",
-    actions:
-      '<button class="btn btn-sm">Cancel</button><button class="btn btn-error btn-sm">Delete</button>',
+    showActions: true,
+    cancelLabel: "Cancel",
+    confirmLabel: "Delete",
+    danger: true,
   },
 };
 

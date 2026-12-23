@@ -1,7 +1,7 @@
 import { tv } from "tailwind-variants";
 
 export const buttonRecipe = tv({
-  base: "btn flex items-center gap-1",
+  base: "btn",
   defaultVariants: {
     isLoading: false,
     size: "md",
@@ -23,12 +23,11 @@ export const buttonRecipe = tv({
     },
     isLoading: {
       false: "",
-      true: "after:loading after:loading-spinner pointer-events-none",
+      true: "after:loading after:loading-spinner",
     },
     shape: {
       block: "btn-block",
       circle: "btn-circle",
-      ellipsis: "btn-circle w-[unset]",
       square: "btn-square",
       wide: "btn-wide",
     },

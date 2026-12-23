@@ -46,4 +46,27 @@ describe("ds-card", () => {
 
     expect(root.querySelector("h2.card-title")?.textContent).toBe("Plain title");
   });
+
+  it("renders media as a direct figure child of the card", () => {
+    const root = mountTemplate(CardFixture, {
+      media: "/card-media.jpg",
+      title: "Media card",
+    });
+
+    const card = root.querySelector(".card");
+    const figure = card?.querySelector(":scope > figure");
+    expect(figure).not.toBeNull();
+    expect(figure?.querySelector("img")?.getAttribute("src")).toBe("/card-media.jpg");
+    expect(card?.querySelector(":scope > .card-body")?.textContent).toContain("Card body text");
+  });
+
+  it("omits the card body when bodyless", () => {
+    const root = mountTemplate(CardFixture, {
+      media: "/card-media.jpg",
+      bodyless: true,
+    });
+
+    expect(root.querySelector(".card > figure")).not.toBeNull();
+    expect(root.querySelector(".card-body")).toBeNull();
+  });
 });

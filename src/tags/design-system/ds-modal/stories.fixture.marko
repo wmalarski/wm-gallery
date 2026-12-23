@@ -1,7 +1,10 @@
-<const/{ content, actions, ...rest }=input>
+<const/{ content, showActions, cancelLabel = "Cancel", confirmLabel = "Confirm", danger, ...rest }=input>
 <ds-modal ...rest>
   ${content}
-  <if=actions>
-    <@actions>$!{actions}</@actions>
+  <if=showActions>
+    <@actions>
+      <ds-button size="sm">${cancelLabel}</ds-button>
+      <ds-button size="sm" color=(danger ? "error" : "primary")>${confirmLabel}</ds-button>
+    </@actions>
   </if>
 </ds-modal>

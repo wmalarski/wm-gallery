@@ -35,5 +35,7 @@ describe("ds-checkbox", () => {
     expect(checkbox?.classList.contains("checkbox-sm")).toBe(true);
     expect(checkbox?.classList.contains("rounded-none")).toBe(true);
     expect(root.textContent).toContain("Accept terms");
+    expect(root.querySelector("label.label")?.classList.contains("cursor-pointer")).toBe(true);
+    expect(root.querySelector(".label-text")).toBeNull();
   });
 });

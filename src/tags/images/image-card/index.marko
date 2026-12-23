@@ -8,8 +8,8 @@ export interface Input {
 
 <const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
 
-<ds-card size="xs" class="overflow-hidden [&>.card-body]:p-0">
-  <figure class="m-0">
+<ds-card size="xs" bodyless=(!input.image.title)>
+  <@media>
     <img
       src=`${input.mediaBaseUrl}/${encodeURIComponent(input.image.key)}`
       alt=imageAlt
@@ -19,8 +19,8 @@ export interface Input {
       decoding="async"
       class="aspect-square w-full object-cover"
     >
-    <if=input.image.title>
-      <figcaption class="truncate p-2 text-sm">${input.image.title}</figcaption>
-    </if>
-  </figure>
+  </@media>
+  <if=input.image.title>
+    <p class="truncate text-sm">${input.image.title}</p>
+  </if>
 </ds-card>

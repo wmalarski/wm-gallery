@@ -54,6 +54,7 @@ export default defineConfig({
   },
   fmt: {
     ignorePatterns: [
+      ".agents",
       ".marko-run",
       ".opencode",
       "project.inlang/cache",
@@ -66,6 +67,7 @@ export default defineConfig({
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
     ignorePatterns: [
+      ".agents",
       ".marko-run",
       ".opencode",
       "project.inlang/cache",

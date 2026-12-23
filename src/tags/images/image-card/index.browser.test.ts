@@ -37,7 +37,8 @@ describe("image-card", () => {
     expect(img?.getAttribute("height")).toBe("480");
     expect(img?.getAttribute("loading")).toBe("lazy");
     expect(img?.getAttribute("decoding")).toBe("async");
-    expect(root.querySelector("figcaption")?.textContent).toBe("Image 1");
+    expect(root.querySelector(".card > figure img")).toBe(img);
+    expect(root.querySelector(".card-body")?.textContent).toBe("Image 1");
     expect(root.querySelector("button")).toBeNull();
   });
 
@@ -51,7 +52,7 @@ describe("image-card", () => {
     expect(img?.alt).toBe("Fallback title");
     expect(img?.hasAttribute("width")).toBe(false);
     expect(img?.hasAttribute("height")).toBe(false);
-    expect(root.querySelector("figcaption")?.textContent).toBe("Fallback title");
+    expect(root.querySelector(".card-body")?.textContent).toBe("Fallback title");
 
     cleanupMountedTemplates();
 
@@ -60,6 +61,7 @@ describe("image-card", () => {
       mediaBaseUrl: "/media",
     });
     expect(untitled.querySelector("img")?.alt).toBe("Gallery image");
-    expect(untitled.querySelector("figcaption")).toBeNull();
+    expect(untitled.querySelector(".card > figure")).not.toBeNull();
+    expect(untitled.querySelector(".card-body")).toBeNull();
   });
 });

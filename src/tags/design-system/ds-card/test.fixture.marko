@@ -1,4 +1,10 @@
-<ds-card ...input>
+<const/{ media, bodyless, ...rest }=input>
+<ds-card ...rest bodyless=bodyless>
+  <if=media>
+    <@media>
+      <img src=media alt="Card media">
+    </@media>
+  </if>
   <@header>
     <span>Featured</span>
   </@header>

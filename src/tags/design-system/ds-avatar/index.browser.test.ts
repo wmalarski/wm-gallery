@@ -14,6 +14,7 @@ describe("ds-avatar", () => {
 
     expect(classes).toContain("avatar");
     expect(classes).toContain("w-16");
+    expect(classes).toContain("h-16");
     expect(classes).toContain("avatar-online");
   });
 
@@ -29,6 +30,7 @@ describe("ds-avatar", () => {
     const avatar = root.firstElementChild;
     expect(avatar?.classList.contains("avatar-online")).toBe(true);
     expect(avatar?.classList.contains("w-16")).toBe(true);
+    expect(avatar?.classList.contains("h-16")).toBe(true);
     expect(avatar?.classList.contains("ring-2")).toBe(true);
     expect(avatar?.classList.contains("avatar-placeholder")).toBe(false);
 
@@ -46,6 +48,7 @@ describe("ds-avatar", () => {
     const avatar = root.firstElementChild;
     expect(avatar?.classList.contains("avatar-placeholder")).toBe(true);
     expect(avatar?.classList.contains("w-8")).toBe(true);
+    expect(avatar?.classList.contains("h-8")).toBe(true);
     expect(avatar?.textContent).toContain("AL");
     expect(root.querySelector("img")).toBeNull();
   });

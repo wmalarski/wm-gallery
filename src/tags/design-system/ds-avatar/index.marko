@@ -16,14 +16,12 @@ export type Input = Omit<Marko.Input<"div">, "size"> &
 })>
 
 <div ...rest class=[avatarClass, !src && "avatar-placeholder"]>
-  <div class="h-full w-full overflow-hidden rounded-full bg-base-300">
+  <div class="h-full w-full rounded-full bg-base-300">
     <if=src>
-      <img src=src alt=alt ?? "" class="h-full w-full object-cover">
+      <img src=src alt=alt ?? "">
     </if>
     <else>
-      <span class="flex h-full w-full items-center justify-center text-sm font-medium text-base-content">
-        ${initials ?? alt ?? ""}
-      </span>
+      <span class="text-sm font-medium">${initials ?? alt ?? ""}</span>
     </else>
   </div>
 </div>

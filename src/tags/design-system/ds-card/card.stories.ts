@@ -8,8 +8,10 @@ type CardInput = Marko.Input<"div"> &
   VariantProps<typeof cardRecipe> & {
     title?: string;
     content?: string;
+    media?: string;
     header?: string;
     footer?: string;
+    bodyless?: boolean;
   };
 
 export default {
@@ -28,6 +30,15 @@ export default {
       control: "text",
       description: "Card body content.",
       table: { category: "Content" },
+    },
+    media: {
+      control: "text",
+      description: "Optional image URL rendered in the card media slot.",
+      table: { category: "Content" },
+    },
+    bodyless: {
+      control: "boolean",
+      description: "Omit the card body and render only the media/content slot.",
     },
     title: {
       control: "text",
@@ -98,5 +109,20 @@ export const Dashed: Story<CardInput> = {
     title: "Draft",
     content: "Dashed borders indicate an unfinished or placeholder item.",
     variant: "dash",
+  },
+};
+
+export const WithMedia: Story<CardInput> = {
+  args: {
+    media: "https://picsum.photos/400/225",
+    title: "Media card",
+    content: "Card content displayed below the media area.",
+  },
+};
+
+export const BodylessMedia: Story<CardInput> = {
+  args: {
+    media: "https://picsum.photos/400/225",
+    bodyless: true,
   },
 };

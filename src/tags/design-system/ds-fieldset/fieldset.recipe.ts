@@ -16,7 +16,3 @@ export const fieldsetRecipe = tv({
 export const fieldsetLegendRecipe = tv({
   base: "fieldset-legend",
 });
-
-export const fieldsetLabelRecipe = tv({
-  base: "label",
-});
