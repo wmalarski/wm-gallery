@@ -5,7 +5,9 @@
   "description": "The default Marko starter app with TypeScript",
   "type": "module",
   "scripts": {
-    "dev": "marko-run",
+    "dev": "node scripts/dev.mjs",
+    "dev:admin": "node scripts/dev.mjs admin",
+    "dev:guest": "node scripts/dev.mjs guest",
     "build": "marko-run build",
     "preview": "marko-run preview",
     "deploy": "wrangler deploy",

@@ -16,10 +16,17 @@ declare global {
       INVITE_SECRET: string;
       /** HMAC key for the guest session cookie (Wrangler secret / .dev.vars). */
       SESSION_SECRET: string;
-      /** Local-only dev identity override; ignored when ENVIRONMENT=production. */
+      /** Email shown for dev:admin (defaults to ADMIN_EMAIL); ignored in production. */
       DEV_AUTH_EMAIL?: string;
+      /** Session id used by dev:guest; ignored in production. */
+      DEV_GUEST_JTI?: string;
     }
   }
+}
+
+interface ImportMetaEnv {
+  /** Selected by the dev:admin / dev:guest scripts; ignored in production. */
+  readonly VITE_DEV_PREVIEW_ROLE?: string;
 }
 
 declare module "@marko/run-adapter-cloudflare" {

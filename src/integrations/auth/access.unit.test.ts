@@ -77,6 +77,7 @@ function certFetch(publicJwk: JsonWebKey) {
 
 afterEach(() => {
   clearAccessCertsCache();
+  vi.unstubAllEnvs();
 });
 
 describe("Access JWT verification", () => {
@@ -197,16 +198,31 @@ describe("Access JWT verification", () => {
 });
 
 describe("dev auth override", () => {
-  it("uses DEV_AUTH_EMAIL only outside production and only without a JWT", async () => {
+  it("uses DEV_AUTH_EMAIL only for the admin preview role outside production", async () => {
     const env = createEnv({
       ENVIRONMENT: "development",
       DEV_AUTH_EMAIL: "admin@example.com",
     });
+
+    vi.stubEnv("VITE_DEV_PREVIEW_ROLE", "admin");
     await expect(resolveAccessViewer(accessRequest(), env)).resolves.toEqual({
       email: "admin@example.com",
       role: "admin",
     });
+    await expect(
+      resolveAccessViewer(accessRequest(), { ...env, DEV_AUTH_EMAIL: "preview@example.com" }),
+    ).resolves.toEqual({ email: "preview@example.com", role: "admin" });
+    await expect(
+      resolveAccessViewer(accessRequest(), { ...env, DEV_AUTH_EMAIL: "  " }),
+    ).resolves.toEqual({ email: "admin@example.com", role: "admin" });
 
+    vi.stubEnv("VITE_DEV_PREVIEW_ROLE", "guest");
+    await expect(resolveAccessViewer(accessRequest(), env)).resolves.toBeNull();
+
+    vi.stubEnv("VITE_DEV_PREVIEW_ROLE", "");
+    await expect(resolveAccessViewer(accessRequest(), env)).resolves.toBeNull();
+
+    vi.stubEnv("VITE_DEV_PREVIEW_ROLE", "admin");
     const production = createEnv({
       ENVIRONMENT: "production",
       DEV_AUTH_EMAIL: "admin@example.com",

@@ -5,7 +5,7 @@ import { badRequest, jsonGuestExpiredResponse } from "@/utils/errors/responses";
 
 export const GET = Run.GET(async (ctx) => {
   const viewer = getViewer(ctx);
-  if (!viewer || viewer.role !== "guest") {
+  if (!viewer || (viewer.role !== "guest" && viewer.role !== "admin")) {
     return jsonGuestExpiredResponse();
   }
 

@@ -67,6 +67,35 @@ https://markojs.com/docs/introduction/getting-started.
 - i18n: messages live in `messages/en.json` via Paraglide; use the project
   skill `.opencode/skills/i18n/SKILL.md` before changing copy or locale setup.
 
+## Local UI preview (agents and humans)
+
+Guarded pages can be previewed locally without Cloudflare Access or invite
+redemption. Run the dev server with the role you need:
+
+- `vp run dev:admin` — admin viewer (`/`, `/admin`, `/admin/api/*` work;
+  `/guest*` returns 401).
+- `vp run dev:guest` — guest viewer (`/`, `/guest`, `/guest/api/*` work;
+  `/admin*` returns 401).
+- `vp run dev` — no dev identity (guarded routes return 401).
+
+Setup and workflow:
+
+1. Ensure `.dev.vars` exists (`cp .dev.vars.example .dev.vars` if missing) with
+   `ENVIRONMENT=development`, `DEV_AUTH_EMAIL` (optional display email for
+   admin, defaults to `ADMIN_EMAIL`), `DEV_GUEST_JTI` (guest session id),
+   `INVITE_SECRET`, and `SESSION_SECRET`.
+2. Run one of the role commands above; the app serves at
+   `http://localhost:3000` (or the URL printed by the dev server, or pass
+   `-- --port <port>`) using workerd with local R2 state in `.wrangler/state`.
+3. The role is passed via `VITE_DEV_PREVIEW_ROLE` by `scripts/dev.mjs` and only
+   enables the matching dev identity override. Overrides are ignored when
+   `ENVIRONMENT === "production"`. Never set them in production configuration or
+   commit `.dev.vars`.
+4. Agents: start the role command as a background process, use the browser
+   tools, Playwright, or `curl` against the printed URL to inspect and
+   screenshot pages, then stop the server when done. Use `dev:admin` for admin
+   UI, `dev:guest` for guest UI, and `dev` for unauthenticated/denied states.
+
 ## Cloudflare development
 
 This repo deploys a Marko Run app to Cloudflare Workers with Wrangler, R2, and

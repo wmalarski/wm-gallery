@@ -1,6 +1,7 @@
 import { parseCookie, stringifySetCookie } from "cookie";
 import * as v from "valibot";
 import { signToken, verifyToken } from "@/utils/tokens/tokens";
+import { getDevPreviewRole } from "./dev-preview";
 import type { AuthEnv, GuestTokenPayload, Viewer } from "./types";
 
 export const GUEST_COOKIE_NAME = "wm_guest";
@@ -62,20 +63,26 @@ export async function createGuestSessionCookie(
 
 export async function resolveGuestViewer(
   request: Request,
-  env: Pick<AuthEnv, "SESSION_SECRET">,
+  env: Pick<AuthEnv, "SESSION_SECRET" | "ENVIRONMENT" | "DEV_GUEST_JTI">,
   options: { now?: number } = {},
 ): Promise<Viewer | null> {
-  if (!env.SESSION_SECRET) {
-    return null;
+  if (env.SESSION_SECRET) {
+    const cookies = parseCookie(request.headers.get("cookie") ?? "");
+    const token = cookies[GUEST_COOKIE_NAME];
+    if (token) {
+      const payload = await verifyGuestToken(token, env.SESSION_SECRET, options.now);
+      if (payload) {
+        return { role: "guest", jti: payload.jti };
+      }
+    }
   }
-  const cookies = parseCookie(request.headers.get("cookie") ?? "");
-  const token = cookies[GUEST_COOKIE_NAME];
-  if (!token) {
-    return null;
+
+  if (getDevPreviewRole(env.ENVIRONMENT) === "guest") {
+    const devJti = env.DEV_GUEST_JTI?.trim();
+    if (devJti) {
+      return { role: "guest", jti: devJti };
+    }
   }
-  const payload = await verifyGuestToken(token, env.SESSION_SECRET, options.now);
-  if (!payload) {
-    return null;
-  }
-  return { role: "guest", jti: payload.jti };
+
+  return null;
 }

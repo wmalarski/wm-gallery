@@ -120,11 +120,11 @@ Route handlers read fully typed bindings from `ctx.platform.env` (for example
 
 ### Roles
 
-| Role            | How identity is established                                 | Access                                       |
-| --------------- | ----------------------------------------------------------- | -------------------------------------------- |
-| `admin`         | Email equals `ADMIN_EMAIL` env var; authenticated by Access | Public gallery + admin UI + admin collection |
-| `guest`         | Valid one-time invite link → signed guest cookie            | Public gallery only                          |
-| unauthenticated | No valid Access session or guest cookie                     | Denied                                       |
+| Role            | How identity is established                                 | Access                                             |
+| --------------- | ----------------------------------------------------------- | -------------------------------------------------- |
+| `admin`         | Email equals `ADMIN_EMAIL` env var; authenticated by Access | Public/guest gallery + admin UI + admin collection |
+| `guest`         | Valid one-time invite link → signed guest cookie            | Public gallery only                                |
+| unauthenticated | No valid Access session or guest cookie                     | Denied                                             |
 
 ### Persistent users: Cloudflare Access
 
@@ -176,12 +176,12 @@ invalidates all guest sessions.
 Because Access blocks everything by default, guest routes must be explicitly
 public path overrides in the Access application:
 
-| Path                   | Access                             | Worker auth                     |
-| ---------------------- | ---------------------------------- | ------------------------------- |
-| `/`                    | Access-protected (admin) or public | Access JWT or guest cookie      |
-| `/admin`, `/admin/*`   | Access-protected                   | Access JWT + `role === "admin"` |
-| `/invite`, `/invite/*` | Public path override               | signed invite token             |
-| `/guest`, `/guest/*`   | Public path override               | signed `wm_guest` cookie        |
+| Path                   | Access                             | Worker auth                              |
+| ---------------------- | ---------------------------------- | ---------------------------------------- |
+| `/`                    | Access-protected (admin) or public | Access JWT or guest cookie               |
+| `/admin`, `/admin/*`   | Access-protected                   | Access JWT + `role === "admin"`          |
+| `/invite`, `/invite/*` | Public path override               | signed invite token                      |
+| `/guest`, `/guest/*`   | Public path override               | Access admin or signed `wm_guest` cookie |
 
 Guest routes reuse the same gallery components and public-collection service,
 but live under `/guest` with guest-specific API and media URLs:
@@ -190,9 +190,10 @@ but live under `/guest` with guest-specific API and media URLs:
 - `GET /guest/api/images` — public collection cursor pagination
 - `GET /guest/api/media/*` — stream public image bytes
 
-The Worker checks the guest cookie on all `/guest/*` routes; without a valid
-cookie it returns `401`/`403` or redirects to an expired-link page. Guest
-routes never touch `ADMIN_BUCKET` or the admin collection.
+The Worker accepts an Access admin viewer or checks the guest cookie on all
+`/guest/*` routes; without either it returns `401`/`403` or redirects to an
+expired-link page. Guest routes never touch `ADMIN_BUCKET` or the admin
+collection.
 
 ### Worker-side guard
 
@@ -204,8 +205,9 @@ root middleware:
 2. `/admin/*` middleware verifies an Access JWT (`Cf-Access-Jwt-Assertion`)
    against the team's Access certs (`iss`, `aud`, `exp`), never trusting the
    email header alone. Missing viewers get `401`; non-admin roles get `403`.
-3. `/guest/*` middleware verifies the signed `wm_guest` cookie and its `exp`.
-   Missing or expired sessions get the guest-expired response.
+3. `/guest/*` middleware accepts an Access admin viewer or verifies the signed
+   `wm_guest` cookie and its `exp`. Missing or expired sessions get the
+   guest-expired response.
 4. `/` middleware accepts either an Access viewer or a valid guest viewer, so
    the gallery is reachable by both roles. Missing viewers get `401`.
 5. `/invite/*` middleware requires invite configuration; signed invite tokens
@@ -213,9 +215,20 @@ root middleware:
 6. Each middleware resolves `{ email?, role, jti? }` and attaches it to the
    request context via `next({ viewer })`.
 
-Local development has no Access in front of it, so use a development-only
-identity override (for example `DEV_AUTH_EMAIL` in `.dev.vars`) that is disabled
-when `ENVIRONMENT === "production"`.
+Local development has no Access in front of it, so `scripts/dev.mjs` provides
+role-selected dev commands. The selected role is exposed through Vite as
+`VITE_DEV_PREVIEW_ROLE`; all dev identity overrides are ignored when
+`ENVIRONMENT === "production"`:
+
+- `vp run dev` (or `pnpm run dev`) — no role, no dev viewer; guarded routes
+  return `401`, while real invite redemption still works.
+- `vp run dev:admin` — selects the `admin` dev viewer. Its email is
+  `DEV_AUTH_EMAIL` when set, otherwise `ADMIN_EMAIL`, so `/admin/*` and
+  `/admin/api/*` can be previewed without an Access JWT.
+- `vp run dev:guest` — selects the `guest` dev viewer with `DEV_GUEST_JTI`, so
+  `/guest/*` can be previewed without redeeming an invite or holding a cookie.
+
+A valid `wm_guest` cookie still takes precedence over `DEV_GUEST_JTI`.
 
 ### Error responses
 
@@ -333,9 +346,9 @@ Handler behavior:
 | Route                                | Access          | Purpose                                                   |
 | ------------------------------------ | --------------- | --------------------------------------------------------- |
 | `GET /`                              | admin or guest  | Gallery page for public collection, first page SSR        |
-| `GET /guest`                         | guest           | Gallery page for guest session                            |
-| `GET /guest/api/images`              | guest           | Public collection list for guest                          |
-| `GET /guest/api/media/*`             | guest           | Stream public image bytes for guest                       |
+| `GET /guest`                         | admin or guest  | Gallery page for guest session                            |
+| `GET /guest/api/images`              | admin or guest  | Public collection list for guest                          |
+| `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                       |
 | `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)               |
 | `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
 | `GET /admin`                         | admin           | Admin UI: both collections, upload form, invite generator |

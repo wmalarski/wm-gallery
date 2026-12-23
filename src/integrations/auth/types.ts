@@ -17,6 +17,7 @@ export interface AuthEnv {
   INVITE_SECRET: string;
   ENVIRONMENT?: string;
   DEV_AUTH_EMAIL?: string;
+  DEV_GUEST_JTI?: string;
 }
 
 export interface GuestTokenPayload {

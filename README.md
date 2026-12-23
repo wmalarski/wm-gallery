@@ -13,13 +13,35 @@ pnpm run dev              # marko-run dev (runs in workerd with local R2 state)
 ```
 
 Local binding state is stored in `.wrangler/state`. Local secrets/vars for
-development can be placed in `.dev.vars` (git-ignored); see
-`.dev.vars.example`. Copy it and set:
+development live in `.dev.vars` (git-ignored); copy `.dev.vars.example` once:
 
-- `ENVIRONMENT=development` so the local identity override is enabled.
-- `DEV_AUTH_EMAIL` to your admin email for admin access (ignored when
-  `ENVIRONMENT=production`).
+```
+cp .dev.vars.example .dev.vars
+```
+
+It sets:
+
+- `ENVIRONMENT=development` so local preview identities are enabled.
+- `DEV_AUTH_EMAIL` — optional display email for `dev:admin` (defaults to
+  `ADMIN_EMAIL`).
+- `DEV_GUEST_JTI` — session id used by `dev:guest`.
 - `INVITE_SECRET` and `SESSION_SECRET` for guest invite links/cookies.
+
+Start the dev server with the role you want to preview:
+
+```
+pnpm run dev          # no dev identity: guarded routes return 401
+pnpm run dev:admin    # admin viewer: /, /admin, /admin/api/* work
+pnpm run dev:guest    # guest viewer: /, /guest, /guest/api/* work
+```
+
+The equivalent `vp run dev`, `vp run dev:admin`, and `vp run dev:guest`
+commands work too. The app serves at `http://localhost:3000` (or the URL
+printed by the dev server; pass `-- --port <port>` to change it). Preview roles
+only affect local development and are ignored when `ENVIRONMENT=production`;
+never set them in production config. Without a dev role, the real guest flow
+still works: create an invite via `POST /admin/api/invites`, open
+`/invite/<token>`, and submit the confirmation form.
 
 Production uses Cloudflare Access in front of the custom domain. Configure
 `ADMIN_EMAIL`, `ACCESS_TEAM_DOMAIN`, and `ACCESS_AUD` in `wrangler.jsonc`, set

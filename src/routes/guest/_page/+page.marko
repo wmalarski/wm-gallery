@@ -4,7 +4,9 @@ import { m } from "@/integrations/paraglide/messages";
   <ds-card title=m.guest_gallery_title()>
     <p>${m.guest_gallery_intro()}</p>
     <p class="text-sm opacity-70">
-      ${m.guest_session_label({ id: $global.data.viewer?.jti ?? m.guest_unknown() })}
+      ${m.guest_session_label({
+        id: $global.data.viewer?.jti ?? $global.data.viewer?.email ?? m.guest_unknown(),
+      })}
     </p>
   </ds-card>
 </div>
