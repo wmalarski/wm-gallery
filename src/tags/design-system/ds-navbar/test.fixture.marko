@@ -1,0 +1,13 @@
+<const/{ content = "Navbar content", ...rest }=input>
+<ds-navbar ...rest>
+  <@start>
+    <a href="/">Home</a>
+  </@start>
+  <@center>
+    <span>Center</span>
+  </@center>
+  <@end>
+    <a href="/admin">Admin</a>
+  </@end>
+  ${content}
+</ds-navbar>

@@ -1,0 +1,13 @@
+import { m } from "@/integrations/paraglide/messages";
+
+<ds-navbar aria-label=m.navbar_label()>
+  <@start>
+    <a href="/" class="btn btn-ghost text-xl">${m.navbar_gallery()}</a>
+  </@start>
+  <@end>
+    <if=($global.data.viewer?.role === "admin")>
+      <a href="/admin" class="btn btn-ghost">${m.navbar_admin()}</a>
+    </if>
+  </@end>
+</ds-navbar>
+<${input.content}/>

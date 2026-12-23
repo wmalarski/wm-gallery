@@ -1,0 +1,37 @@
+import type { VariantProps } from "tailwind-variants";
+import { navbarRecipe } from "./navbar.recipe";
+
+export type Input = Marko.Input<"nav"> &
+  VariantProps<typeof navbarRecipe> & {
+    brand?: string;
+    mainLink?: string;
+    adminLink?: string;
+    showAdmin?: boolean;
+    center?: string;
+    end?: string;
+    content?: string;
+  };
+
+<const/{ brand = "Gallery", mainLink = "Home", adminLink = "Admin", showAdmin = false, center, end, content, ...rest }=input>
+<ds-navbar ...rest>
+  <@start>
+    <a href="/" class="btn btn-ghost text-xl">${brand}</a>
+  </@start>
+  <if=center>
+    <@center>${center}</@center>
+  </if>
+  <if=end>
+    <@end>${end}</@end>
+  </if>
+  <else>
+    <@end>
+      <ul class="menu menu-horizontal px-1">
+        <li><a href="/">${mainLink}</a></li>
+        <if=showAdmin>
+          <li><a href="/admin">${adminLink}</a></li>
+        </if>
+      </ul>
+    </@end>
+  </else>
+  ${content}
+</ds-navbar>

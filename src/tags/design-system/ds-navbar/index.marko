@@ -1,0 +1,32 @@
+import { navbarCenterRecipe, navbarEndRecipe, navbarRecipe, navbarStartRecipe } from "./navbar.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"nav"> &
+  VariantProps<typeof navbarRecipe> & {
+    content?: Marko.Body;
+    start?: Marko.AttrTag<{ content: Marko.Body }>;
+    center?: Marko.AttrTag<{ content: Marko.Body }>;
+    end?: Marko.AttrTag<{ content: Marko.Body }>;
+  };
+
+<const/{ color, start, center, end, content, class: className, ...rest }=input>
+<const/navClass=navbarRecipe({ class: className as string, color })>
+
+<nav ...rest class=navClass>
+  <if=start>
+    <div class=navbarStartRecipe()>
+      <${start.content}/>
+    </div>
+  </if>
+  <if=center>
+    <div class=navbarCenterRecipe()>
+      <${center.content}/>
+    </div>
+  </if>
+  <if=end>
+    <div class=navbarEndRecipe()>
+      <${end.content}/>
+    </div>
+  </if>
+  <${content}/>
+</nav>
