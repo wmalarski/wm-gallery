@@ -18,5 +18,9 @@ export const GET = Run.GET(async (ctx, next) => {
   const gallery = await listImagesPage(ctx.platform.env.ADMIN_BUCKET, {
     page: query.value.page,
   });
-  return next({ gallery, canAddImage: viewer.role === "admin" });
+  return next({
+    gallery,
+    canAddImage: viewer.role === "admin",
+    canRemoveImage: viewer.role === "admin",
+  });
 });

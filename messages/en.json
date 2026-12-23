@@ -47,5 +47,12 @@
   "image_add_title_label": "Title",
   "image_add_alt_label": "Alt text",
   "image_add_cancel": "Cancel",
-  "image_add_submit": "Upload image"
+  "image_add_submit": "Upload image",
+  "image_remove_button": "Remove",
+  "image_remove_label": "Remove {title}",
+  "image_remove_title": "Remove image",
+  "image_remove_confirm": "Are you sure you want to remove this image? This action cannot be undone.",
+  "image_remove_cancel": "Cancel",
+  "image_remove_confirm_action": "Remove",
+  "image_remove_error": "The image could not be removed. Please try again."
 }

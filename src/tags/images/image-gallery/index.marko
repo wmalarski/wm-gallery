@@ -1,4 +1,4 @@
-import type { GalleryImage } from "@/integrations/gallery";
+import type { Collection, GalleryImage } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
 
 export interface Input {
@@ -7,6 +7,8 @@ export interface Input {
   totalPages?: number;
   basePath?: string;
   mediaBaseUrl?: string;
+  collection?: Collection;
+  canRemoveImage?: boolean;
 }
 
 static function pageHref(basePath: string, page: number): string {
@@ -18,11 +20,15 @@ static function pageHref(basePath: string, page: number): string {
 <const/page=input.page ?? 1>
 <const/totalPages=input.totalPages ?? 1>
 <const/basePath=input.basePath ?? "/">
+<const/collection=input.collection ?? "public">
+<const/canRemoveImage=input.canRemoveImage ?? false>
+<let/images=input.images>
+<let/removeKey="">
 
 <div>
-  <if=input.images.length>
+  <if=images.length>
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-      <for|image| of=input.images by="key">
+      <for|image| of=images by="key">
         <const/imageAlt=image.alt || image.title || m.gallery_image_alt()>
         <figure class="overflow-hidden rounded-box bg-base-100 shadow-sm">
           <img
@@ -34,8 +40,29 @@ static function pageHref(basePath: string, page: number): string {
             decoding="async"
             class="aspect-square w-full object-cover"
           >
-          <if=image.title>
-            <figcaption class="truncate p-2 text-sm">${image.title}</figcaption>
+          <if=(image.title || canRemoveImage)>
+            <div class="flex items-center gap-2 p-2">
+              <if=image.title>
+                <figcaption class="min-w-0 flex-1 truncate text-sm">${image.title}</figcaption>
+              </if>
+              <else>
+                <div class="flex-1"></div>
+              </else>
+              <if=canRemoveImage>
+                <ds-button
+                  type="button"
+                  size="xs"
+                  color="error"
+                  variant="ghost"
+                  aria-label=m.image_remove_label({ title: image.title || imageAlt })
+                  onClick() {
+                    removeKey = image.key;
+                  }
+                >
+                  ${m.image_remove_button()}
+                </ds-button>
+              </if>
+            </div>
           </if>
         </figure>
       </for>
@@ -57,6 +84,22 @@ static function pageHref(basePath: string, page: number): string {
       previousLabel=m.gallery_previous()
       nextLabel=m.gallery_next()
       pageLabel=(pageNumber) => m.gallery_page_link({ page: pageNumber })
+    />
+  </if>
+
+  <if=canRemoveImage>
+    <image-remove-dialog
+      open=(removeKey !== "")
+      imageKey=removeKey
+      collection=collection
+      openChange=(open) => {
+        if (!open) {
+          removeKey = "";
+        }
+      }
+      onRemoved=(key) => {
+        images = images.filter((image) => image.key !== key);
+      }
     />
   </if>
 </div>

@@ -119,4 +119,88 @@ describe("image-gallery", () => {
     expect(root.textContent).toContain("No images have been added yet.");
     expect(root.querySelector("nav")).toBeNull();
   });
+
+  it("hides the remove action when the viewer is not allowed to remove images", () => {
+    const root = mountTemplate(ImageGallery, {
+      images: [image(1)],
+      canRemoveImage: false,
+    });
+
+    expect(root.querySelector("figure button")).toBeNull();
+    expect(root.querySelector("[role='alertdialog']")).toBeNull();
+  });
+
+  it("confirms and removes an image from the admin collection", async () => {
+    const images = [image(1), image(2)];
+    const root = mountTemplate(ImageGallery, {
+      images,
+      collection: "admin",
+      canRemoveImage: true,
+    });
+
+    const dialog = root.querySelector<HTMLDialogElement>("dialog[role='alertdialog']");
+    expect(dialog).not.toBeNull();
+    expect(dialog?.hasAttribute("open")).toBe(false);
+
+    const removeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("figure button"));
+    expect(removeButtons).toHaveLength(2);
+    expect(removeButtons[0]?.textContent?.trim()).toBe("Remove");
+    expect(removeButtons[0]?.getAttribute("aria-label")).toBe("Remove Image 1");
+
+    removeButtons[0]!.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(dialog?.hasAttribute("open")).toBe(true);
+    expect(dialog?.textContent).toContain(
+      "Are you sure you want to remove this image? This action cannot be undone.",
+    );
+
+    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      calls.push({ url, init });
+      return Response.json({ key: images[0]!.key, collection: "admin" });
+    }) as typeof fetch;
+
+    try {
+      const confirm = Array.from(
+        dialog!.querySelectorAll<HTMLButtonElement>(".modal-action button"),
+      ).find((button) => button.textContent?.trim() === "Remove");
+      expect(confirm).not.toBeUndefined();
+      confirm!.click();
+      await new Promise((resolve) => setTimeout(resolve, 30));
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.url).toBe(
+        `/admin/api/images/${encodeURIComponent(images[0]!.key)}?collection=admin`,
+      );
+      expect(calls[0]?.init?.method).toBe("DELETE");
+      expect(root.querySelectorAll("figure")).toHaveLength(1);
+      expect(root.querySelector("figcaption")?.textContent).toBe("Image 2");
+      expect(dialog?.hasAttribute("open")).toBe(false);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("closes the confirmation dialog without removing when cancelled", async () => {
+    const root = mountTemplate(ImageGallery, {
+      images: [image(1)],
+      canRemoveImage: true,
+    });
+
+    const dialog = root.querySelector<HTMLDialogElement>("dialog[role='alertdialog']");
+    root.querySelector<HTMLButtonElement>("figure button")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(dialog?.hasAttribute("open")).toBe(true);
+
+    const cancel = Array.from(
+      dialog!.querySelectorAll<HTMLButtonElement>(".modal-action button"),
+    ).find((button) => button.textContent?.trim() === "Cancel");
+    cancel!.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(dialog?.hasAttribute("open")).toBe(false);
+    expect(root.querySelectorAll("figure")).toHaveLength(1);
+  });
 });

@@ -1,0 +1,81 @@
+import type { Collection } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+
+export interface Input {
+  open: boolean;
+  imageKey?: string;
+  collection: Collection;
+  openChange?: (open: boolean) => void;
+  onRemoved?: (key: string) => void;
+}
+
+<let/removing=false>
+<let/error="">
+<const/removeErrorText=m.image_remove_error()>
+
+<ds-modal
+  open=input.open
+  role="alertdialog"
+  aria-modal="true"
+  aria-label=m.image_remove_title()
+  size="sm"
+  title=m.image_remove_title()
+  onCancel(e) {
+    e.preventDefault();
+    if (!removing) {
+      error = "";
+      input.openChange?.(false);
+    }
+  }
+>
+  <p>${m.image_remove_confirm()}</p>
+  <if=error>
+    <ds-alert color="error" class="mt-4">${error}</ds-alert>
+  </if>
+  <@actions>
+    <ds-button
+      type="button"
+      onClick() {
+        if (!removing) {
+          error = "";
+          input.openChange?.(false);
+        }
+      }
+    >
+      ${m.image_remove_cancel()}
+    </ds-button>
+    <ds-button
+      type="button"
+      color="error"
+      isLoading=removing
+      async onClick() {
+        const key = input.imageKey;
+        if (!key || removing) {
+          return;
+        }
+        removing = true;
+        error = "";
+        try {
+          const response = await fetch(
+            `/admin/api/images/${encodeURIComponent(key)}?collection=${input.collection}`,
+            {
+              method: "DELETE",
+              headers: { accept: "application/json" },
+            },
+          );
+          if (!response.ok) {
+            throw new Error("remove_failed");
+          }
+          input.onRemoved?.(key);
+          input.openChange?.(false);
+        } catch {
+          error = removeErrorText;
+        } finally {
+          removing = false;
+        }
+      }
+    >
+      ${m.image_remove_confirm_action()}
+    </ds-button>
+  </@actions>
+</ds-modal>
