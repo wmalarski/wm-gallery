@@ -176,12 +176,12 @@ invalidates all guest sessions.
 Because Access blocks everything by default, guest routes must be explicitly
 public path overrides in the Access application:
 
-| Path                   | Access               | Worker auth                     |
-| ---------------------- | -------------------- | ------------------------------- |
-| `/`                    | Access-protected     | Access JWT                      |
-| `/admin`, `/admin/*`   | Access-protected     | Access JWT + `role === "admin"` |
-| `/invite`, `/invite/*` | Public path override | signed invite token             |
-| `/guest`, `/guest/*`   | Public path override | signed `wm_guest` cookie        |
+| Path                   | Access                             | Worker auth                     |
+| ---------------------- | ---------------------------------- | ------------------------------- |
+| `/`                    | Access-protected (admin) or public | Access JWT or guest cookie      |
+| `/admin`, `/admin/*`   | Access-protected                   | Access JWT + `role === "admin"` |
+| `/invite`, `/invite/*` | Public path override               | signed invite token             |
+| `/guest`, `/guest/*`   | Public path override               | signed `wm_guest` cookie        |
 
 Guest routes reuse the same gallery components and public-collection service,
 but live under `/guest` with guest-specific API and media URLs:
@@ -196,16 +196,22 @@ routes never touch `ADMIN_BUCKET` or the admin collection.
 
 ### Worker-side guard
 
-A root middleware resolves the viewer before route handlers run:
+Authentication is scoped to each route group instead of being decided by the
+root middleware:
 
-1. If the request has an Access JWT (`Cf-Access-Jwt-Assertion`), verify its
-   signature and claims (`iss`, `aud`, `exp`) against the team's Access certs.
-   Do not trust the email header alone.
-2. Otherwise, on `/guest/*`, verify the signed `wm_guest` cookie and its `exp`.
-3. Resolve `{ email?, role, jti? }` and attach it to the request context.
-4. Reject unauthenticated requests (defense in depth if Access is
-   misconfigured).
-5. Admin routes require `role === "admin"`; otherwise return `403`.
+1. The root `+middleware.ts` only establishes Paraglide's request-scoped locale
+   context.
+2. `/admin/*` middleware verifies an Access JWT (`Cf-Access-Jwt-Assertion`)
+   against the team's Access certs (`iss`, `aud`, `exp`), never trusting the
+   email header alone. Missing viewers get `401`; non-admin roles get `403`.
+3. `/guest/*` middleware verifies the signed `wm_guest` cookie and its `exp`.
+   Missing or expired sessions get the guest-expired response.
+4. `/` middleware accepts either an Access viewer or a valid guest viewer, so
+   the gallery is reachable by both roles. Missing viewers get `401`.
+5. `/invite/*` middleware requires invite configuration; signed invite tokens
+   are validated by the invite handlers themselves.
+6. Each middleware resolves `{ email?, role, jti? }` and attaches it to the
+   request context via `next({ viewer })`.
 
 Local development has no Access in front of it, so use a development-only
 identity override (for example `DEV_AUTH_EMAIL` in `.dev.vars`) that is disabled
@@ -220,8 +226,10 @@ from route handlers or middleware. Browser-facing errors must render the shared
 Marko template `src/utils/errors/error-page.marko` through the helpers:
 
 - `unauthorizedResponse(ctx)`, `forbiddenResponse(ctx)`, and
-  `guestExpiredResponse(ctx)` return JSON for API/media paths (`isApiPath`) and
-  a Marko error page otherwise.
+  `guestExpiredResponse(ctx)` render a Marko error page for browser routes.
+- `jsonUnauthorizedResponse()`, `jsonForbiddenResponse()`, and
+  `jsonGuestExpiredResponse()` return the matching JSON errors for API/media
+  handlers and middleware.
 - `errorPageResponse(ctx, status, title, message)` renders the shared error
   page for any other status, such as `400`/`410` invite errors.
 - `badRequest(error, message)` returns a JSON `400` error response for API
@@ -324,7 +332,7 @@ Handler behavior:
 
 | Route                                | Access          | Purpose                                                   |
 | ------------------------------------ | --------------- | --------------------------------------------------------- |
-| `GET /`                              | admin           | Gallery page for public collection, first page SSR        |
+| `GET /`                              | admin or guest  | Gallery page for public collection, first page SSR        |
 | `GET /guest`                         | guest           | Gallery page for guest session                            |
 | `GET /guest/api/images`              | guest           | Public collection list for guest                          |
 | `GET /guest/api/media/*`             | guest           | Stream public image bytes for guest                       |
@@ -364,23 +372,28 @@ src/
     tokens/
       tokens.ts        # shared JWT token helpers (jose)
   routes/
-    +middleware.ts   # resolve viewer/role on every request
-    +page.marko      # gallery (admin)
-    +handler.ts
-    invite/$token/+page.marko
-    invite/$token/+handler.ts
+    +middleware.ts          # Paraglide locale context
+    _gallery/               # pathless group for / (admin or guest)
+      +middleware.ts        # Access or guest viewer
+      +page.marko           # gallery
+      +handler.ts
+    invite/
+      +middleware.ts        # invite config guard
+      $token/+page.marko
+      $token/+handler.ts
     guest/
-      +middleware.ts
-      +page.marko
+      _page/+middleware.ts  # guest-only page guard
+      _page/+page.marko
       +handler.ts
       api/
+        +middleware.ts      # guest-only API guard
         images/+handler.ts
         media/$$rest/+handler.ts
     admin/
-      +middleware.ts # admin-only guard
-      +layout.marko
-      +page.marko
+      _page/+middleware.ts  # admin-only page guard
+      _page/+page.marko
       api/
+        +middleware.ts      # admin-only API guard
         images/+handler.ts
         images/$id/+handler.ts
         images/$id/move/+handler.ts

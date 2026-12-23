@@ -1,12 +1,12 @@
 import { getViewer } from "@/integration/auth/viewer";
 import { listImages } from "@/integration/gallery";
 import { parseListImagesQuery } from "@/integration/gallery/query";
-import { badRequest, guestExpiredResponse } from "@/utils/errors/responses";
+import { badRequest, jsonGuestExpiredResponse } from "@/utils/errors/responses";
 
 export const GET = Run.GET(async (ctx) => {
   const viewer = getViewer(ctx);
   if (!viewer || viewer.role !== "guest") {
-    return guestExpiredResponse(ctx);
+    return jsonGuestExpiredResponse();
   }
 
   const query = parseListImagesQuery(ctx.url.searchParams);

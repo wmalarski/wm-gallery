@@ -3,7 +3,7 @@ import { getViewer } from "@/integration/auth/viewer";
 import { createInviteToken, MAX_INVITE_LIFETIME_SECONDS } from "@/integration/invites";
 import {
   badRequest,
-  forbiddenResponse,
+  jsonForbiddenResponse,
   serverNotConfiguredResponse,
 } from "@/utils/errors/responses";
 
@@ -65,7 +65,7 @@ export const POST = Run.POST(
     const env = ctx.platform.env;
     const viewer = getViewer(ctx);
     if (!viewer || viewer.role !== "admin") {
-      return forbiddenResponse(ctx);
+      return jsonForbiddenResponse();
     }
 
     if (!env.INVITE_SECRET) {

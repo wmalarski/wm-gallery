@@ -6,17 +6,19 @@ import {
   forbiddenResponse,
   guestExpiredResponse,
   jsonErrorResponse,
+  jsonForbiddenResponse,
+  jsonGuestExpiredResponse,
+  jsonUnauthorizedResponse,
   serverNotConfiguredResponse,
   unauthorizedResponse,
   type ErrorPageContext,
 } from "./responses";
 
-function createContext(pathname: string) {
+function createContext() {
   let active = false;
   let input: Parameters<ErrorPageContext["render"]>[1] | undefined;
   let init: ResponseInit | undefined;
-  const ctx: ErrorPageContext & { url: URL } = {
-    url: new URL(`https://gallery.example.com${pathname}`),
+  const ctx: ErrorPageContext = {
     render(_template, nextInput, nextInit) {
       active = true;
       input = nextInput;
@@ -77,26 +79,31 @@ describe("auth error responses", () => {
     });
   });
 
-  it("builds JSON error responses for API paths", async () => {
-    const unauthorizedApi = createContext("/admin/api/images");
-    const unauthorizedApiResponse = unauthorizedResponse(unauthorizedApi.ctx);
-    expect(unauthorizedApiResponse.status).toBe(401);
-    expect(unauthorizedApiResponse.headers.get("cache-control")).toBe("no-store");
-    expect(unauthorizedApi.active).toBe(false);
-    await expect(unauthorizedApiResponse.json()).resolves.toEqual({
+  it("builds JSON auth error responses", async () => {
+    const unauthorized = jsonUnauthorizedResponse();
+    expect(unauthorized.status).toBe(401);
+    expect(unauthorized.headers.get("cache-control")).toBe("no-store");
+    await expect(unauthorized.json()).resolves.toEqual({
       error: "unauthorized",
     });
 
-    const guestExpiredApi = createContext("/guest/api/images");
-    const guestExpiredApiResponse = guestExpiredResponse(guestExpiredApi.ctx);
-    expect(guestExpiredApi.active).toBe(false);
-    await expect(guestExpiredApiResponse.json()).resolves.toEqual({
+    const forbidden = jsonForbiddenResponse();
+    expect(forbidden.status).toBe(403);
+    expect(forbidden.headers.get("cache-control")).toBe("no-store");
+    await expect(forbidden.json()).resolves.toEqual({
+      error: "forbidden",
+    });
+
+    const guestExpired = jsonGuestExpiredResponse();
+    expect(guestExpired.status).toBe(401);
+    expect(guestExpired.headers.get("cache-control")).toBe("no-store");
+    await expect(guestExpired.json()).resolves.toEqual({
       error: "guest_session_expired",
     });
   });
 
-  it("renders Marko error pages for HTML paths", () => {
-    const forbiddenPage = createContext("/admin");
+  it("renders Marko error pages for browser routes", () => {
+    const forbiddenPage = createContext();
     const forbiddenPageResponse = forbiddenResponse(forbiddenPage.ctx);
     expect(forbiddenPageResponse.status).toBe(403);
     expect(forbiddenPageResponse.headers.get("content-type")).toContain("text/html");
@@ -110,7 +117,16 @@ describe("auth error responses", () => {
       "cache-control": "no-store",
     });
 
-    const guestExpired = createContext("/guest");
+    const unauthorized = createContext();
+    const unauthorizedResult = unauthorizedResponse(unauthorized.ctx);
+    expect(unauthorizedResult.status).toBe(401);
+    expect(unauthorized.input).toEqual({
+      status: 401,
+      title: "Unauthorized",
+      message: "Authentication is required to view this page.",
+    });
+
+    const guestExpired = createContext();
     const guestExpiredResponseResult = guestExpiredResponse(guestExpired.ctx);
     expect(guestExpiredResponseResult.status).toBe(401);
     expect(guestExpired.input).toEqual({
@@ -122,7 +138,7 @@ describe("auth error responses", () => {
   });
 
   it("renders arbitrary status error pages through the shared template", () => {
-    const gone = createContext("/invite/token");
+    const gone = createContext();
     const response = errorPageResponse(
       gone.ctx,
       410,

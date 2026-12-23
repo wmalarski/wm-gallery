@@ -1,13 +1,13 @@
-import { getViewer } from "@/integration/auth/viewer";
+import { resolveAccessViewer } from "@/integration/auth/access";
 import { forbiddenResponse, unauthorizedResponse } from "@/utils/errors/responses";
 
-export default Run.ALL((ctx, next) => {
-  const viewer = getViewer(ctx);
+export default Run.ALL(async (ctx, next) => {
+  const viewer = await resolveAccessViewer(ctx.request, ctx.platform.env);
   if (!viewer) {
     return unauthorizedResponse(ctx);
   }
   if (viewer.role !== "admin") {
     return forbiddenResponse(ctx);
   }
-  return next();
+  return next({ viewer });
 });

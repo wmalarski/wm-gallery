@@ -1,15 +1,19 @@
 import { getViewer } from "@/integration/auth/viewer";
 import { ADMIN_COLLECTION, PUBLIC_COLLECTION } from "@/integration/gallery";
 import { createImageResponse } from "@/integration/gallery/serve";
-import { badRequest, forbiddenResponse, unauthorizedResponse } from "@/utils/errors/responses";
+import {
+  badRequest,
+  jsonForbiddenResponse,
+  jsonUnauthorizedResponse,
+} from "@/utils/errors/responses";
 
 export const GET = Run.GET(async (ctx) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
-    return unauthorizedResponse(ctx);
+    return jsonUnauthorizedResponse();
   }
   if (viewer.role !== "admin") {
-    return forbiddenResponse(ctx);
+    return jsonForbiddenResponse();
   }
 
   const { collection, rest } = ctx.params;

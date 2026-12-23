@@ -6,7 +6,11 @@ import {
   type Collection,
 } from "@/integration/gallery";
 import { parseListImagesQuery } from "@/integration/gallery/query";
-import { badRequest, forbiddenResponse, unauthorizedResponse } from "@/utils/errors/responses";
+import {
+  badRequest,
+  jsonForbiddenResponse,
+  jsonUnauthorizedResponse,
+} from "@/utils/errors/responses";
 
 function parseCollection(value: string | null): Collection | null {
   if (value === null) {
@@ -18,10 +22,10 @@ function parseCollection(value: string | null): Collection | null {
 export const GET = Run.GET(async (ctx) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
-    return unauthorizedResponse(ctx);
+    return jsonUnauthorizedResponse();
   }
   if (viewer.role !== "admin") {
-    return forbiddenResponse(ctx);
+    return jsonForbiddenResponse();
   }
 
   const collection = parseCollection(ctx.url.searchParams.get("collection"));

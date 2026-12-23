@@ -1,4 +1,3 @@
-import { isApiPath } from "@/integration/router/routes";
 import { m } from "@/integration/paraglide/messages";
 import ErrorPage from "./error-page.marko";
 
@@ -8,10 +7,6 @@ export interface ErrorPageContext {
     input: { status: number; title: string; message: string },
     init?: ResponseInit,
   ): Response;
-}
-
-export interface AuthResponseContext extends ErrorPageContext {
-  url: URL;
 }
 
 /**
@@ -60,28 +55,31 @@ export function serverNotConfiguredResponse(): Response {
   return jsonErrorResponse(500, "server_not_configured");
 }
 
-export function unauthorizedResponse(ctx: AuthResponseContext): Response {
-  if (isApiPath(ctx.url.pathname)) {
-    return jsonErrorResponse(401, "unauthorized");
-  }
+export function unauthorizedResponse(ctx: ErrorPageContext): Response {
   return errorPageResponse(ctx, 401, m.error_unauthorized_title(), m.error_unauthorized_message());
 }
 
-export function forbiddenResponse(ctx: AuthResponseContext): Response {
-  if (isApiPath(ctx.url.pathname)) {
-    return jsonErrorResponse(403, "forbidden");
-  }
+export function jsonUnauthorizedResponse(): Response {
+  return jsonErrorResponse(401, "unauthorized");
+}
+
+export function forbiddenResponse(ctx: ErrorPageContext): Response {
   return errorPageResponse(ctx, 403, m.error_forbidden_title(), m.error_forbidden_message());
 }
 
-export function guestExpiredResponse(ctx: AuthResponseContext): Response {
-  if (isApiPath(ctx.url.pathname)) {
-    return jsonErrorResponse(401, "guest_session_expired");
-  }
+export function jsonForbiddenResponse(): Response {
+  return jsonErrorResponse(403, "forbidden");
+}
+
+export function guestExpiredResponse(ctx: ErrorPageContext): Response {
   return errorPageResponse(
     ctx,
     401,
     m.error_guest_expired_title(),
     m.error_guest_expired_message(),
   );
+}
+
+export function jsonGuestExpiredResponse(): Response {
+  return jsonErrorResponse(401, "guest_session_expired");
 }
