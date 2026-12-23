@@ -1,3 +1,7 @@
+import type { Input as JoinInput } from "./index.marko";
+
+export type Input = Omit<JoinInput, "content">;
+
 <ds-join ...input>
   <ds-button type="button" class="join-item">One</ds-button>
   <ds-button type="button" class="join-item">Two</ds-button>

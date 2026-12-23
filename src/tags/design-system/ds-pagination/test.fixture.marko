@@ -1,3 +1,10 @@
+import type { Input as PaginationInput } from "./index.marko";
+
+export type Input = Omit<PaginationInput, "hrefForPage" | "pageLabel"> & {
+  basePath?: string;
+  pageLabelPrefix?: string;
+};
+
 <const/{ basePath = "/gallery", pageLabelPrefix = "Page", ...rest }=input>
 <ds-pagination
   ...rest

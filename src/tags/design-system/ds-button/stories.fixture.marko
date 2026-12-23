@@ -1,2 +1,8 @@
+import type { Input as ButtonInput } from "./index.marko";
+
+export type Input = Omit<ButtonInput, "content"> & {
+  content?: string;
+};
+
 <const/{ content, ...rest }=input>
 <ds-button ...rest>${content}</ds-button>

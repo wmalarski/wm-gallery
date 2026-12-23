@@ -1,7 +1,7 @@
 import type { VariantProps } from "tailwind-variants";
 import { navbarRecipe } from "./navbar.recipe";
 
-export type Input = Marko.Input<"nav"> &
+export type Input = Omit<Marko.Input<"nav">, "content"> &
   VariantProps<typeof navbarRecipe> & {
     brand?: string;
     mainLink?: string;

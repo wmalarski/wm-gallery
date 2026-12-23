@@ -1,10 +1,12 @@
 import { labelRecipe } from "./label.recipe";
 import type { VariantProps } from "tailwind-variants";
 
-export type Input = Marko.Input<"label"> &
+export type Input = Omit<Marko.HTMLAttributes<HTMLElement>, "content"> &
   VariantProps<typeof labelRecipe> & {
     as?: "div" | "label" | "p" | "span";
     content?: Marko.Body;
+    for?: Marko.HTML.Label["for"];
+    form?: Marko.HTML.Label["form"];
   };
 
 <const/{ as = "label", variant, content, class: className, ...rest }=input>

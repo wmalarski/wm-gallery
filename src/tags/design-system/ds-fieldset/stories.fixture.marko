@@ -1,3 +1,9 @@
+import type { Input as FieldsetInput } from "./index.marko";
+
+export type Input = Omit<FieldsetInput, "content"> & {
+  content?: string;
+};
+
 <const/{ content, ...rest }=input>
 <ds-fieldset ...rest>
   <ds-input

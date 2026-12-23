@@ -1,2 +1,8 @@
+import type { Input as LabelInput } from "./index.marko";
+
+export type Input = Omit<LabelInput, "content"> & {
+  content?: string;
+};
+
 <const/{ content, ...rest }=input>
 <ds-label ...rest>${content}</ds-label>

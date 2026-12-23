@@ -1,2 +1,8 @@
+import type { Input as BadgeInput } from "./index.marko";
+
+export type Input = Omit<BadgeInput, "content"> & {
+  content?: string;
+};
+
 <const/{ content, ...rest }=input>
 <ds-badge ...rest>${content}</ds-badge>

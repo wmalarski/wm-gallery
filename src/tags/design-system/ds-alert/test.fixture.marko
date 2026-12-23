@@ -1,1 +1,5 @@
+import type { Input as AlertInput } from "./index.marko";
+
+export type Input = Omit<AlertInput, "content">;
+
 <ds-alert ...input>Saved successfully</ds-alert>

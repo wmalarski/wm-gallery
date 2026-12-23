@@ -1,3 +1,7 @@
+import type { Input as SelectInput } from "./index.marko";
+
+export type Input = Omit<SelectInput, "content">;
+
 <ds-select ...input>
   <option value="a">Alpha</option>
   <option value="b">Beta</option>

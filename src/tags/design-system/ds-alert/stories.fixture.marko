@@ -1,2 +1,8 @@
+import type { Input as AlertInput } from "./index.marko";
+
+export type Input = Omit<AlertInput, "content"> & {
+  content?: string;
+};
+
 <const/{ content, ...rest }=input>
 <ds-alert ...rest>${content}</ds-alert>

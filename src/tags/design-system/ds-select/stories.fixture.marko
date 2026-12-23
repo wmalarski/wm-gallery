@@ -1,2 +1,8 @@
+import type { Input as SelectInput } from "./index.marko";
+
+export type Input = Omit<SelectInput, "content"> & {
+  content?: string;
+};
+
 <const/{ content, ...rest }=input>
 <ds-select ...rest>$!{content}</ds-select>
