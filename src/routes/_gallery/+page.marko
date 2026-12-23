@@ -1,12 +1,4 @@
-import { m } from "@/integrations/paraglide/messages";
-
-<main class="container mx-auto max-w-7xl p-6">
-  <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-3xl font-bold">${m.gallery_title()}</h1>
-    <if=$global.data.canAddImage>
-      <image-upload collection="public" />
-    </if>
-  </header>
+<main class="container mx-auto max-w-4xl p-6">
   <image-gallery
     images=$global.data.gallery.items
     page=$global.data.gallery.page

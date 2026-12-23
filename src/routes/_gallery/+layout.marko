@@ -6,7 +6,10 @@ import { m } from "@/integrations/paraglide/messages";
   </@start>
   <@end>
     <if=($global.data.viewer?.role === "admin")>
-      <a href="/admin" class="btn btn-ghost">${m.navbar_admin()}</a>
+      <div class="flex items-center gap-2">
+        <image-upload collection="public" />
+        <a href="/admin" class="btn btn-ghost">${m.navbar_admin()}</a>
+      </div>
     </if>
   </@end>
 </ds-navbar>

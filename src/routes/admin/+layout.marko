@@ -4,6 +4,13 @@ import { m } from "@/integrations/paraglide/messages";
   <@start>
     <a href="/" class="btn btn-ghost text-xl">${m.navbar_gallery()}</a>
   </@start>
-  <@end><a href="/admin" class="btn btn-ghost">${m.navbar_admin()}</a></@end>
+  <@end>
+    <if=($global.data.viewer?.role === "admin")>
+      <div class="flex items-center gap-2">
+        <image-upload collection="admin" />
+        <a href="/admin" class="btn btn-ghost">${m.navbar_admin()}</a>
+      </div>
+    </if>
+  </@end>
 </ds-navbar>
 <${input.content}/>

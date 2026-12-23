@@ -1,18 +1,4 @@
-import { m } from "@/integrations/paraglide/messages";
-
-<main class="container mx-auto max-w-7xl p-6">
-  <ds-card title=m.admin_title() class="mb-6">
-    <p>
-      ${m.admin_signed_in_as({ email: $global.data.viewer?.email ?? m.admin_unknown_email() })}
-    </p>
-  </ds-card>
-
-  <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-3xl font-bold">${m.admin_gallery_title()}</h1>
-    <if=$global.data.canAddImage>
-      <image-upload collection="admin" />
-    </if>
-  </header>
+<main class="container mx-auto max-w-4xl p-6">
   <image-gallery
     images=$global.data.gallery.items
     page=$global.data.gallery.page

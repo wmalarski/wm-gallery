@@ -7,11 +7,11 @@ export type Input = Marko.Input<"div"> &
     content?: Marko.Body;
     media?: Marko.AttrTag<{ content: Marko.Body }>;
     header?: Marko.AttrTag<{ content: Marko.Body }>;
-    footer?: Marko.AttrTag<{ content: Marko.Body }>;
+    actions?: Marko.AttrTag<{ content: Marko.Body }>;
     bodyless?: boolean;
   };
 
-<const/{ title, size, variant, orientation, media, header, footer, bodyless = false, content, class: className, ...rest }=input>
+<const/{ title, size, variant, orientation, media, header, actions, bodyless = false, content, class: className, ...rest }=input>
 <const/cardClass=cardRecipe({
   class: className as string,
   orientation,
@@ -36,10 +36,10 @@ export type Input = Marko.Input<"div"> &
         <h2 class="card-title">${title}</h2>
       </else>
       <${content}/>
-      <if=footer>
-        <footer class="card-actions justify-end">
-          <${footer.content}/>
-        </footer>
+      <if=actions>
+        <div class="card-actions justify-end">
+          <${actions.content}/>
+        </div>
       </if>
     </div>
   </if>

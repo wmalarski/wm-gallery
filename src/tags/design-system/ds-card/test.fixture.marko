@@ -1,6 +1,6 @@
 import type { Input as CardInput } from "./index.marko";
 
-export type Input = Omit<CardInput, "content" | "header" | "footer" | "media"> & {
+export type Input = Omit<CardInput, "content" | "header" | "actions" | "media"> & {
   media?: string;
 };
 
@@ -15,7 +15,7 @@ export type Input = Omit<CardInput, "content" | "header" | "footer" | "media"> &
     <span>Featured</span>
   </@header>
   Card body text
-  <@footer>
+  <@actions>
     <span>Footer link</span>
-  </@footer>
+  </@actions>
 </ds-card>

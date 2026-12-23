@@ -21,7 +21,7 @@ describe("ds-card", () => {
     expect(classes).toContain("card-border");
   });
 
-  it("renders header, body and footer sections", () => {
+  it("renders header, body and actions sections", () => {
     const root = mountTemplate(CardFixture, {
       orientation: "side",
       size: "lg",

@@ -21,6 +21,5 @@ export const GET = Run.GET({ search: listImagesQuerySchema }, async (ctx, next) 
   return next({
     gallery,
     isAdmin: viewer.role === "admin",
-    canAddImage: viewer.role === "admin",
   });
 });

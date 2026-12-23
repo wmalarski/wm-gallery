@@ -1,5 +1,6 @@
 import "../../styles/global.css";
 import { getLocale, getTextDirection } from "@/integrations/paraglide/runtime";
+import jetBrainsMonoLatinWoff2 from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 
 export interface Input {
   status: number;
@@ -15,9 +16,10 @@ export interface Input {
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preload" as="font" type="font/woff2" href=jetBrainsMonoLatinWoff2 crossorigin="anonymous">
     <title>${heading}</title>
   </head>
-  <body class="bg-base-200">
+  <body>
     <main class="container mx-auto flex min-h-screen max-w-md items-center p-6">
       <ds-card title=heading size="lg">
         <ds-alert color="error">${input.message}</ds-alert>

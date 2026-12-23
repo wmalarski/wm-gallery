@@ -10,7 +10,7 @@ type CardInput = Omit<Marko.Input<"div">, "content"> &
     content?: string;
     media?: string;
     header?: string;
-    footer?: string;
+    actions?: string;
     bodyless?: boolean;
   };
 
@@ -21,7 +21,7 @@ export default {
     docs: {
       description: {
         component:
-          "DaisyUI card with optional title, header and footer slots, sizes, orientation and border variants.",
+          "DaisyUI card with optional title, header and actions slots, sizes, orientation and border variants.",
       },
     },
   },
@@ -50,9 +50,9 @@ export default {
       description: "Header section content. Takes precedence over title.",
       table: { category: "Slots" },
     },
-    footer: {
+    actions: {
       control: "text",
-      description: "Footer action content.",
+      description: "Card actions content.",
       table: { category: "Slots" },
     },
     size: {
@@ -85,11 +85,11 @@ export const WithTitle: Story<CardInput> = {
   },
 };
 
-export const WithHeaderAndFooter: Story<CardInput> = {
+export const WithHeaderAndActions: Story<CardInput> = {
   args: {
     header: "Featured",
-    content: "Card body text with a custom header and footer section.",
-    footer: "Updated 5 minutes ago",
+    content: "Card body text with a custom header and actions section.",
+    actions: "Updated 5 minutes ago",
     size: "lg",
     variant: "border",
   },

@@ -28,7 +28,7 @@ static function pageHref(basePath: string, page: number): string {
 
 <div>
   <if=images.length>
-    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+    <div class="grid grid-cols-1 gap-4">
       <for|image| of=images by="key">
         <if=(cardType === "admin")>
           <admin-image-card

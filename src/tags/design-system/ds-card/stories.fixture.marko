@@ -1,13 +1,13 @@
 import type { Input as CardInput } from "./index.marko";
 
-export type Input = Omit<CardInput, "content" | "header" | "footer" | "media"> & {
+export type Input = Omit<CardInput, "content" | "header" | "actions" | "media"> & {
   content?: string;
   header?: string;
-  footer?: string;
+  actions?: string;
   media?: string;
 };
 
-<const/{ content, header, footer, media, bodyless, ...rest }=input>
+<const/{ content, header, actions, media, bodyless, ...rest }=input>
 <ds-card ...rest bodyless=bodyless>
   <if=media>
     <@media>
@@ -18,7 +18,7 @@ export type Input = Omit<CardInput, "content" | "header" | "footer" | "media"> &
     <@header>${header}</@header>
   </if>
   ${content}
-  <if=footer>
-    <@footer>${footer}</@footer>
+  <if=actions>
+    <@actions>${actions}</@actions>
   </if>
 </ds-card>

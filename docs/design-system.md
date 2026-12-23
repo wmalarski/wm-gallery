@@ -95,7 +95,7 @@ Only create a new component when the design system lacks the needed capability.
   <ds-card>
     <@header><h2>Header</h2></@header>
     Body content
-    <@footer><ds-button size="sm">Save</ds-button></@footer>
+    <@actions><ds-button size="sm">Save</ds-button></@actions>
   </ds-card>
   ```
 - Keep component-specific behavior in `index.marko`; keep only visual class

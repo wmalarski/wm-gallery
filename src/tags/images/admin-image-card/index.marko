@@ -25,13 +25,10 @@ export interface Input {
       class="aspect-square w-full object-cover"
     >
   </@media>
-  <div class="flex items-center gap-2">
-    <if=input.image.title>
-      <p class="min-w-0 flex-1 truncate text-sm">${input.image.title}</p>
-    </if>
-    <else>
-      <div class="flex-1"></div>
-    </else>
+  <if=input.image.title>
+    <p class="truncate text-sm">${input.image.title}</p>
+  </if>
+  <@actions>
     <ds-button
       type="button"
       size="xs"
@@ -55,7 +52,7 @@ export interface Input {
     >
       ${m.image_remove_button()}
     </ds-button>
-  </div>
+  </@actions>
 </ds-card>
 
 <if=updateOpen>
