@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
+import { playwright } from "vite-plus/test/browser-playwright";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import marko from "@marko/run/vite";
 import cloudflareAdapter from "@marko/run-adapter-cloudflare";
@@ -28,6 +29,28 @@ export default defineConfig({
   },
   staged: {
     "*": "",
+  },
+  test: {
+    projects: [
+      {
+        test: {
+          name: "unit",
+          include: ["src/**/*.unit.test.{ts,tsx}"],
+        },
+      },
+      {
+        test: {
+          name: "browser",
+          include: ["src/**/*.browser.test.{ts,tsx}"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
   },
   fmt: {
     ignorePatterns: [

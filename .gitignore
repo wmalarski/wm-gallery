@@ -3,6 +3,7 @@
 .dev.vars
 .wrangler
 .vscode/settings.json
+.vitest
 *.log
 dist
 node_modules

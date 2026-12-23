@@ -5,7 +5,7 @@ Components live in `src/tags/ds-<name>/` and are auto-discovered by Marko as
 
 - `index.marko` — the component template
 - `<name>.recipe.ts` — styling variants (for example `button.recipe.ts`)
-- `index.test.ts` — tests for the recipe and rendered markup
+- `index.browser.test.ts` — tests for the recipe and rendered markup
 - `<name>.stories.ts` — Storybook stories (required, one story file per component, for example `button.stories.ts`)
 - `stories.fixture.marko` — optional story wrapper when stories need body content or named slots
 - `test.fixture.marko` — optional fixture when the test needs body content or slots
@@ -103,15 +103,21 @@ Only create a new component when the design system lacks the needed capability.
 
 ## Testing and validation
 
-- Each component must have `index.test.ts` covering recipe variants/defaults and
-  server-rendered markup (attributes, content/slots, accessibility), plus the
-  required `<name>.stories.ts` Storybook story file. Missing a story file is a
-  design system violation.
-- Render Marko templates with `await Template.render(input)`; use a
-  `test.fixture.marko` file when testing body content or named attr-tag slots.
+- Each component must have `index.browser.test.ts` covering recipe
+  variants/defaults and browser-rendered markup (attributes, content/slots,
+  accessibility), plus the required `<name>.stories.ts` Storybook story file.
+  Missing a story file is a design system violation.
+- Test files ending in `browser.test.ts` run in Vitest browser mode with
+  Playwright (Chromium); test files ending in `unit.test.ts` run in Node. Mount
+  templates in component tests with `mountTemplate` from
+  `@/utils/test/browser` (SSR `.render()` is unavailable in the browser
+  compilation) and clean up with `cleanupMountedTemplates` in `afterEach`. Use
+  a `test.fixture.marko` file when testing body content or named attr-tag slots.
   `.marko` imports are typed by the ambient declaration in `src/marko.d.ts`.
-- Run `vp test` for tests and `vp check` for formatting, linting, and types
-  before submitting changes.
+- Install the Chromium binary once with
+  `vp exec playwright install chromium`.
+- Run `vp test` for both suites and `vp check` for formatting, linting, and
+  types before submitting changes.
 - Run `pnpm run build-storybook` (or
   `vp exec storybook build --disable-telemetry`) to verify all stories compile
   before submitting changes.

@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import ButtonFixture from "./test.fixture.marko";
 import { buttonRecipe } from "./button.recipe";
+import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
+
+afterEach(cleanupMountedTemplates);
 
 describe("ds-button", () => {
   it("applies recipe variants", () => {
@@ -18,19 +21,19 @@ describe("ds-button", () => {
     expect(classes).toContain("rounded-full");
   });
 
-  it("renders a button with content and native attributes", async () => {
-    const html = await ButtonFixture.render({
+  it("renders a button with content and native attributes", () => {
+    const root = mountTemplate(ButtonFixture, {
       color: "primary",
       size: "lg",
       type: "submit",
       disabled: true,
     });
 
-    expect(html).toContain("<button");
-    expect(html).toContain("Click me");
-    expect(html).toContain("btn-primary");
-    expect(html).toContain("btn-lg");
-    expect(html).toMatch(/type=("submit"|submit)/);
-    expect(html).toMatch(/\bdisabled\b/);
+    const button = root.querySelector<HTMLButtonElement>("button");
+    expect(button?.textContent).toContain("Click me");
+    expect(button?.classList.contains("btn-primary")).toBe(true);
+    expect(button?.classList.contains("btn-lg")).toBe(true);
+    expect(button?.type).toBe("submit");
+    expect(button?.disabled).toBe(true);
   });
 });
