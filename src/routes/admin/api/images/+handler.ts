@@ -1,0 +1,45 @@
+import { getViewer } from "@/integration/auth/viewer";
+import {
+  ADMIN_COLLECTION,
+  listImages,
+  PUBLIC_COLLECTION,
+  type Collection,
+} from "@/integration/gallery";
+import { parseListImagesQuery } from "@/integration/gallery/query";
+import { badRequest, forbiddenResponse, unauthorizedResponse } from "@/utils/errors/responses";
+
+function parseCollection(value: string | null): Collection | null {
+  if (value === null) {
+    return PUBLIC_COLLECTION;
+  }
+  return value === PUBLIC_COLLECTION || value === ADMIN_COLLECTION ? value : null;
+}
+
+export const GET = Run.GET(async (ctx) => {
+  const viewer = getViewer(ctx);
+  if (!viewer) {
+    return unauthorizedResponse(ctx);
+  }
+  if (viewer.role !== "admin") {
+    return forbiddenResponse(ctx);
+  }
+
+  const collection = parseCollection(ctx.url.searchParams.get("collection"));
+  if (!collection) {
+    return badRequest("invalid_collection", 'Collection must be "public" or "admin".');
+  }
+
+  const query = parseListImagesQuery(ctx.url.searchParams);
+  if (!query.ok) {
+    return badRequest("invalid_query", query.message);
+  }
+
+  const bucket =
+    collection === ADMIN_COLLECTION
+      ? ctx.platform.env.ADMIN_BUCKET
+      : ctx.platform.env.PUBLIC_BUCKET;
+  const page = await listImages(bucket, query.value);
+  return Response.json(page, {
+    headers: { "cache-control": "private, no-store" },
+  });
+});

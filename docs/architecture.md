@@ -4,16 +4,16 @@
 
 `wm-gallery` is a single Marko Run application deployed as one Cloudflare Worker.
 The Worker renders the gallery and admin UI, serves images from two private R2
-buckets, and enforces authorization. Cloudflare Access handles persistent
-identity (admin + email allowlist); temporary guests receive admin-generated
-one-time, time-limited links handled by the Worker.
+buckets, and enforces authorization. Cloudflare Access handles the persistent
+admin identity; temporary guests receive admin-generated one-time, time-limited
+links handled by the Worker.
 
 ```
 Browser
   │  HTTPS (custom domain)
   ▼
 Cloudflare Access (Zero Trust)
-  │  identity, allowlist for admin + members
+  │  identity for admin
   │  public path overrides for /invite/* and /guest/*
   ▼
 Cloudflare Worker (Marko Run + @marko/run-adapter-cloudflare)
@@ -123,16 +123,15 @@ Route handlers read fully typed bindings from `ctx.platform.env` (for example
 | Role            | How identity is established                                 | Access                                       |
 | --------------- | ----------------------------------------------------------- | -------------------------------------------- |
 | `admin`         | Email equals `ADMIN_EMAIL` env var; authenticated by Access | Public gallery + admin UI + admin collection |
-| `member`        | Email in Access Allow policy (whitelist)                    | Public gallery only                          |
 | `guest`         | Valid one-time invite link → signed guest cookie            | Public gallery only                          |
 | unauthenticated | No valid Access session or guest cookie                     | Denied                                       |
 
 ### Persistent users: Cloudflare Access
 
 Use a Cloudflare Access self-hosted application on the custom domain with an
-Allow policy listing the admin and whitelisted member emails. Login uses the
-built-in One-time PIN (OTP) identity provider or an IdP. The allowlist lives in
-Cloudflare Zero Trust, not in the project.
+Allow policy allowing only the admin email. Login uses the built-in One-time
+PIN (OTP) identity provider or an IdP. The admin email lives in Cloudflare Zero
+Trust, not in the project.
 
 ### Temporary guests: admin-generated one-time links
 
@@ -177,19 +176,19 @@ invalidates all guest sessions.
 Because Access blocks everything by default, guest routes must be explicitly
 public path overrides in the Access application:
 
-| Path                                   | Access               | Worker auth                     |
-| -------------------------------------- | -------------------- | ------------------------------- |
-| `/`, `/api/images`, `/media/public/*`  | Access-protected     | Access JWT                      |
-| `/admin`, `/admin/*`, `/media/admin/*` | Access-protected     | Access JWT + `role === "admin"` |
-| `/invite`, `/invite/*`                 | Public path override | signed invite token             |
-| `/guest`, `/guest/*`                   | Public path override | signed `wm_guest` cookie        |
+| Path                   | Access               | Worker auth                     |
+| ---------------------- | -------------------- | ------------------------------- |
+| `/`                    | Access-protected     | Access JWT                      |
+| `/admin`, `/admin/*`   | Access-protected     | Access JWT + `role === "admin"` |
+| `/invite`, `/invite/*` | Public path override | signed invite token             |
+| `/guest`, `/guest/*`   | Public path override | signed `wm_guest` cookie        |
 
 Guest routes reuse the same gallery components and public-collection service,
 but live under `/guest` with guest-specific API and media URLs:
 
 - `GET /guest` — gallery page
 - `GET /guest/api/images` — public collection cursor pagination
-- `GET /guest/media/public/*` — stream public image bytes
+- `GET /guest/api/media/*` — stream public image bytes
 
 The Worker checks the guest cookie on all `/guest/*` routes; without a valid
 cookie it returns `401`/`403` or redirects to an expired-link page. Guest
@@ -202,8 +201,7 @@ A root middleware resolves the viewer before route handlers run:
 1. If the request has an Access JWT (`Cf-Access-Jwt-Assertion`), verify its
    signature and claims (`iss`, `aud`, `exp`) against the team's Access certs.
    Do not trust the email header alone.
-2. Otherwise, on `/guest/*` and `/guest/media/*`, verify the signed `wm_guest`
-   cookie and its `exp`.
+2. Otherwise, on `/guest/*`, verify the signed `wm_guest` cookie and its `exp`.
 3. Resolve `{ email?, role, jti? }` and attach it to the request context.
 4. Reject unauthenticated requests (defense in depth if Access is
    misconfigured).
@@ -300,14 +298,14 @@ Use R2's opaque continuation cursor directly:
 
 ### Image serving
 
-Public media routes:
+Public-collection media routes:
 
-- Persistent: `GET /media/public/*` (behind Access)
-- Guest: `GET /guest/media/public/*` (guest cookie)
+- Admin: `GET /admin/api/media/public/*` (Access + admin role)
+- Guest: `GET /guest/api/media/*` (guest cookie)
 
-Admin media route:
+Admin-collection media route:
 
-- `GET /media/admin/*` (Access + admin role only)
+- Admin: `GET /admin/api/media/admin/*` (Access + admin role)
 
 Handler behavior:
 
@@ -324,23 +322,21 @@ Handler behavior:
 
 ### Routes
 
-| Route                             | Access          | Purpose                                                   |
-| --------------------------------- | --------------- | --------------------------------------------------------- |
-| `GET /`                           | member/admin    | Gallery page for public collection, first page SSR        |
-| `GET /api/images`                 | member/admin    | Public collection list with cursor pagination             |
-| `GET /media/public/*`             | member/admin    | Stream public image bytes                                 |
-| `GET /guest`                      | guest           | Gallery page for guest session                            |
-| `GET /guest/api/images`           | guest           | Public collection list for guest                          |
-| `GET /guest/media/public/*`       | guest           | Stream public image bytes for guest                       |
-| `GET /invite/:token`              | public override | Invite confirmation page (does not consume)               |
-| `POST /invite/:token`             | public override | Consume invite, set guest cookie, redirect                |
-| `GET /admin`                      | admin           | Admin UI: both collections, upload form, invite generator |
-| `GET /admin/api/images`           | admin           | List images (collection parameter validated)              |
-| `POST /admin/api/images`          | admin           | Upload JPEG/PNG up to 10 MB                               |
-| `DELETE /admin/api/images/:id`    | admin           | Delete an image                                           |
-| `POST /admin/api/images/:id/move` | admin           | Move between public and admin collections                 |
-| `POST /admin/api/invites`         | admin           | Generate one-time guest link                              |
-| `GET /media/admin/*`              | admin           | Stream admin-only image bytes                             |
+| Route                                | Access          | Purpose                                                   |
+| ------------------------------------ | --------------- | --------------------------------------------------------- |
+| `GET /`                              | admin           | Gallery page for public collection, first page SSR        |
+| `GET /guest`                         | guest           | Gallery page for guest session                            |
+| `GET /guest/api/images`              | guest           | Public collection list for guest                          |
+| `GET /guest/api/media/*`             | guest           | Stream public image bytes for guest                       |
+| `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)               |
+| `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
+| `GET /admin`                         | admin           | Admin UI: both collections, upload form, invite generator |
+| `GET /admin/api/images`              | admin           | List images (collection parameter validated)              |
+| `POST /admin/api/images`             | admin           | Upload JPEG/PNG up to 10 MB                               |
+| `DELETE /admin/api/images/:id`       | admin           | Delete an image                                           |
+| `POST /admin/api/images/:id/move`    | admin           | Move between public and admin collections                 |
+| `POST /admin/api/invites`            | admin           | Generate one-time guest link                              |
+| `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)   |
 
 Suggested route files:
 
@@ -369,25 +365,27 @@ src/
       tokens.ts        # shared JWT token helpers (jose)
   routes/
     +middleware.ts   # resolve viewer/role on every request
-    +page.marko      # gallery (member/admin)
+    +page.marko      # gallery (admin)
     +handler.ts
-    api/images/+handler.ts
-    media/$collection/$$rest/+handler.ts
     invite/$token/+page.marko
     invite/$token/+handler.ts
     guest/
       +middleware.ts
       +page.marko
       +handler.ts
-      api/images/+handler.ts
-      media/public/$$rest/+handler.ts
+      api/
+        images/+handler.ts
+        media/$$rest/+handler.ts
     admin/
       +middleware.ts # admin-only guard
       +layout.marko
       +page.marko
-      admin/api/images/+handler.ts
-      admin/api/images/$id/+handler.ts
-      admin/api/invites/+handler.ts
+      api/
+        images/+handler.ts
+        images/$id/+handler.ts
+        images/$id/move/+handler.ts
+        invites/+handler.ts
+        media/$collection/$$rest/+handler.ts
 ```
 
 ### Upload
@@ -405,10 +403,10 @@ src/
 - 10 MB fits comfortably within Worker request/memory limits; no presigned
   uploads are needed.
 
-Admin collection images are never returned by `/api/images`,
-`/guest/api/images`, `/media/public/*`, or `/guest/media/public/*`; those
-handlers use only `PUBLIC_BUCKET`. Admin handlers validate the collection and
-use `ADMIN_BUCKET` only when the viewer is admin.
+Admin collection images are never returned by `/admin/api/media/public/*`,
+`/guest/api/images`, or `/guest/api/media/*`; those handlers use only
+`PUBLIC_BUCKET`. Admin handlers validate the collection and use `ADMIN_BUCKET`
+only when the viewer is admin.
 
 ## 5. Security checklist
 
@@ -432,9 +430,9 @@ use `ADMIN_BUCKET` only when the viewer is admin.
 1. **Cloudflare foundation:** install Cloudflare adapter + Wrangler, replace
    static adapter, add `wrangler.jsonc`, create both R2 buckets, `CloudflareEnv`
    types, verify `marko-run dev` with local R2 and first deploy.
-2. **Access auth:** create Access application and Allow policy (admin +
-   allowlist), configure public path overrides for `/invite/*` and `/guest/*`,
-   implement Access JWT verification, roles, admin guard, dev identity override.
+2. **Access auth:** create Access application and Allow policy (admin only),
+   configure public path overrides for `/invite/*` and `/guest/*`, implement
+   Access JWT verification, roles, admin guard, dev identity override.
 3. **One-time guest links:** invite token signing, `/invite/:token` confirmation
    - POST consumption with R2 marker, guest cookie, `/guest` routes and
      middleware.

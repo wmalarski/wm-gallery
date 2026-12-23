@@ -7,14 +7,9 @@ export function isGuestPath(pathname: string): boolean {
 }
 
 export function isAdminPath(pathname: string): boolean {
-  return (
-    pathname === "/admin" ||
-    pathname.startsWith("/admin/") ||
-    pathname === "/media/admin" ||
-    pathname.startsWith("/media/admin/")
-  );
+  return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
 export function isApiPath(pathname: string): boolean {
-  return pathname.includes("/api/") || pathname.includes("/media/");
+  return pathname.includes("/api/");
 }

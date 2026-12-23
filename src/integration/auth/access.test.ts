@@ -80,7 +80,7 @@ afterEach(() => {
 });
 
 describe("Access JWT verification", () => {
-  it("verifies a valid JWT and resolves admin/member roles", async () => {
+  it("verifies a valid JWT and resolves only the admin role", async () => {
     const { privateKey, publicJwk } = await createAccessKeyPair();
     const token = await signJwt(privateKey, {
       iss: "https://team.cloudflareaccess.com",
@@ -111,11 +111,11 @@ describe("Access JWT verification", () => {
       exp: NOW_SECONDS + 300,
       email: "member@example.com",
     });
-    const member = await resolveAccessViewer(accessRequest(memberToken), createEnv(), {
+    const nonAdmin = await resolveAccessViewer(accessRequest(memberToken), createEnv(), {
       now: NOW,
       fetchImpl,
     });
-    expect(member).toEqual({ email: "member@example.com", role: "member" });
+    expect(nonAdmin).toBeNull();
     // JWKS response is cached per isolate/domain.
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });

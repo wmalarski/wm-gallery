@@ -1,0 +1,23 @@
+import { getViewer } from "@/integration/auth/viewer";
+import { ADMIN_COLLECTION, PUBLIC_COLLECTION } from "@/integration/gallery";
+import { createImageResponse } from "@/integration/gallery/serve";
+import { badRequest, forbiddenResponse, unauthorizedResponse } from "@/utils/errors/responses";
+
+export const GET = Run.GET(async (ctx) => {
+  const viewer = getViewer(ctx);
+  if (!viewer) {
+    return unauthorizedResponse(ctx);
+  }
+  if (viewer.role !== "admin") {
+    return forbiddenResponse(ctx);
+  }
+
+  const { collection, rest } = ctx.params;
+  if (collection === PUBLIC_COLLECTION) {
+    return createImageResponse(ctx.platform.env.PUBLIC_BUCKET, ctx.request, rest);
+  }
+  if (collection === ADMIN_COLLECTION) {
+    return createImageResponse(ctx.platform.env.ADMIN_BUCKET, ctx.request, rest);
+  }
+  return badRequest("invalid_collection", 'Collection must be "public" or "admin".');
+});

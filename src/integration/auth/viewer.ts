@@ -2,15 +2,18 @@ import * as v from "valibot";
 import type { Viewer } from "./types";
 
 const viewerSchema = v.object({
-  role: v.picklist(["admin", "member", "guest"]),
+  role: v.picklist(["admin", "guest"]),
   email: v.optional(v.string()),
   jti: v.optional(v.string()),
 });
 
-export function viewerFromEmail(email: string, adminEmail: string): Viewer {
+export function viewerFromEmail(email: string, adminEmail: string): Viewer | null {
+  if (email !== adminEmail) {
+    return null;
+  }
   return {
     email,
-    role: email === adminEmail ? "admin" : "member",
+    role: "admin",
   };
 }
 

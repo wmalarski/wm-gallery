@@ -29,13 +29,13 @@ export default defineConfig({
     "*": "",
   },
   fmt: {
-    ignorePatterns: [".marko-run", "worker-configuration.d.ts"],
+    ignorePatterns: [".marko-run", ".opencode", "worker-configuration.d.ts"],
   },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
-    ignorePatterns: [".marko-run", "worker-configuration.d.ts"],
+    ignorePatterns: [".marko-run", ".opencode", "worker-configuration.d.ts"],
   },
   plugins: lazyPlugins(() => [marko({ adapter }), tailwindcss()]),
 });
