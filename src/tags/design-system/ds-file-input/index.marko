@@ -1,0 +1,31 @@
+import { fileInputRecipe } from "./file-input.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Omit<Marko.Input<"input">, "size" | "type"> &
+  VariantProps<typeof fileInputRecipe> & {
+    label?: string;
+    hint?: string;
+    error?: string;
+  };
+
+<const/{ label, hint, error, size, color, variant, class: className, ...rest }=input>
+<const/resolvedColor=error ? "error" : color>
+<const/inputClass=fileInputRecipe({
+  class: className as string,
+  color: resolvedColor,
+  size,
+  variant,
+})>
+
+<label class="flex w-full flex-col gap-1.5">
+  <if=label>
+    <span class="text-sm font-medium text-base-content">${label}</span>
+  </if>
+  <input type="file" ...rest class=inputClass aria-invalid=(error ? "true" : undefined)>
+  <if=error>
+    <span class="text-sm text-error">${error}</span>
+  </if>
+  <else if=hint>
+    <span class="text-sm text-base-content/60">${hint}</span>
+  </else>
+</label>

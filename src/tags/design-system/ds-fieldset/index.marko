@@ -1,0 +1,29 @@
+import {
+  fieldsetLabelRecipe,
+  fieldsetLegendRecipe,
+  fieldsetRecipe,
+} from "./fieldset.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"fieldset"> &
+  VariantProps<typeof fieldsetRecipe> & {
+    legend?: string;
+    hint?: string;
+    content?: Marko.Body;
+  };
+
+<const/{ legend, hint, variant, content, class: className, ...rest }=input>
+<const/fieldsetClass=fieldsetRecipe({
+  class: className as string,
+  variant,
+})>
+
+<fieldset ...rest class=fieldsetClass>
+  <if=legend>
+    <legend class=fieldsetLegendRecipe()>${legend}</legend>
+  </if>
+  <${content}/>
+  <if=hint>
+    <p class=fieldsetLabelRecipe()>${hint}</p>
+  </if>
+</fieldset>

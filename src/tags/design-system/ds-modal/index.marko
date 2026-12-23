@@ -5,19 +5,20 @@ export type Input = Omit<Marko.Input<"dialog">, "open"> &
   VariantProps<typeof modalBoxRecipe> &
   Pick<VariantProps<typeof modalRecipe>, "position"> & {
     open?: boolean;
+    openChange?: (open: boolean) => void;
     title?: string;
     content?: Marko.Body;
     actions?: Marko.AttrTag<{ content: Marko.Body }>;
   };
 
-<const/{ open, title, position, size, actions, content, class: className, ...rest }=input>
+<const/{ open, openChange, title, position, size, actions, content, class: className, ...rest }=input>
 <const/dialogClass=modalRecipe({
   class: className as string,
   position,
 })>
 <const/boxClass=modalBoxRecipe({ size })>
 
-<dialog ...rest class=dialogClass open=open>
+<dialog ...rest class=dialogClass open=open openChange(v) { openChange?.(v) }>
   <div class=boxClass>
     <if=title>
       <h3 class="text-lg font-bold">${title}</h3>

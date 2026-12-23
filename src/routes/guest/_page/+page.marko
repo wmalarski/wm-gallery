@@ -1,7 +1,7 @@
 import { m } from "@/integrations/paraglide/messages";
 
-<div class="container mx-auto max-w-3xl p-6">
-  <ds-card title=m.guest_gallery_title()>
+<main class="container mx-auto max-w-7xl p-6">
+  <ds-card title=m.guest_gallery_title() class="mb-6">
     <p>${m.guest_gallery_intro()}</p>
     <p class="text-sm opacity-70">
       ${m.guest_session_label({
@@ -9,4 +9,17 @@ import { m } from "@/integrations/paraglide/messages";
       })}
     </p>
   </ds-card>
-</div>
+
+  <header class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-3xl font-bold">${m.gallery_title()}</h1>
+    <if=$global.data.canAddImage>
+      <image-upload collection="public" />
+    </if>
+  </header>
+  <image-gallery
+    images=$global.data.gallery.items
+    page=$global.data.gallery.page
+    totalPages=$global.data.gallery.totalPages
+    basePath="/guest"
+  />
+</main>

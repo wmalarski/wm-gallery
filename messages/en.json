@@ -38,5 +38,14 @@
   "gallery_next": "Next",
   "gallery_pagination_label": "Gallery pagination",
   "gallery_page_link": "Page {page}",
-  "gallery_invalid_page": "The requested gallery page is invalid."
+  "gallery_invalid_page": "The requested gallery page is invalid.",
+  "image_add_button": "Add image",
+  "image_add_title": "Add image",
+  "image_add_details": "Image details",
+  "image_add_file_label": "Image file",
+  "image_add_file_hint": "JPEG or PNG, up to 10 MB.",
+  "image_add_title_label": "Title",
+  "image_add_alt_label": "Alt text",
+  "image_add_cancel": "Cancel",
+  "image_add_submit": "Upload image"
 }

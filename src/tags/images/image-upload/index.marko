@@ -1,0 +1,57 @@
+import type { Collection } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+
+export interface Input {
+  collection: Collection;
+}
+
+<const/collection=input.collection>
+<const/formId=`image-upload-${collection}-form`>
+<let/open=false>
+
+<ds-button type="button" color="primary" onClick() { open = true }>
+  ${m.image_add_button()}
+</ds-button>
+
+<ds-modal open=open size="md" title=m.image_add_title()>
+  <form
+    id=formId
+    method="post"
+    action="/admin/api/images"
+    enctype="multipart/form-data"
+    class="flex flex-col gap-4"
+  >
+    <input type="hidden" name="collection" value=collection>
+    <ds-fieldset legend=m.image_add_details()>
+      <ds-file-input
+        label=m.image_add_file_label()
+        hint=m.image_add_file_hint()
+        name="file"
+        accept="image/jpeg,image/png"
+        required
+      />
+      <ds-input
+        label=m.image_add_title_label()
+        name="title"
+        type="text"
+        maxlength=200
+        autocomplete="off"
+      />
+      <ds-input
+        label=m.image_add_alt_label()
+        name="alt"
+        type="text"
+        maxlength=200
+        autocomplete="off"
+      />
+    </ds-fieldset>
+  </form>
+  <@actions>
+    <ds-button type="button" onClick() { open = false }>
+      ${m.image_add_cancel()}
+    </ds-button>
+    <ds-button type="submit" color="primary" form=formId>
+      ${m.image_add_submit()}
+    </ds-button>
+  </@actions>
+</ds-modal>
