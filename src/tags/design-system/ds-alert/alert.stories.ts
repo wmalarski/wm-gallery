@@ -4,7 +4,7 @@ import Alert from "./index.marko";
 import AlertStory from "./stories.fixture.marko";
 import { alertRecipe } from "./alert.recipe";
 
-type AlertInput = Marko.Input<"div"> &
+type AlertInput = Omit<Marko.Input<"div">, "content"> &
   VariantProps<typeof alertRecipe> & {
     icon?: string;
     content?: string;

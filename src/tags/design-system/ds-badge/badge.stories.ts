@@ -4,7 +4,7 @@ import Badge from "./index.marko";
 import BadgeStory from "./stories.fixture.marko";
 import { badgeRecipe } from "./badge.recipe";
 
-type BadgeInput = Marko.Input<"span"> &
+type BadgeInput = Omit<Marko.Input<"span">, "content"> &
   VariantProps<typeof badgeRecipe> & {
     content?: string;
   };

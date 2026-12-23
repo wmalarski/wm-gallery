@@ -4,7 +4,7 @@ import Modal from "./index.marko";
 import ModalStory from "./stories.fixture.marko";
 import { modalBoxRecipe, modalRecipe } from "./modal.recipe";
 
-type ModalInput = Omit<Marko.Input<"dialog">, "open"> &
+type ModalInput = Omit<Marko.Input<"dialog">, "open" | "content"> &
   VariantProps<typeof modalBoxRecipe> &
   Pick<VariantProps<typeof modalRecipe>, "position"> & {
     open?: boolean;

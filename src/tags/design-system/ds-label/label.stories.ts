@@ -4,7 +4,7 @@ import Label from "./index.marko";
 import LabelStory from "./stories.fixture.marko";
 import { labelRecipe } from "./label.recipe";
 
-type LabelInput = Marko.Input<"label"> &
+type LabelInput = Omit<Marko.Input<"label">, "content"> &
   VariantProps<typeof labelRecipe> & {
     as?: "div" | "label" | "p" | "span";
     content?: string;

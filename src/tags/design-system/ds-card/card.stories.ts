@@ -4,7 +4,7 @@ import Card from "./index.marko";
 import CardStory from "./stories.fixture.marko";
 import { cardRecipe } from "./card.recipe";
 
-type CardInput = Marko.Input<"div"> &
+type CardInput = Omit<Marko.Input<"div">, "content"> &
   VariantProps<typeof cardRecipe> & {
     title?: string;
     content?: string;

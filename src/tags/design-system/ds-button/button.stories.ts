@@ -4,7 +4,7 @@ import Button from "./index.marko";
 import ButtonStory from "./stories.fixture.marko";
 import { buttonRecipe } from "./button.recipe";
 
-type ButtonInput = Marko.Input<"button"> &
+type ButtonInput = Omit<Marko.Input<"button">, "content"> &
   VariantProps<typeof buttonRecipe> & {
     content?: string;
   };

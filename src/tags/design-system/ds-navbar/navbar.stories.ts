@@ -4,7 +4,7 @@ import Navbar from "./index.marko";
 import NavbarStory from "./stories.fixture.marko";
 import { navbarRecipe } from "./navbar.recipe";
 
-type NavbarInput = Marko.Input<"nav"> &
+type NavbarInput = Omit<Marko.Input<"nav">, "content"> &
   VariantProps<typeof navbarRecipe> & {
     brand?: string;
     mainLink?: string;

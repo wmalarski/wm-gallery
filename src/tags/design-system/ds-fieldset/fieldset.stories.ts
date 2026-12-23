@@ -4,7 +4,7 @@ import Fieldset from "./index.marko";
 import FieldsetStory from "./stories.fixture.marko";
 import { fieldsetRecipe } from "./fieldset.recipe";
 
-type FieldsetInput = Marko.Input<"fieldset"> &
+type FieldsetInput = Omit<Marko.Input<"fieldset">, "content"> &
   VariantProps<typeof fieldsetRecipe> & {
     legend?: string;
     hint?: string;
