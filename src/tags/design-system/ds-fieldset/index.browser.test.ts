@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import FieldsetFixture from "./test.fixture.marko";
 import { fieldsetRecipe } from "./fieldset.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -50,5 +51,15 @@ describe("ds-fieldset", () => {
     const fieldset = root.querySelector("fieldset");
     expect(fieldset?.disabled).toBe(true);
     expect(fieldset?.name).toBe("account");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(FieldsetFixture, {
+      legend: "Page title",
+      hint: "You can edit page title later on from settings.",
+      variant: "bordered",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

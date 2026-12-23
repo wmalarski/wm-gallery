@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import FileInput from "./index.marko";
 import { fileInputRecipe } from "./file-input.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -59,5 +60,16 @@ describe("ds-file-input", () => {
     expect(input?.getAttribute("aria-invalid")).toBe("true");
     expect(root.textContent).toContain("Choose a JPEG or PNG file.");
     expect(root.textContent).not.toContain("Ignored hint");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(FileInput, {
+      label: "Upload image",
+      hint: "JPEG or PNG, up to 10 MB.",
+      name: "file",
+      accept: "image/jpeg,image/png",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import PaginationFixture from "./test.fixture.marko";
 import { paginationItemRecipe, paginationRecipe } from "./pagination.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -98,5 +99,17 @@ describe("ds-pagination", () => {
     });
 
     expect(root.querySelector("nav")).toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(PaginationFixture, {
+      page: 2,
+      totalPages: 3,
+      label: "Photo pages",
+      previousLabel: "Previous",
+      nextLabel: "Next",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

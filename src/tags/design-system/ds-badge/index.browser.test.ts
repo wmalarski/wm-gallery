@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import BadgeFixture from "./test.fixture.marko";
 import { badgeRecipe } from "./badge.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -33,5 +34,15 @@ describe("ds-badge", () => {
     expect(badge?.classList.contains("badge-outline")).toBe(true);
     expect(badge?.classList.contains("uppercase")).toBe(true);
     expect(badge?.textContent).toContain("New");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(BadgeFixture, {
+      color: "success",
+      size: "sm",
+      variant: "outline",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

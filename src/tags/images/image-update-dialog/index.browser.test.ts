@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import type { GalleryImage } from "@/integrations/gallery";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 import ImageUpdateDialog from "./index.marko";
 
@@ -134,5 +135,15 @@ describe("image-update-dialog", () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(ImageUpdateDialog, {
+      open: true,
+      image: image(),
+      collection: "public",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

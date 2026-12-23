@@ -106,7 +106,9 @@ Only create a new component when the design system lacks the needed capability.
 - Each component must have `index.browser.test.ts` covering recipe
   variants/defaults and browser-rendered markup (attributes, content/slots,
   accessibility), plus the required `<name>.stories.ts` Storybook story file.
-  Missing a story file is a design system violation.
+  Missing a story file is a design system violation. Include an axe-core
+  accessibility check with `expectNoAccessibilityViolations(root)` from
+  `@/utils/test/a11y`.
 - Test files ending in `browser.test.ts` run in Vitest browser mode with
   Playwright (Chromium); test files ending in `unit.test.ts` run in Node. Mount
   templates in component tests with `mountTemplate` from

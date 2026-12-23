@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import InputComponent from "./index.marko";
 import { inputRecipe } from "./input.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -56,5 +57,17 @@ describe("ds-input", () => {
     expect(input?.getAttribute("aria-invalid")).toBe("true");
     expect(root.textContent).toContain("Email is required");
     expect(root.textContent).not.toContain("Ignored hint");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(InputComponent, {
+      label: "Email",
+      hint: "We never share it",
+      name: "email",
+      type: "email",
+      placeholder: "you@example.com",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

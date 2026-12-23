@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import type { GalleryImage } from "@/integrations/gallery";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 import ImageGallery from "./index.marko";
 
@@ -136,6 +137,16 @@ describe("image-gallery", () => {
     expect(root.querySelectorAll(".card")).toHaveLength(1);
     expect(root.textContent).toContain("No images have been added yet.");
     expect(root.querySelector("nav")).toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(ImageGallery, {
+      images: [image(1), image(2)],
+      page: 2,
+      totalPages: 3,
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });
 
@@ -290,5 +301,19 @@ describe("image-gallery admin cards", () => {
 
     expect(root.querySelectorAll("dialog")).toHaveLength(0);
     expect(root.querySelectorAll("figure")).toHaveLength(1);
+  });
+
+  it("has no accessibility violations for admin cards", async () => {
+    const root = mountTemplate(ImageGallery, {
+      images: [image(1), image(2)],
+      page: 1,
+      totalPages: 2,
+      basePath: "/admin",
+      mediaBaseUrl: "/admin/api/media/admin",
+      cardType: "admin",
+      collection: "admin",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

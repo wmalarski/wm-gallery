@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 import ImageRemoveDialog from "./index.marko";
 
@@ -104,5 +105,15 @@ describe("image-remove-dialog", () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(ImageRemoveDialog, {
+      open: true,
+      imageKey: KEY,
+      collection: "public",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

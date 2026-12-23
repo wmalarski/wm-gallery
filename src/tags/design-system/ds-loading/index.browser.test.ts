@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import LoadingComponent from "./index.marko";
 import { loadingRecipe } from "./loading.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -46,5 +47,15 @@ describe("ds-loading", () => {
     const status = root.querySelector("[role='status']");
     expect(status?.getAttribute("aria-label")).toBe("Loading");
     expect(status?.classList.contains("loading-spinner")).toBe(true);
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(LoadingComponent, {
+      type: "dots",
+      size: "lg",
+      label: "Saving",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

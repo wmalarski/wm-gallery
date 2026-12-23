@@ -6,6 +6,7 @@ import {
   navbarRecipe,
   navbarStartRecipe,
 } from "./navbar.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -49,5 +50,13 @@ describe("ds-navbar", () => {
     expect(nav?.querySelector(".navbar-end a")?.getAttribute("href")).toBe("/admin");
     expect(nav?.querySelector(".navbar-end a")?.textContent).toBe("Admin");
     expect(nav?.textContent).toContain("Navbar content");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(NavbarFixture, {
+      "aria-label": "Main navigation",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

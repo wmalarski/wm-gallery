@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import ModalFixture from "./test.fixture.marko";
 import { modalBoxRecipe, modalRecipe } from "./modal.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -48,5 +49,14 @@ describe("ds-modal", () => {
     const dialog = root.querySelector("dialog");
     expect(dialog).not.toBeNull();
     expect(dialog?.hasAttribute("open")).toBe(false);
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(ModalFixture, {
+      open: true,
+      title: "Confirm",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

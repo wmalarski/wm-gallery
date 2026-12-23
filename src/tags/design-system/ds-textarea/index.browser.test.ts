@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import TextareaComponent from "./index.marko";
 import { textareaRecipe } from "./textarea.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -50,5 +51,15 @@ describe("ds-textarea", () => {
     expect(textarea?.classList.contains("textarea-error")).toBe(true);
     expect(textarea?.getAttribute("aria-invalid")).toBe("true");
     expect(root.textContent).toContain("Too long");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(TextareaComponent, {
+      label: "Notes",
+      name: "notes",
+      hint: "Optional",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

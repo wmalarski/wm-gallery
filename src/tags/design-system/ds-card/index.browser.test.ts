@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vite-plus/test";
 import CardComponent from "./index.marko";
 import CardFixture from "./test.fixture.marko";
 import { cardRecipe } from "./card.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -68,5 +69,17 @@ describe("ds-card", () => {
 
     expect(root.querySelector(".card > figure")).not.toBeNull();
     expect(root.querySelector(".card-body")).toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(CardFixture, {
+      media: "/card-media.jpg",
+      title: "Media card",
+      orientation: "side",
+      size: "lg",
+      variant: "border",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import AvatarComponent from "./index.marko";
 import { avatarRecipe } from "./avatar.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -51,5 +52,16 @@ describe("ds-avatar", () => {
     expect(avatar?.classList.contains("h-8")).toBe(true);
     expect(avatar?.textContent).toContain("AL");
     expect(root.querySelector("img")).toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(AvatarComponent, {
+      src: "/avatar.png",
+      alt: "Ada Lovelace",
+      size: "lg",
+      status: "online",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

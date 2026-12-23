@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import JoinFixture from "./test.fixture.marko";
 import { joinItemRecipe, joinRecipe } from "./join.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -30,5 +31,13 @@ describe("ds-join", () => {
     expect(join?.classList.contains("lg:join-horizontal")).toBe(true);
     expect(join?.classList.contains("shadow-sm")).toBe(true);
     expect(root.querySelectorAll(".join-item")).toHaveLength(3);
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(JoinFixture, {
+      orientation: "responsive",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import ButtonFixture from "./test.fixture.marko";
 import { buttonRecipe } from "./button.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -48,6 +49,15 @@ describe("ds-button", () => {
     expect(button?.classList.contains("btn-disabled")).toBe(true);
     expect(button?.disabled).toBe(true);
     expect(button?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(ButtonFixture, {
+      color: "primary",
+      size: "lg",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 
   it("sets busy and disabled attributes while loading", () => {

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import CheckboxComponent from "./index.marko";
 import { checkboxRecipe } from "./checkbox.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -37,5 +38,14 @@ describe("ds-checkbox", () => {
     expect(root.textContent).toContain("Accept terms");
     expect(root.querySelector("label.label")?.classList.contains("cursor-pointer")).toBe(true);
     expect(root.querySelector(".label-text")).toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(CheckboxComponent, {
+      label: "Accept terms",
+      name: "terms",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

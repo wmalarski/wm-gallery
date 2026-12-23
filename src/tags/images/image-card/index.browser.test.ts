@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import type { GalleryImage } from "@/integrations/gallery";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 import ImageCard from "./index.marko";
 
@@ -63,5 +64,14 @@ describe("image-card", () => {
     expect(untitled.querySelector("img")?.alt).toBe("Gallery image");
     expect(untitled.querySelector(".card > figure")).not.toBeNull();
     expect(untitled.querySelector(".card-body")).toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(ImageCard, {
+      image: image(),
+      mediaBaseUrl: "/media",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

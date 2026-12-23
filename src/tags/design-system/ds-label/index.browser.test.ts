@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import LabelFixture from "./test.fixture.marko";
 import { labelRecipe } from "./label.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -52,5 +53,14 @@ describe("ds-label", () => {
     const label = root.querySelector("label");
     expect(label?.classList.contains("floating-label")).toBe(true);
     expect(label?.classList.contains("label")).toBe(false);
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(LabelFixture, {
+      content: "Email",
+      for: "email",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

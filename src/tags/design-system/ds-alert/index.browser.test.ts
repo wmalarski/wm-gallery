@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import AlertFixture from "./test.fixture.marko";
 import { alertRecipe } from "./alert.recipe";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 
 afterEach(cleanupMountedTemplates);
@@ -34,5 +35,14 @@ describe("ds-alert", () => {
     expect(alert?.classList.contains("shadow-none")).toBe(true);
     expect(alert?.querySelector("[aria-hidden='true']")?.textContent).toBe("✓");
     expect(alert?.textContent).toContain("Saved successfully");
+  });
+
+  it("has no accessibility violations", async () => {
+    const root = mountTemplate(AlertFixture, {
+      color: "success",
+      icon: "✓",
+    });
+
+    await expectNoAccessibilityViolations(root);
   });
 });

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
+import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 import ImageUpload from "./index.marko";
 
@@ -49,5 +50,15 @@ describe("image-upload", () => {
     cancel!.click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(dialog?.hasAttribute("open")).toBe(false);
+  });
+
+  it("has no accessibility violations with the dialog open", async () => {
+    const root = mountTemplate(ImageUpload, { collection: "admin" });
+    const trigger = root.querySelector<HTMLButtonElement>("button");
+
+    trigger!.click();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    await expectNoAccessibilityViolations(root);
   });
 });
