@@ -21,8 +21,9 @@ declare module "@marko/run" {
 		"/admin/api/images/$id": [M1, M4, H4];
 		"/admin/api/invites": [M1, M4, H5];
 		"/admin/api/media/$collection/$$rest": [M1, M4, H6];
-		"/guest/api/media/$$rest": [M1, M5, H7];
-		"/invite/$token": [M1, M6, H8, L1, P3];
+		"/admin/images/$id": [M1, M5, H7, L1, L3, P3];
+		"/guest/api/media/$$rest": [M1, M6, H8];
+		"/invite/$token": [M1, M7, H9, L1, P4];
 	}> {}
 }
 
@@ -37,7 +38,7 @@ declare module "../src/routes/+middleware" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/" | "/admin" | "/admin/api/images" | "/admin/api/images/$id" | "/admin/api/invites" | "/admin/api/media/$collection/$$rest" | "/guest/api/media/$$rest" | "/invite/$token"];
+    export type Route = $.Routes["/" | "/admin" | "/admin/api/images" | "/admin/api/images/$id" | "/admin/api/invites" | "/admin/api/media/$collection/$$rest" | "/admin/images/$id" | "/guest/api/media/$$rest" | "/invite/$token"];
     /** @deprecated use `Run.Context` instead */
     export type Context = $.MultiRouteContext<Route>;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -166,11 +167,46 @@ declare module "../src/routes/admin/api/+middleware" {
   }
 }
 
-type M5 = $.Middleware<"M5", typeof import("../src/routes/guest/api/+middleware")>;
-declare module "../src/routes/guest/api/+middleware" {
+type M5 = $.Middleware<"M5", typeof import("../src/routes/admin/images/$id/+middleware")>;
+declare module "../src/routes/admin/images/$id/+middleware" {
   const Run: $.Namespace<M5>;
   namespace Run {
     type Context = $.ContextForFile<M5>;
+  }
+
+  /** @deprecated use `Run` namespace instead */
+  namespace MarkoRun {
+    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
+    /** @deprecated use the `Run` namespace instead */
+    export type Route = $.Routes["/admin/images/$id"];
+    /** @deprecated use `Run.Context` instead */
+    export type Context = $.MultiRouteContext<Route>;
+    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
+    export type Handler = $.HandlerLike<Route>;
+    /** @deprecated define handlers with `Run.GET(...)` instead */
+    export type GET = $.HandlerLike<Route, "GET">;
+    /** @deprecated define handlers with `Run.HEAD(...)` instead */
+    export type HEAD = $.HandlerLike<Route, "HEAD">;
+    /** @deprecated define handlers with `Run.POST(...)` instead */
+    export type POST = $.HandlerLike<Route, "POST">;
+    /** @deprecated define handlers with `Run.PUT(...)` instead */
+    export type PUT = $.HandlerLike<Route, "PUT">;
+    /** @deprecated define handlers with `Run.DELETE(...)` instead */
+    export type DELETE = $.HandlerLike<Route, "DELETE">;
+    /** @deprecated define handlers with `Run.PATCH(...)` instead */
+    export type PATCH = $.HandlerLike<Route, "PATCH">;
+    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
+    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
+    /** @deprecated define handlers with `Run.QUERY(...)` instead */
+    export type QUERY = $.HandlerLike<Route, "QUERY">;
+  }
+}
+
+type M6 = $.Middleware<"M6", typeof import("../src/routes/guest/api/+middleware")>;
+declare module "../src/routes/guest/api/+middleware" {
+  const Run: $.Namespace<M6>;
+  namespace Run {
+    type Context = $.ContextForFile<M6>;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -201,11 +237,11 @@ declare module "../src/routes/guest/api/+middleware" {
   }
 }
 
-type M6 = $.Middleware<"M6", typeof import("../src/routes/invite/+middleware")>;
+type M7 = $.Middleware<"M7", typeof import("../src/routes/invite/+middleware")>;
 declare module "../src/routes/invite/+middleware" {
-  const Run: $.Namespace<M6>;
+  const Run: $.Namespace<M7>;
   namespace Run {
-    type Context = $.ContextForFile<M6>;
+    type Context = $.ContextForFile<M7>;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -446,11 +482,46 @@ declare module "../src/routes/admin/api/media/$collection/$$rest/+handler" {
   }
 }
 
-type H7 = $.Handler<"H7", typeof import("../src/routes/guest/api/media/$$rest/+handler")>;
-declare module "../src/routes/guest/api/media/$$rest/+handler" {
+type H7 = $.Handler<"H7", typeof import("../src/routes/admin/images/$id/+handler")>;
+declare module "../src/routes/admin/images/$id/+handler" {
   const Run: $.Namespace<H7>;
   namespace Run {
     type Context = $.ContextForFile<H7>;
+  }
+
+  /** @deprecated use `Run` namespace instead */
+  namespace MarkoRun {
+    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
+    /** @deprecated use the `Run` namespace instead */
+    export type Route = $.Routes["/admin/images/$id"];
+    /** @deprecated use `Run.Context` instead */
+    export type Context = $.MultiRouteContext<Route>;
+    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
+    export type Handler = $.HandlerLike<Route>;
+    /** @deprecated define handlers with `Run.GET(...)` instead */
+    export type GET = $.HandlerLike<Route, "GET">;
+    /** @deprecated define handlers with `Run.HEAD(...)` instead */
+    export type HEAD = $.HandlerLike<Route, "HEAD">;
+    /** @deprecated define handlers with `Run.POST(...)` instead */
+    export type POST = $.HandlerLike<Route, "POST">;
+    /** @deprecated define handlers with `Run.PUT(...)` instead */
+    export type PUT = $.HandlerLike<Route, "PUT">;
+    /** @deprecated define handlers with `Run.DELETE(...)` instead */
+    export type DELETE = $.HandlerLike<Route, "DELETE">;
+    /** @deprecated define handlers with `Run.PATCH(...)` instead */
+    export type PATCH = $.HandlerLike<Route, "PATCH">;
+    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
+    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
+    /** @deprecated define handlers with `Run.QUERY(...)` instead */
+    export type QUERY = $.HandlerLike<Route, "QUERY">;
+  }
+}
+
+type H8 = $.Handler<"H8", typeof import("../src/routes/guest/api/media/$$rest/+handler")>;
+declare module "../src/routes/guest/api/media/$$rest/+handler" {
+  const Run: $.Namespace<H8>;
+  namespace Run {
+    type Context = $.ContextForFile<H8>;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -481,11 +552,11 @@ declare module "../src/routes/guest/api/media/$$rest/+handler" {
   }
 }
 
-type H8 = $.Handler<"H8", typeof import("../src/routes/invite/$token/+handler")>;
+type H9 = $.Handler<"H9", typeof import("../src/routes/invite/$token/+handler")>;
 declare module "../src/routes/invite/$token/+handler" {
-  const Run: $.Namespace<H8>;
+  const Run: $.Namespace<H9>;
   namespace Run {
-    type Context = $.ContextForFile<H8>;
+    type Context = $.ContextForFile<H9>;
   }
 
   /** @deprecated use `Run` namespace instead */
@@ -528,7 +599,7 @@ declare module "../src/routes/+layout.marko" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/" | "/admin" | "/invite/$token"];
+    export type Route = $.Routes["/" | "/admin" | "/admin/images/$id" | "/invite/$token"];
     /** @deprecated use `Run.Context` instead */
     export type Context = Run.Context;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -600,7 +671,7 @@ declare module "../src/routes/admin/+layout.marko" {
   namespace MarkoRun {
     export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
     /** @deprecated use the `Run` namespace instead */
-    export type Route = $.Routes["/admin"];
+    export type Route = $.Routes["/admin" | "/admin/images/$id"];
     /** @deprecated use `Run.Context` instead */
     export type Context = Run.Context;
     /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
@@ -694,11 +765,46 @@ declare module "../src/routes/admin/_page/+page.marko" {
   }
 }
 
-type P3 = $.Template<"P3", typeof import("../src/routes/invite/$token/+page.marko")>;
-declare module "../src/routes/invite/$token/+page.marko" {
+type P3 = $.Template<"P3", typeof import("../src/routes/admin/images/$id/+page.marko")>;
+declare module "../src/routes/admin/images/$id/+page.marko" {
   const Run: $.Namespace<P3>;
   namespace Run {
     type Context = $.ContextForFile<P3> & Marko.Global;
+  }
+
+  /** @deprecated use `Run` namespace instead */
+  namespace MarkoRun {
+    export { NotHandled, NotMatched, GetPaths, PostPaths, GetablePath, GetableHref, PostablePath, PostableHref, Platform };
+    /** @deprecated use the `Run` namespace instead */
+    export type Route = $.Routes["/admin/images/$id"];
+    /** @deprecated use `Run.Context` instead */
+    export type Context = Run.Context;
+    /** @deprecated define handlers with `Run.GET(...)`, `Run.POST(...)`, etc. instead */
+    export type Handler = $.HandlerLike<Route>;
+    /** @deprecated define handlers with `Run.GET(...)` instead */
+    export type GET = $.HandlerLike<Route, "GET">;
+    /** @deprecated define handlers with `Run.HEAD(...)` instead */
+    export type HEAD = $.HandlerLike<Route, "HEAD">;
+    /** @deprecated define handlers with `Run.POST(...)` instead */
+    export type POST = $.HandlerLike<Route, "POST">;
+    /** @deprecated define handlers with `Run.PUT(...)` instead */
+    export type PUT = $.HandlerLike<Route, "PUT">;
+    /** @deprecated define handlers with `Run.DELETE(...)` instead */
+    export type DELETE = $.HandlerLike<Route, "DELETE">;
+    /** @deprecated define handlers with `Run.PATCH(...)` instead */
+    export type PATCH = $.HandlerLike<Route, "PATCH">;
+    /** @deprecated define handlers with `Run.OPTIONS(...)` instead */
+    export type OPTIONS = $.HandlerLike<Route, "OPTIONS">;
+    /** @deprecated define handlers with `Run.QUERY(...)` instead */
+    export type QUERY = $.HandlerLike<Route, "QUERY">;
+  }
+}
+
+type P4 = $.Template<"P4", typeof import("../src/routes/invite/$token/+page.marko")>;
+declare module "../src/routes/invite/$token/+page.marko" {
+  const Run: $.Namespace<P4>;
+  namespace Run {
+    type Context = $.ContextForFile<P4> & Marko.Global;
   }
 
   /** @deprecated use `Run` namespace instead */

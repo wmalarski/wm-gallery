@@ -1,0 +1,8 @@
+import type { Input as ButtonLinkInput } from "./index.marko";
+
+export type Input = Omit<ButtonLinkInput, "content"> & {
+  content?: string;
+};
+
+<const/{ content, href = "/admin", ...rest }=input>
+<ds-button-link href=href ...rest>${content}</ds-button-link>

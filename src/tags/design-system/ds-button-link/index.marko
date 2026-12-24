@@ -1,0 +1,25 @@
+import { buttonLinkRecipe } from "./button-link.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Marko.Input<"a"> & VariantProps<typeof buttonLinkRecipe>;
+
+<const/{ behaviour, color, content, isLoading, shape, size, variant, class: className, ...rest }=input>
+<const/isDisabled=Boolean(behaviour === "disabled" || isLoading)>
+<const/recipeResult=buttonLinkRecipe({
+  behaviour,
+  class: className as string,
+  color,
+  isLoading,
+  shape,
+  size,
+  variant,
+})>
+
+<a
+  ...rest
+  class=recipeResult
+  aria-disabled=(isDisabled ? "true" : undefined)
+  aria-busy=(isLoading ? "true" : undefined)
+>
+  <${content}/>
+</a>

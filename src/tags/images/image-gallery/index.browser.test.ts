@@ -175,6 +175,13 @@ describe("image-gallery admin cards", () => {
     expect(root.querySelector("button[aria-label='Remove Image 1']")?.textContent?.trim()).toBe(
       "Remove",
     );
+    const detailLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>(".card a"));
+    expect(detailLinks).toHaveLength(2);
+    expect(detailLinks[0]?.textContent?.trim()).toBe("Details");
+    expect(detailLinks[0]?.getAttribute("href")).toBe(
+      "/admin/images/0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg",
+    );
+    expect(detailLinks[0]?.getAttribute("aria-label")).toBe("Details for Image 1");
     expect(linksByText(root).Next?.getAttribute("href")).toBe("/admin?page=2");
     expect(root.querySelectorAll("dialog")).toHaveLength(0);
   });

@@ -15,7 +15,7 @@ export type Input = Omit<Marko.Input<"nav">, "content"> &
 <const/{ brand = "Gallery", mainLink = "Home", adminLink = "Admin", showAdmin = false, center, end, content, ...rest }=input>
 <ds-navbar ...rest>
   <@start>
-    <a href="/" class="btn btn-ghost text-xl">${brand}</a>
+    <ds-button-link href="/" variant="ghost" class="text-xl">${brand}</ds-button-link>
   </@start>
   <if=center>
     <@center>${center}</@center>

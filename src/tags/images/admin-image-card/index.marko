@@ -10,6 +10,7 @@ export interface Input {
 }
 
 <const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
+<const/detailsHref=Run.href("/admin/images/$id", { params: { id: input.image.key } })>
 <let/updateOpen=false>
 <let/removeOpen=false>
 
@@ -29,6 +30,14 @@ export interface Input {
     <p class="truncate text-sm">${input.image.title}</p>
   </if>
   <@actions>
+    <ds-button-link
+      href=detailsHref
+      size="xs"
+      variant="ghost"
+      aria-label=m.image_details_label({ title: input.image.title || imageAlt })
+    >
+      ${m.image_details_link()}
+    </ds-button-link>
     <ds-button
       type="button"
       size="xs"

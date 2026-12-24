@@ -1,0 +1,126 @@
+import type { Collection, GalleryImage } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+import { formatBytes, formatDateTimeValue } from "@/utils/i18n";
+
+export interface Input {
+  image: GalleryImage;
+  collection: Collection;
+  mediaBaseUrl: string;
+  backHref?: string;
+  removedHref?: string;
+  onUpdated?: (image: GalleryImage) => void;
+  onRemoved?: (key: string) => void;
+}
+
+<let/currentImage=input.image>
+<let/updateOpen=false>
+<let/removeOpen=false>
+<const/imageAlt=currentImage.alt || currentImage.title || m.gallery_image_alt()>
+<const/dimensions=(currentImage.width > 0 && currentImage.height > 0)
+  ? `${currentImage.width} × ${currentImage.height}`
+  : m.admin_image_details_empty()>
+
+<div class="flex flex-col gap-4">
+  <div>
+    <ds-button-link href=(input.backHref ?? "/admin") size="sm" variant="ghost">
+      ${m.admin_image_details_back()}
+    </ds-button-link>
+  </div>
+
+  <ds-card size="lg">
+    <@media>
+      <img
+        src=`${input.mediaBaseUrl}/${encodeURIComponent(currentImage.key)}`
+        alt=imageAlt
+        width=(currentImage.width > 0 ? currentImage.width : undefined)
+        height=(currentImage.height > 0 ? currentImage.height : undefined)
+        decoding="async"
+        class="max-h-[70vh] w-full object-contain"
+      >
+    </@media>
+    <h1 class="text-xl font-bold">${m.admin_image_details_title()}</h1>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      <dt class="font-semibold text-base-content/70">${m.image_update_title_label()}</dt>
+      <dd>${currentImage.title || m.admin_image_details_empty()}</dd>
+      <dt class="font-semibold text-base-content/70">${m.image_update_alt_label()}</dt>
+      <dd>${currentImage.alt || m.admin_image_details_empty()}</dd>
+      <if=currentImage.uploadedAt>
+        <dt class="font-semibold text-base-content/70">
+          ${m.admin_image_details_uploaded_label()}
+        </dt>
+        <dd>
+          <time datetime=currentImage.uploadedAt>
+            ${formatDateTimeValue(currentImage.uploadedAt)}
+          </time>
+        </dd>
+      </if>
+      <dt class="font-semibold text-base-content/70">
+        ${m.admin_image_details_dimensions_label()}
+      </dt>
+      <dd>${dimensions}</dd>
+      <dt class="font-semibold text-base-content/70">${m.admin_image_details_type_label()}</dt>
+      <dd>${currentImage.contentType}</dd>
+      <dt class="font-semibold text-base-content/70">${m.admin_image_details_size_label()}</dt>
+      <dd>${formatBytes(currentImage.size)}</dd>
+    </dl>
+    <@actions>
+      <ds-button
+        type="button"
+        variant="ghost"
+        aria-label=m.image_update_label({ title: currentImage.title || imageAlt })
+        onClick() {
+          updateOpen = true;
+        }
+      >
+        ${m.image_update_button()}
+      </ds-button>
+      <ds-button
+        type="button"
+        color="error"
+        variant="ghost"
+        aria-label=m.image_remove_label({ title: currentImage.title || imageAlt })
+        onClick() {
+          removeOpen = true;
+        }
+      >
+        ${m.image_remove_button()}
+      </ds-button>
+    </@actions>
+  </ds-card>
+</div>
+
+<if=updateOpen>
+  <image-update-dialog
+    open=true
+    image=currentImage
+    collection=input.collection
+    openChange=(open) => {
+      if (!open) {
+        updateOpen = false;
+      }
+    }
+    onUpdated=(updated) => {
+      currentImage = updated;
+      input.onUpdated?.(updated);
+    }
+  />
+</if>
+
+<if=removeOpen>
+  <image-remove-dialog
+    open=true
+    imageKey=currentImage.key
+    collection=input.collection
+    openChange=(open) => {
+      if (!open) {
+        removeOpen = false;
+      }
+    }
+    onRemoved=(key) => {
+      input.onRemoved?.(key);
+      if (input.removedHref) {
+        window.location.assign(input.removedHref);
+      }
+    }
+  />
+</if>

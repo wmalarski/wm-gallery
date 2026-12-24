@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { m } from "@/integrations/paraglide/messages";
 import { paraglideMiddleware } from "@/integrations/paraglide/server";
 import { getLocale } from "@/integrations/paraglide/runtime";
-import { formatDateTime } from "@/utils/i18n";
+import { formatBytes, formatDateTime, formatDateTimeValue } from "@/utils/i18n";
 
 function messageKeys(locale: string): string[] {
   const url = new URL(`../../../messages/${locale}.json`, import.meta.url);
@@ -38,6 +38,16 @@ describe("i18n", () => {
 
     const timestamp = Date.UTC(2026, 0, 2, 12, 30);
     expect(formatDateTime(timestamp, "en")).toContain("2026");
+    expect(formatDateTimeValue("2026-01-02T12:30:00.000Z", "en")).toContain("2026");
+    expect(formatDateTimeValue("not-a-date", "en")).toBe("not-a-date");
+  });
+
+  it("formats byte sizes", () => {
+    expect(formatBytes(0)).toBe("0 B");
+    expect(formatBytes(512)).toBe("512 B");
+    expect(formatBytes(1024)).toBe("1.0 KB");
+    expect(formatBytes(15 * 1024)).toBe("15 KB");
+    expect(formatBytes(1024 * 1024)).toBe("1.0 MB");
   });
 
   it("resolves the supported locale and falls back to the base locale", async () => {

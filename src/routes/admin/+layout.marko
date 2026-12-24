@@ -2,13 +2,13 @@ import { m } from "@/integrations/paraglide/messages";
 
 <ds-navbar aria-label=m.navbar_label()>
   <@start>
-    <a href="/" class="btn btn-ghost text-xl">${m.navbar_gallery()}</a>
+    <ds-button-link href="/" variant="ghost" class="text-xl">${m.navbar_gallery()}</ds-button-link>
   </@start>
   <@end>
     <if=($global.data.viewer?.role === "admin")>
       <div class="flex items-center gap-2">
         <image-upload collection="admin" />
-        <a href="/admin" class="btn btn-ghost">${m.navbar_admin()}</a>
+        <ds-button-link href="/admin" variant="ghost">${m.navbar_admin()}</ds-button-link>
       </div>
     </if>
   </@end>
