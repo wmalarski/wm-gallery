@@ -14,14 +14,13 @@ export interface Input {
 }
 
 static function pageHref(basePath: string, page: number): string {
-  const separator = basePath.includes("?") ? "&" : "?";
-  return `${basePath}${separator}page=${page}`;
+  return Run.href(basePath as "/", { search: { page } });
 }
 
 <const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
 <const/page=input.page ?? 1>
 <const/totalPages=input.totalPages ?? 1>
-<const/basePath=input.basePath ?? "/">
+<const/basePath=input.basePath ?? Run.href("/")>
 <const/collection=input.collection ?? "public">
 <const/cardType=input.cardType ?? "guest">
 <let/images=input.images>

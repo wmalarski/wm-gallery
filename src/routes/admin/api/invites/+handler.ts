@@ -74,7 +74,7 @@ export const POST = Run.POST(
 
     const { lifetimeSeconds } = await ctx.body;
     const { token, payload } = await createInviteToken(env.INVITE_SECRET, lifetimeSeconds);
-    const url = new URL(`/invite/${token}`, ctx.url).href;
+    const url = new URL(Run.href("/invite/$token", { params: { token } }), ctx.url).href;
 
     return Response.json(
       {

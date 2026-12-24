@@ -75,7 +75,7 @@ export const POST = Run.POST(async (ctx) => {
   const response = new Response(null, {
     status: 303,
     headers: {
-      location: new URL("/", ctx.url).href,
+      location: new URL(Run.href("/"), ctx.url).href,
       "set-cookie": cookie,
       "cache-control": "no-store",
     },

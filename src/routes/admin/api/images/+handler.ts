@@ -71,7 +71,7 @@ export const POST = Run.POST(
       return Response.json({ image }, { status: 201, headers: { "cache-control": "no-store" } });
     }
 
-    const redirectTo = upload.collection === ADMIN_COLLECTION ? "/admin" : "/";
+    const redirectTo = upload.collection === ADMIN_COLLECTION ? Run.href("/admin") : Run.href("/");
     return new Response(null, {
       status: 303,
       headers: {

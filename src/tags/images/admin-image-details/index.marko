@@ -22,7 +22,7 @@ export interface Input {
 
 <div class="flex flex-col gap-4">
   <div>
-    <ds-button-link href=(input.backHref ?? "/admin") size="sm" variant="ghost">
+    <ds-button-link href=(input.backHref ?? Run.href("/admin")) size="sm" variant="ghost">
       ${m.admin_image_details_back()}
     </ds-button-link>
   </div>

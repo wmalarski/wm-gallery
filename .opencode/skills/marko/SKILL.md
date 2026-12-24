@@ -34,6 +34,7 @@ This skill collects the Marko 6 development guidance this repo needs. The primar
 - **Inputs are uncontrolled by default.** Add a `*Change` handler or use the bind shorthand: `<input value:=text>`, `<input type="number" value:parseFloat:=count>`, `<input type="checkbox" checked:=done>`, `<select value:=picked>`. Cast number inputs (`+value`/`parseFloat`) in the change handler.
 - **Pure text:** `${expr}` escapes; `$!{html}` inserts raw HTML (never user input). `false`/`null`/`undefined`/`""`/`NaN` render nothing.
 - **Module scope:** use `static` (`static const LIMIT = 10`, `static function fmt() {}`, `static type Row = {}`); use `server`/`client` to restrict statements to one platform.
+- **Internal links:** always use `Run.href(...)` for internal links and route URLs (for example `<a href=Run.href("/admin")>`, `<form action=Run.href("/admin/api/images")>`, `Run.href("/invite/$token", { params: { token } })`). Never hardcode internal route paths in `href`, `action`, redirect locations, or link props; `<link>` asset URLs and external URLs are not routes.
 - **Conditionals/loops:** `<if=cond>…</if><else>…</else>`, `<show=open>…</show>` (keeps hidden content mounted), `<for|item, i| of=list by="id">…</for>`. Parenthesize comparisons in if: `<if=(a > b)>`.
 - **Async:** wrap `<await>` in `<try>` for `@placeholder`/`@catch`; pass promises down instead of fetching while rendering: route handler `next({ user: getUser() })` → page `<await|user|=$global.data.user>`.
 - **Components:** attributes arrive on `input`; body content is `input.content` (rendered with `<${input.content}/>`); named slots are attribute tags (`<@header>`) typed with `Marko.AttrTag`; child exposes values with `<return=value>` or body parameters.
@@ -66,3 +67,4 @@ The July 2026 Marko newsletter "Agent Guidance" section describes support aimed 
 - `.marko` interpolation `$signal` only exists in the browser; it throws in server-rendered attribute values, `<const>`, or interpolations.
 - Use `<if>` when content should not render at all; use `<show>` to keep state/form values/nodes mounted while toggling.
 - Prefer `by=` on `<for>` (not `key=`) to preserve state across reordering.
+- Always use `Run.href(...)` for internal links and route URLs; never hardcode internal route paths in `href`, `action`, redirect locations, or link props.

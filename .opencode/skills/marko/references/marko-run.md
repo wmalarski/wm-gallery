@@ -131,6 +131,7 @@ export const GET = Run.GET((ctx, next) => next({ user: loadUser(ctx.params.id) }
 })>Members</a>
 ```
 
+- **Always use `Run.href(...)` for internal links and route URLs** in templates, handlers, and components: `href`, `action`, redirect/location targets, and link props. Never hardcode internal route paths. External URLs and static asset links (such as `<link rel="icon">` or font preloads) are not app routes.
 - Params required for dynamic segments; catch-all params accept arrays (joined with `/`).
 - All values and hash are URI-encoded.
 - Client builds rewrite statically analyzable `Run.href(...)` at compile time (mostly zero runtime cost).
