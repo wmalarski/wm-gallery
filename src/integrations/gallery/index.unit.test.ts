@@ -41,7 +41,11 @@ function createObject(
       "httpMetadata" in overrides
         ? overrides.httpMetadata
         : {
-            contentType: key.endsWith(".png") ? "image/png" : "image/jpeg",
+            contentType: key.endsWith(".png")
+              ? "image/png"
+              : key.endsWith(".webp")
+                ? "image/webp"
+                : "image/jpeg",
           },
     customMetadata: overrides.customMetadata ?? {
       title: "Title",
@@ -58,9 +62,12 @@ describe("image keys", () => {
   it("creates newest-first reverse timestamp keys with ULIDs and MIME-derived extensions", () => {
     const older = createImageKey("image/jpeg", NOW, RANDOM);
     const newer = createImageKey("image/png", NOW + 1000, RANDOM);
+    const newest = createImageKey("image/webp", NOW + 2000, RANDOM);
 
     expect(older).toMatch(/^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.jpg$/);
     expect(newer).toMatch(/^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.png$/);
+    expect(newest).toMatch(/^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.webp$/);
+    expect(newest < newer).toBe(true);
     expect(older.startsWith(reverseTimestamp(NOW))).toBe(true);
     expect(newer < older).toBe(true);
     expect(createUlid(NOW, RANDOM)).toHaveLength(26);
@@ -79,6 +86,13 @@ describe("image keys", () => {
       contentType: "image/png",
     });
     expect(isImageKey(key)).toBe(true);
+
+    const webpKey = createImageKey("image/webp", NOW, RANDOM);
+    expect(parseImageKey(webpKey)).toMatchObject({
+      extension: "webp",
+      contentType: "image/webp",
+    });
+    expect(isImageKey(webpKey)).toBe(true);
 
     expect(isImageKey("_internal/invites/abc")).toBe(false);
     expect(isImageKey(`../${key}`)).toBe(false);

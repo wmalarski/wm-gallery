@@ -13,6 +13,9 @@ import {
 
 const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
 const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
+const WEBP_BYTES = new Uint8Array([
+  0x52, 0x49, 0x46, 0x46, 0x10, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38,
+]);
 
 function fileOf(bytes: Uint8Array<ArrayBuffer>, type: string, size = bytes.byteLength): File {
   return {
@@ -53,18 +56,40 @@ describe("image content validation", () => {
   it("normalizes supported content types", () => {
     expect(normalizeImageContentType("image/jpeg")).toBe("image/jpeg");
     expect(normalizeImageContentType(" IMAGE/PNG ")).toBe("image/png");
+    expect(normalizeImageContentType("image/webp")).toBe("image/webp");
+    expect(normalizeImageContentType(" IMAGE/WEBP ")).toBe("image/webp");
     expect(normalizeImageContentType("image/gif")).toBeNull();
   });
 
-  it("checks JPEG and PNG magic bytes", () => {
+  it("checks JPEG, PNG, and WebP magic bytes", () => {
     expect(hasImageMagicBytes("image/jpeg", JPEG_BYTES)).toBe(true);
     expect(hasImageMagicBytes("image/png", JPEG_BYTES)).toBe(false);
     expect(hasImageMagicBytes("image/png", PNG_BYTES)).toBe(true);
     expect(hasImageMagicBytes("image/jpeg", new Uint8Array([0xff]))).toBe(false);
+    expect(hasImageMagicBytes("image/webp", WEBP_BYTES)).toBe(true);
+    expect(hasImageMagicBytes("image/webp", PNG_BYTES)).toBe(false);
+    expect(hasImageMagicBytes("image/webp", WEBP_BYTES.slice(0, 11))).toBe(false);
+    expect(
+      hasImageMagicBytes(
+        "image/webp",
+        new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45]),
+      ),
+    ).toBe(false);
   });
 });
 
 describe("upload form parsing", () => {
+  it("accepts WebP uploads", () => {
+    const upload = parseUploadForm({
+      collection: "public",
+      file: fileOf(WEBP_BYTES, "image/webp"),
+    });
+    expect(upload).toMatchObject({
+      collection: "public",
+      contentType: "image/webp",
+    });
+  });
+
   it("parses multipart fields and trims metadata", () => {
     const upload = parseUploadForm({
       collection: "admin",
@@ -185,6 +210,12 @@ describe("upload byte validation", () => {
       contentType: "image/png",
     });
     expect(Array.from(bytes)).toEqual(Array.from(PNG_BYTES));
+
+    const webpBytes = await readValidatedImageBytes({
+      file: fileOf(WEBP_BYTES, "image/webp"),
+      contentType: "image/webp",
+    });
+    expect(Array.from(webpBytes)).toEqual(Array.from(WEBP_BYTES));
   });
 
   it("rejects files whose bytes do not match the declared type", async () => {

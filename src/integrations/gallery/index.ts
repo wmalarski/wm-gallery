@@ -10,24 +10,26 @@ export const MAX_PAGE_SIZE = 100;
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_CACHE_CONTROL = "private, max-age=31536000, immutable";
 
-export type ImageContentType = "image/jpeg" | "image/png";
-export type ImageExtension = "jpg" | "png";
+export type ImageContentType = "image/jpeg" | "image/png" | "image/webp";
+export type ImageExtension = "jpg" | "png" | "webp";
 
 const CONTENT_TYPE_BY_EXTENSION: Record<ImageExtension, ImageContentType> = {
   jpg: "image/jpeg",
   png: "image/png",
+  webp: "image/webp",
 };
 
 const EXTENSION_BY_CONTENT_TYPE: Record<ImageContentType, ImageExtension> = {
   "image/jpeg": "jpg",
   "image/png": "png",
+  "image/webp": "webp",
 };
 
 // The largest 13-digit timestamp; subtracting Date.now() yields a value that
 // sorts newest-first when R2 lists keys lexicographically ascending.
 const MAX_TIMESTAMP = 9_999_999_999_999;
 const ULID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
-const IMAGE_KEY_PATTERN = /^(\d{13})-([0-9A-HJKMNP-TV-Z]{26})\.(jpg|png)$/;
+const IMAGE_KEY_PATTERN = /^(\d{13})-([0-9A-HJKMNP-TV-Z]{26})\.(jpg|png|webp)$/;
 const LIST_INCLUDE = ["customMetadata", "httpMetadata"] as ("customMetadata" | "httpMetadata")[];
 
 export interface ParsedImageKey {
@@ -38,7 +40,7 @@ export interface ParsedImageKey {
   contentType: ImageContentType;
 }
 
-const imageContentTypeSchema = v.picklist(["image/jpeg", "image/png"]);
+const imageContentTypeSchema = v.picklist(["image/jpeg", "image/png", "image/webp"]);
 
 const imageKeySchema = v.pipe(
   v.string(),

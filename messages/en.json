@@ -43,7 +43,7 @@
   "image_add_title": "Add image",
   "image_add_details": "Image details",
   "image_add_file_label": "Image file",
-  "image_add_file_hint": "JPEG or PNG, up to 10 MB.",
+  "image_add_file_hint": "JPEG, PNG, or WebP, up to 10 MB.",
   "image_add_title_label": "Title",
   "image_add_alt_label": "Alt text",
   "image_add_cancel": "Cancel",

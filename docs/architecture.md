@@ -271,11 +271,11 @@ Bindings `PUBLIC_BUCKET` and `ADMIN_BUCKET`:
 
 ```
 PUBLIC_BUCKET:
-  <reverse-timestamp>-<ulid>.jpg|png
+  <reverse-timestamp>-<ulid>.jpg|png|webp
   _internal/invites/<jti>
 
 ADMIN_BUCKET:
-  <reverse-timestamp>-<ulid>.jpg|png
+  <reverse-timestamp>-<ulid>.jpg|png|webp
 ```
 
 Why two buckets:
@@ -292,7 +292,7 @@ Why two buckets:
 - Key format: `<reverse-timestamp>-<ulid>.<ext>`, where
   `reverse-timestamp = String(9999999999999 - Date.now()).padStart(13, "0")`.
   R2 `list()` is lexicographic ascending, so this yields **newest first**.
-- `<ulid>` gives a unique, URL-safe id. `<ext>` is `jpg` or `png` derived from
+- `<ulid>` gives a unique, URL-safe id. `<ext>` is `jpg`, `png`, or `webp` derived from
   the verified MIME type, never from the uploaded filename.
 - Metadata lives in R2 `customMetadata`: `title`, `alt`, `width`, `height`,
   `uploadedAt`. `httpMetadata` stores `contentType` and `cacheControl`.
@@ -360,7 +360,7 @@ Handler behavior:
 | `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)               |
 | `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
 | `GET /admin`                         | admin           | Admin UI: both collections, upload form, invite generator |
-| `POST /admin/api/images`             | admin           | Upload JPEG/PNG up to 10 MB                               |
+| `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                          |
 | `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                           |
 | `DELETE /admin/api/images/:id`       | admin           | Delete an image                                           |
 | `POST /admin/api/images/:id/move`    | admin           | Move between public and admin collections                 |
@@ -429,8 +429,9 @@ src/
 - Admin submits multipart `FormData` with file, `title`, `alt`, and target
   collection.
 - Validate admin role, `Content-Length`/file size ≤ 10 MB, MIME type
-  `image/jpeg` or `image/png`, and file magic bytes (JPEG `FF D8 FF`, PNG
-  `89 50 4E 47 0D 0A 1A 0A`).
+  `image/jpeg`, `image/png`, or `image/webp`, and file magic bytes (JPEG
+  `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`, WebP `RIFF` at offset 0 and `WEBP`
+  at offset 8).
 - Generate the key server-side; ignore the client filename except maybe for
   display metadata.
 - `put(key, body, { httpMetadata, customMetadata })` with `contentType`,
@@ -474,7 +475,7 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
 4. **Gallery:** R2 list/pagination service, newest-first keys, public media
    streaming, server-rendered gallery pages with numbered page links and
    prev/next controls.
-5. **Admin:** admin layout/UI, JPEG/PNG upload (10 MB max), list/delete/move,
+5. **Admin:** admin layout/UI, JPEG/PNG/WebP upload (10 MB max), list/delete/move,
    invite generator.
 
 ## Resolved decisions
@@ -484,5 +485,5 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
 2. **Bucket layout:** two private R2 buckets — `PUBLIC_BUCKET` and
    `ADMIN_BUCKET`.
 3. **Ordering:** newest first via reverse-timestamp + ULID keys.
-4. **Uploads:** JPEG/PNG only, max 10 MB per file; no Cloudflare Images
+4. **Uploads:** JPEG, PNG, or WebP only, max 10 MB per file; no Cloudflare Images
    thumbnails.

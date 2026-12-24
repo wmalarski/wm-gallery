@@ -30,7 +30,7 @@ const byteIndexSchema = v.pipe(
 
 function imageContentType(object: Pick<R2Object, "httpMetadata" | "key">): string {
   const stored = object.httpMetadata?.contentType;
-  if (stored === "image/jpeg" || stored === "image/png") {
+  if (stored === "image/jpeg" || stored === "image/png" || stored === "image/webp") {
     return stored;
   }
   return parseImageKey(object.key)?.contentType ?? "application/octet-stream";

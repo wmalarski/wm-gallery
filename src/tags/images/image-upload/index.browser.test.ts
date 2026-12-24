@@ -25,7 +25,7 @@ describe("image-upload", () => {
     expect(form?.querySelector("fieldset legend")?.textContent).toBe("Image details");
     const file = form?.querySelector<HTMLInputElement>('input[name="file"]');
     expect(file?.type).toBe("file");
-    expect(file?.accept).toBe("image/jpeg,image/png");
+    expect(file?.accept).toBe("image/jpeg,image/png,image/webp");
     expect(file?.required).toBe(true);
 
     expect(form?.querySelector('input[name="title"]')).not.toBeNull();

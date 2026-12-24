@@ -135,6 +135,28 @@ describe("image responses", () => {
     expect(response.headers.get("content-type")).toBe("image/png");
   });
 
+  it("serves WebP objects with the WebP content type", async () => {
+    const stored = object("webp-bytes", {
+      key: createImageKey("image/webp", NOW, RANDOM),
+      httpMetadata: { contentType: "image/webp" },
+    });
+    const bucket = {
+      async get() {
+        return stored;
+      },
+      async head() {
+        return stored;
+      },
+    } as unknown as Parameters<typeof createImageResponse>[0];
+
+    const response = await createImageResponse(
+      bucket,
+      new Request(`https://gallery.example.com/admin/api/media/public/${stored.key}`),
+      stored.key,
+    );
+    expect(response.headers.get("content-type")).toBe("image/webp");
+  });
+
   it("honors If-None-Match for 304 responses", async () => {
     const stored = object("image-bytes");
     const bucket = {

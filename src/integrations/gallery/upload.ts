@@ -18,6 +18,8 @@ export const MAX_IMAGE_METADATA_TEXT_LENGTH = 200;
 
 const JPEG_MAGIC_BYTES = [0xff, 0xd8, 0xff] as const;
 const PNG_MAGIC_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;
+const WEBP_RIFF_MAGIC_BYTES = [0x52, 0x49, 0x46, 0x46] as const;
+const WEBP_FORMAT_MAGIC_BYTES = [0x57, 0x45, 0x42, 0x50] as const;
 
 const collectionSchema = v.picklist([PUBLIC_COLLECTION, ADMIN_COLLECTION]);
 
@@ -25,7 +27,7 @@ const normalizedContentTypeSchema = v.pipe(
   v.string(),
   v.trim(),
   v.toLowerCase(),
-  v.picklist(["image/jpeg", "image/png"]),
+  v.picklist(["image/jpeg", "image/png", "image/webp"]),
 );
 
 const uploadedFileSchema = v.custom<File>((value) => {
@@ -80,12 +82,22 @@ export function normalizeImageContentType(value: unknown): ImageContentType | nu
   return parsed.success ? parsed.output : null;
 }
 
+function matchesAt(bytes: Uint8Array, signature: readonly number[], offset: number): boolean {
+  return signature.every((byte, index) => bytes[offset + index] === byte);
+}
+
 export function hasImageMagicBytes(contentType: ImageContentType, bytes: Uint8Array): boolean {
-  const signature = contentType === "image/jpeg" ? JPEG_MAGIC_BYTES : PNG_MAGIC_BYTES;
-  if (bytes.length < signature.length) {
-    return false;
+  if (contentType === "image/jpeg") {
+    return bytes.length >= JPEG_MAGIC_BYTES.length && matchesAt(bytes, JPEG_MAGIC_BYTES, 0);
   }
-  return signature.every((byte, index) => bytes[index] === byte);
+  if (contentType === "image/png") {
+    return bytes.length >= PNG_MAGIC_BYTES.length && matchesAt(bytes, PNG_MAGIC_BYTES, 0);
+  }
+  return (
+    bytes.length >= 12 &&
+    matchesAt(bytes, WEBP_RIFF_MAGIC_BYTES, 0) &&
+    matchesAt(bytes, WEBP_FORMAT_MAGIC_BYTES, 8)
+  );
 }
 
 function parseMetadataText(value: unknown, field: "title" | "alt"): string {
@@ -141,7 +153,7 @@ export function parseUploadForm(value: Record<string, unknown>): ValidatedImageU
   }
   const contentType = normalizeImageContentType(file.type);
   if (!contentType) {
-    throw badRequest("unsupported_image_type", "Only JPEG and PNG images are supported.");
+    throw badRequest("unsupported_image_type", "Only JPEG, PNG, and WebP images are supported.");
   }
 
   return {
@@ -196,7 +208,7 @@ export async function readValidatedImageBytes(
   if (!hasImageMagicBytes(upload.contentType, bytes)) {
     throw badRequest(
       "invalid_image_content",
-      "The file content does not match a JPEG or PNG image.",
+      "The file content does not match a JPEG, PNG, or WebP image.",
     );
   }
   return bytes;
