@@ -1,0 +1,121 @@
+import type { GalleryImage } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+import {
+  COLOR_COUNT_OPTIONS,
+  CONTRAST_MAX,
+  CONTRAST_MIN,
+  CONTRAST_STEP,
+  DEFAULT_IMAGE_TRANSFORMS,
+  buildImageFilter,
+  buildQuantizationTableValues,
+  hasActiveImageTransforms,
+  parseImageTransforms,
+  syncImageTransformsToUrl,
+} from "@/utils/image-transforms";
+
+export interface Input {
+  image: GalleryImage;
+  mediaBaseUrl: string;
+}
+
+<const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
+<const/initialSearch=(typeof window !== "undefined"
+  ? window.location.search
+  : ($global.url ? $global.url.search : ""))>
+<let/transforms=parseImageTransforms(initialSearch)>
+<id/posterizeFilterId/>
+<const/posterizeTable=buildQuantizationTableValues(transforms.colors)>
+<const/imageFilter=buildImageFilter(transforms, posterizeFilterId)>
+<const/hasTransforms=hasActiveImageTransforms(transforms)>
+
+<div class="flex flex-col gap-4">
+  <if=posterizeTable>
+    <svg
+      aria-hidden="true"
+      width="0"
+      height="0"
+      class="absolute h-0 w-0 overflow-hidden"
+    >
+      <defs>
+        <filter id=posterizeFilterId color-interpolation-filters="sRGB">
+          <feComponentTransfer>
+            <feFuncR type="discrete" tableValues=posterizeTable />
+            <feFuncG type="discrete" tableValues=posterizeTable />
+            <feFuncB type="discrete" tableValues=posterizeTable />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
+  </if>
+
+  <img
+    src=`${input.mediaBaseUrl}/${encodeURIComponent(input.image.key)}`
+    alt=imageAlt
+    width=(input.image.width > 0 ? input.image.width : undefined)
+    height=(input.image.height > 0 ? input.image.height : undefined)
+    decoding="async"
+    class="max-h-[70vh] w-full object-contain"
+    style=(imageFilter ? { filter: imageFilter } : undefined)
+  >
+
+  <ds-fieldset
+    legend=m.admin_image_transform_title()
+    hint=m.admin_image_transform_hint()
+  >
+    <ds-range
+      label=m.admin_image_transform_contrast_label({ value: transforms.contrast })
+      name="contrast"
+      min=CONTRAST_MIN
+      max=CONTRAST_MAX
+      step=CONTRAST_STEP
+      value=transforms.contrast
+      valueChange(v) {
+        const next = { ...transforms, contrast: Number(v) };
+        transforms = next;
+        syncImageTransformsToUrl(next);
+      }
+    />
+    <ds-checkbox
+      label=m.admin_image_transform_grayscale_label()
+      name="grayscale"
+      checked=transforms.grayscale
+      checkedChange(v) {
+        const next = { ...transforms, grayscale: Boolean(v) };
+        transforms = next;
+        syncImageTransformsToUrl(next);
+      }
+    />
+    <ds-select
+      label=m.admin_image_transform_colors_label()
+      name="colors"
+      value=String(transforms.colors)
+      valueChange(v) {
+        const next = { ...transforms, colors: Number(v) };
+        transforms = next;
+        syncImageTransformsToUrl(next);
+      }
+    >
+      <option value="0">${m.admin_image_transform_colors_original()}</option>
+      <for|count| of=COLOR_COUNT_OPTIONS>
+        <option value=String(count)>
+          ${m.admin_image_transform_colors_option({ count })}
+        </option>
+      </for>
+    </ds-select>
+    <div class="flex justify-end">
+      <ds-button
+        type="button"
+        size="sm"
+        variant="ghost"
+        disabled=(!hasTransforms)
+        onClick() {
+          const next = { ...DEFAULT_IMAGE_TRANSFORMS };
+          transforms = next;
+          syncImageTransformsToUrl(next);
+        }
+      >
+        ${m.admin_image_transform_reset()}
+      </ds-button>
+    </div>
+  </ds-fieldset>
+</div>

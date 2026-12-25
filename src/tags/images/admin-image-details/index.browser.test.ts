@@ -54,6 +54,8 @@ describe("admin-image-details", () => {
     expect(buttonByText(root, "Remove")).toBeDefined();
     expect(root.querySelector("button[aria-label='Update Image 1']")).not.toBeNull();
     expect(root.querySelector("button[aria-label='Remove Image 1']")).not.toBeNull();
+    expect(root.querySelector('input[name="contrast"]')).not.toBeNull();
+    expect(root.querySelector('select[name="colors"]')).not.toBeNull();
   });
 
   it("updates the displayed image metadata after saving in the update dialog", async () => {

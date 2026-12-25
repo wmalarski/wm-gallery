@@ -41,6 +41,15 @@ This skill collects the Marko 6 development guidance this repo needs. The primar
 - **Client effects are rare:** `<script>` is a reactive browser effect, not an HTML script tag; `<style>` is bundled/scoped/dynamic CSS; use `<lifecycle>` for imperative widget mount/update/destroy; `<html-script>`/`<html-style>` are literal HTML tags.
 - **TypeScript:** `export interface Input { ... }` types `input`. `tsc` skips `.marko` files; use Marko's type checker (`mtc` / `@marko/type-check`) for real template checks.
 
+## Component decomposition: prefer single-purpose tags
+
+- Default to **small, single-purpose tags**. A tag should own one cohesive feature or UI responsibility (for example: display image details, or preview an image with effect controls), not several independent features stacked into one template.
+- Before adding a block of state, controls, effects, or browser behavior to an existing tag, ask whether it is a distinct responsibility. If so, extract a dedicated feature tag (for example `src/tags/images/image-effects/index.marko`) and compose it from the parent rather than intertwining it into the parent's state and markup.
+- A self-contained feature tag should own its own state, derived values, markup, controls, browser effects/URL sync, and its `index.browser.test.ts`. The parent should pass data and callbacks down and stay focused on layout/coordination (e.g. `admin-image-details` composes `<image-effects>` instead of owning transform parsing, SVG filters, sliders, and URL syncing).
+- Feature tags belong under the matching `src/tags/<domain>/` group. Compose existing `ds-*` design-system tags inside them; do not duplicate daisyUI styles or invent new design-system components unnecessarily.
+- Avoid monolithic tags that mix unrelated sections (metadata, dialogs, editing controls, preview transforms) or accumulate many independent `<let>` state clusters. Split by feature responsibility as soon as a second independent concern appears.
+- Keep pure calculations in `src/utils/` and test them with unit tests; keep stateful UI and browser behavior in the single-purpose tag and test it with a browser test.
+
 ## Agentic support (set up in this repo)
 
 The July 2026 Marko newsletter "Agent Guidance" section describes support aimed at coding agents:

@@ -1,0 +1,46 @@
+import { rangeRecipe } from "./range.recipe";
+import type { VariantProps } from "tailwind-variants";
+
+export type Input = Omit<Marko.Input<"input">, "size" | "type"> &
+  VariantProps<typeof rangeRecipe> & {
+    label?: string;
+    hint?: string;
+    error?: string;
+  };
+
+<const/{ label, hint, error, size, color, value, valueChange, onInput, class: className, ...rest }=input>
+<const/resolvedColor=error ? "error" : color>
+<const/rangeClass=rangeRecipe({
+  class: className as string,
+  color: resolvedColor,
+  size,
+})>
+
+<label class="flex w-full flex-col gap-1.5">
+  <if=label>
+    <span class="text-sm font-medium text-base-content">${label}</span>
+  </if>
+  <input/rangeInput
+    ...rest
+    type="range"
+    class=rangeClass
+    aria-invalid=(error ? "true" : undefined)
+    onInput(e, el) {
+      if (onInput) {
+        onInput(e, el);
+      }
+      if (valueChange) {
+        valueChange(el.value);
+      }
+    }
+  >
+  <if=error>
+    <span class="text-sm text-error">${error}</span>
+  </if>
+  <else if=hint>
+    <span class="text-sm text-base-content/60">${hint}</span>
+  </else>
+</label>
+<script>
+  rangeInput().value = String(value ?? "");
+</script>
