@@ -198,8 +198,9 @@ collection.
 Authentication is scoped to each route group instead of being decided by the
 root middleware:
 
-1. The root `+middleware.ts` only establishes Paraglide's request-scoped locale
-   context.
+1. The root `+middleware.ts` establishes Paraglide's request-scoped locale
+   context and enforces cross-origin request protection on state-changing
+   methods.
 2. `/admin/*` middleware verifies an Access JWT (`Cf-Access-Jwt-Assertion`)
    against the team's Access certs (`iss`, `aud`, `exp`), never trusting the
    email header alone. Missing viewers get `401`; non-admin roles get `403`.
@@ -212,6 +213,28 @@ root middleware:
    are validated by the invite handlers themselves.
 6. Each middleware resolves `{ email?, role, jti? }` and attaches it to the
    request context via `next({ viewer })`.
+
+### CSRF / cross-origin request protection
+
+All state-changing methods (`POST`, `PUT`, `PATCH`, `DELETE`, and any other
+method outside `GET`, `HEAD`, `OPTIONS`, `TRACE`) are checked in the root
+middleware before authentication and handlers run:
+
+- Fetch Metadata (`Sec-Fetch-Site`) is required to be `same-origin` when
+  present; `cross-site`, `same-site`, and `none` are rejected.
+- When `Origin` is present, it must match the request URL's origin; `null`,
+  malformed, and mismatched origins are rejected.
+- When `Origin` is absent but `Referer` is present, its origin must match the
+  request URL.
+- Requests carrying none of these browser headers (for example CLI or
+  server-to-server clients) are allowed because they do not carry a victim
+  browser's ambient credentials.
+
+Rejected API requests (paths with an `api` segment) receive the shared JSON
+`403` error `cross_origin_request`; browser routes receive the shared error
+page with status `403`. Together with the `SameSite=Lax` guest cookie, this
+prevents cross-site form posts and fetches from performing admin writes, invite
+consumption, or metadata changes in a victim's browser.
 
 Local development has no Access in front of it, so `scripts/dev.mjs` provides
 role-selected dev commands. The selected role is exposed through Vite as
@@ -442,6 +465,9 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
   checked, consumed atomically via R2 `If-None-Match: *`, consumption is POST
   only.
 - Guest cookie: HMAC signed, `HttpOnly; Secure; SameSite=Lax`, expiry checked.
+- All state-changing requests are same-origin only, enforced with Fetch
+  Metadata and `Origin`/`Referer` validation in the root middleware; cross-origin
+  API requests get JSON `403 cross_origin_request`.
 - R2 buckets have no public access.
 - Validate upload size, MIME type, and magic bytes; generate keys server-side.
 - `Cache-Control: private` on authenticated media so edge caches do not serve

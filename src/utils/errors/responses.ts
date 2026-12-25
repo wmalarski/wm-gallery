@@ -67,8 +67,28 @@ export function forbiddenResponse(ctx: ErrorPageContext): Response {
   return errorPageResponse(ctx, 403, m.error_forbidden_title(), m.error_forbidden_message());
 }
 
+/**
+ * Renders the browser-facing error page for a rejected cross-origin
+ * state-changing request.
+ */
+export function crossOriginRequestResponse(ctx: ErrorPageContext): Response {
+  return errorPageResponse(ctx, 403, m.error_cross_origin_title(), m.error_cross_origin_message());
+}
+
 export function jsonForbiddenResponse(): Response {
   return jsonErrorResponse(403, "forbidden");
+}
+
+/**
+ * Returns the JSON 403 response for a rejected cross-origin state-changing API
+ * request.
+ */
+export function jsonCrossOriginRequestResponse(): Response {
+  return jsonErrorResponse(
+    403,
+    "cross_origin_request",
+    "Cross-origin state-changing requests are not allowed.",
+  );
 }
 
 export function guestExpiredResponse(ctx: ErrorPageContext): Response {

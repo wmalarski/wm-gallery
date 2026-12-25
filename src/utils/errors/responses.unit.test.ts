@@ -2,9 +2,11 @@ import { describe, expect, it } from "vite-plus/test";
 import ErrorPage from "./error-page.marko";
 import {
   badRequest,
+  crossOriginRequestResponse,
   errorPageResponse,
   forbiddenResponse,
   guestExpiredResponse,
+  jsonCrossOriginRequestResponse,
   jsonErrorResponse,
   jsonForbiddenResponse,
   jsonGuestExpiredResponse,
@@ -99,6 +101,27 @@ describe("auth error responses", () => {
     expect(guestExpired.headers.get("cache-control")).toBe("no-store");
     await expect(guestExpired.json()).resolves.toEqual({
       error: "guest_session_expired",
+    });
+  });
+
+  it("builds cross-origin request rejection responses", async () => {
+    const json = jsonCrossOriginRequestResponse();
+    expect(json.status).toBe(403);
+    expect(json.headers.get("cache-control")).toBe("no-store");
+    await expect(json.json()).resolves.toEqual({
+      error: "cross_origin_request",
+      message: "Cross-origin state-changing requests are not allowed.",
+    });
+
+    const page = createContext();
+    const pageResponse = crossOriginRequestResponse(page.ctx);
+    expect(pageResponse.status).toBe(403);
+    expect(pageResponse.headers.get("content-type")).toContain("text/html");
+    expect(page.active).toBe(true);
+    expect(page.input).toEqual({
+      status: 403,
+      title: "Request blocked",
+      message: "Cross-origin state-changing requests are not allowed.",
     });
   });
 
