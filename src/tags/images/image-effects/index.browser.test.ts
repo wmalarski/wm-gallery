@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { GalleryImage } from "@/integrations/gallery";
 import { expectNoAccessibilityViolations } from "@/utils/test/a11y";
 import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
@@ -51,6 +51,27 @@ describe("image-effects", () => {
     expect(root.querySelector('input[name="grayscale"]')).not.toBeNull();
     expect(root.querySelector('select[name="colors"]')).not.toBeNull();
     expect(buttonByText(root, "Reset")).toBeDefined();
+    expect(buttonByText(root, "Fullscreen")).toBeDefined();
+    expect(root.querySelector("button[aria-label='View Alt 1 fullscreen']")).not.toBeNull();
+  });
+
+  it("requests fullscreen for the image from the fullscreen button", async () => {
+    const root = mountTemplate(ImageEffects, {
+      image: image(),
+      mediaBaseUrl: "/admin/api/media/admin",
+    });
+    const img = root.querySelector<HTMLImageElement>("img")!;
+    const requestFullscreen = vi.spyOn(img, "requestFullscreen").mockResolvedValue(undefined);
+
+    try {
+      buttonByText(root, "Fullscreen")!.click();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+
+      expect(requestFullscreen).toHaveBeenCalledOnce();
+      expect(requestFullscreen.mock.contexts[0]).toBe(img);
+    } finally {
+      requestFullscreen.mockRestore();
+    }
   });
 
   it("has no accessibility violations", async () => {

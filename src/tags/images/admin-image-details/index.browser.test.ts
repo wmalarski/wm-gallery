@@ -52,8 +52,10 @@ describe("admin-image-details", () => {
     expect(root.querySelector<HTMLAnchorElement>("a")?.getAttribute("href")).toBe("/admin");
     expect(buttonByText(root, "Update")).toBeDefined();
     expect(buttonByText(root, "Remove")).toBeDefined();
+    expect(buttonByText(root, "Fullscreen")).toBeDefined();
     expect(root.querySelector("button[aria-label='Update Image 1']")).not.toBeNull();
     expect(root.querySelector("button[aria-label='Remove Image 1']")).not.toBeNull();
+    expect(root.querySelector("button[aria-label='View Alt 1 fullscreen']")).not.toBeNull();
     expect(root.querySelector('input[name="contrast"]')).not.toBeNull();
     expect(root.querySelector('select[name="colors"]')).not.toBeNull();
   });

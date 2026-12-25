@@ -75,6 +75,8 @@
   "admin_image_details_type_label": "Type",
   "admin_image_details_size_label": "Size",
   "admin_image_details_empty": "Not set",
+  "image_fullscreen_button": "Fullscreen",
+  "image_fullscreen_label": "View {title} fullscreen",
   "admin_image_transform_title": "Image adjustments",
   "admin_image_transform_hint": "Adjustments are applied in your browser and saved in the page URL.",
   "admin_image_transform_contrast_label": "Contrast ({value}%)",
