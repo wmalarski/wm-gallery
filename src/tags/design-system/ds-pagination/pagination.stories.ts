@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Pagination from "./index.marko";
 import PaginationStory from "./stories.fixture.marko";
-import { paginationItemRecipe } from "./pagination.recipe";
+import type { paginationItemRecipe } from "./pagination.recipe";
 
 type PaginationInput = Omit<Marko.Input<"nav">, "size"> &
   Pick<VariantProps<typeof paginationItemRecipe>, "size"> & {

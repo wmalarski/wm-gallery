@@ -62,8 +62,8 @@ export const POST = Run.POST(
       metadata: {
         title: upload.title,
         alt: upload.alt,
-        ...(upload.width !== undefined ? { width: upload.width } : {}),
-        ...(upload.height !== undefined ? { height: upload.height } : {}),
+        ...(upload.width !== undefined ? { width: upload.width } : null),
+        ...(upload.height !== undefined ? { height: upload.height } : null),
       },
     });
 

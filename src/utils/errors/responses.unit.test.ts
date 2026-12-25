@@ -11,8 +11,8 @@ import {
   jsonUnauthorizedResponse,
   serverNotConfiguredResponse,
   unauthorizedResponse,
-  type ErrorPageContext,
 } from "./responses";
+import type { ErrorPageContext } from "./responses";
 
 function createContext() {
   let active = false;

@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Label from "./index.marko";
 import LabelStory from "./stories.fixture.marko";
-import { labelRecipe } from "./label.recipe";
+import type { labelRecipe } from "./label.recipe";
 
 type LabelInput = Omit<Marko.Input<"label">, "content"> &
   VariantProps<typeof labelRecipe> & {

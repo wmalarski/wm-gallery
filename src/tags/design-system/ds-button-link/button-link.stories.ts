@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import ButtonLink from "./index.marko";
 import ButtonLinkStory from "./stories.fixture.marko";
-import { buttonLinkRecipe } from "./button-link.recipe";
+import type { buttonLinkRecipe } from "./button-link.recipe";
 
 type ButtonLinkInput = Omit<Marko.Input<"a">, "content"> &
   VariantProps<typeof buttonLinkRecipe> & {

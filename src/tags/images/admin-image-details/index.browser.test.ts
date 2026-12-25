@@ -68,7 +68,9 @@ describe("admin-image-details", () => {
     });
 
     buttonByText(root, "Update")!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     const dialog = root.querySelector<HTMLDialogElement>("dialog[open]");
     expect(dialog).not.toBeNull();
@@ -85,7 +87,9 @@ describe("admin-image-details", () => {
 
     try {
       buttonByText(dialog!, "Save changes")!.click();
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(root.querySelectorAll("dialog")).toHaveLength(0);
       expect(root.textContent).toContain("Updated title");
@@ -106,12 +110,14 @@ describe("admin-image-details", () => {
     });
 
     buttonByText(root, "Remove")!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     const dialog = root.querySelector<HTMLDialogElement>("dialog[role='alertdialog']");
     expect(dialog).not.toBeNull();
 
-    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -121,7 +127,9 @@ describe("admin-image-details", () => {
 
     try {
       buttonByText(dialog!, "Remove")!.click();
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(calls).toHaveLength(1);
       expect(calls[0]?.url).toBe(`/admin/api/images/${encodeURIComponent(KEY)}?collection=admin`);

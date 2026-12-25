@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Fieldset from "./index.marko";
 import FieldsetStory from "./stories.fixture.marko";
-import { fieldsetRecipe } from "./fieldset.recipe";
+import type { fieldsetRecipe } from "./fieldset.recipe";
 
 type FieldsetInput = Omit<Marko.Input<"fieldset">, "content"> &
   VariantProps<typeof fieldsetRecipe> & {

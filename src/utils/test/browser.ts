@@ -1,6 +1,6 @@
 import type {} from "marko";
 
-const mountedViews: Array<{ root: HTMLDivElement; destroy: () => void }> = [];
+const mountedViews: { root: HTMLDivElement; destroy: () => void }[] = [];
 
 export function mountTemplate<Input>(
   template: Marko.Template<Input, unknown>,

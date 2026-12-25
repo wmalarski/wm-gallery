@@ -1,12 +1,7 @@
 import * as v from "valibot";
 import { badRequest, jsonErrorResponse } from "@/utils/errors/responses";
-import {
-  ADMIN_COLLECTION,
-  MAX_IMAGE_SIZE_BYTES,
-  PUBLIC_COLLECTION,
-  type Collection,
-  type ImageContentType,
-} from "./index";
+import { ADMIN_COLLECTION, MAX_IMAGE_SIZE_BYTES, PUBLIC_COLLECTION } from "./index";
+import type { Collection, ImageContentType } from "./index";
 
 /**
  * Multipart fields, boundaries, and headers add overhead on top of the file

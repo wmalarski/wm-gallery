@@ -13,7 +13,7 @@ function normalizeTeamDomain(teamDomain: string): string {
   return teamDomain
     .trim()
     .replace(/^https?:\/\//i, "")
-    .replace(/\/+$/g, "");
+    .replaceAll(/\/+$/g, "");
 }
 
 function getAccessJwks(
@@ -24,7 +24,7 @@ function getAccessJwks(
   if (!jwks) {
     jwks = createRemoteJWKSet(new URL(`https://${host}/cdn-cgi/access/certs`), {
       cacheMaxAge: JWKS_CACHE_MAX_AGE_MS,
-      ...(fetchImpl ? { [customFetch]: fetchImpl } : {}),
+      ...(fetchImpl ? { [customFetch]: fetchImpl } : null),
     });
     jwksCache.set(host, jwks);
   }

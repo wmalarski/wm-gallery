@@ -1,7 +1,7 @@
 import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Range from "./index.marko";
-import { rangeRecipe } from "./range.recipe";
+import type { rangeRecipe } from "./range.recipe";
 
 type RangeInput = Omit<Marko.Input<"input">, "size" | "type"> &
   VariantProps<typeof rangeRecipe> & {

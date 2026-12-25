@@ -31,8 +31,10 @@ async function thrownResponse(action: () => unknown): Promise<Response> {
   try {
     await action();
   } catch (error) {
-    expect(error).toBeInstanceOf(Response);
-    return error as Response;
+    if (error instanceof Response) {
+      return error;
+    }
+    throw error;
   }
   throw new Error("Expected action to throw a Response");
 }

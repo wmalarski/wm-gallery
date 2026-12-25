@@ -119,6 +119,7 @@ Only create a new component when the design system lacks the needed capability.
 - Install the Chromium binary once with
   `vp exec playwright install chromium`.
 - Run `vp test` for both suites, `vp check` for formatting, linting, and types,
+  `vp run check:marko` for Marko template type checking (`mtc`),
   `vp run knip` for unused files, exports, and dependencies, and
   `vp run check:unused-tags` to ensure components are used by app templates
   (a component referenced only by its own story/test is reported) before

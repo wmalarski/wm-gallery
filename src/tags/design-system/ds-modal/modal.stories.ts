@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Modal from "./index.marko";
 import ModalStory from "./stories.fixture.marko";
-import { modalBoxRecipe, modalRecipe } from "./modal.recipe";
+import type { modalBoxRecipe, modalRecipe } from "./modal.recipe";
 
 type ModalInput = Omit<Marko.Input<"dialog">, "open" | "content"> &
   VariantProps<typeof modalBoxRecipe> &

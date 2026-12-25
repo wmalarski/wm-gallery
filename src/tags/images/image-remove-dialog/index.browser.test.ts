@@ -47,7 +47,7 @@ describe("image-remove-dialog", () => {
   });
 
   it("deletes the image from the selected collection after confirmation", async () => {
-    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
     const removed: string[] = [];
     const changes: boolean[] = [];
     const originalFetch = globalThis.fetch;
@@ -67,7 +67,9 @@ describe("image-remove-dialog", () => {
       });
 
       clickButtonByText(root, "Remove");
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(calls).toHaveLength(1);
       expect(calls[0]?.url).toBe(`/admin/api/images/${encodeURIComponent(KEY)}?collection=admin`);
@@ -95,7 +97,9 @@ describe("image-remove-dialog", () => {
       });
 
       clickButtonByText(root, "Remove");
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(root.querySelector("[role='alert']")?.textContent).toBe(
         "The image could not be removed. Please try again.",

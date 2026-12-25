@@ -7,8 +7,8 @@ import {
   hasActiveImageTransforms,
   parseImageTransforms,
   setImageTransformSearchParams,
-  type ImageTransforms,
 } from ".";
+import type { ImageTransforms } from ".";
 
 describe("image transforms", () => {
   it("parses defaults from an empty search", () => {

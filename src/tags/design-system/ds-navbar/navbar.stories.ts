@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Navbar from "./index.marko";
 import NavbarStory from "./stories.fixture.marko";
-import { navbarRecipe } from "./navbar.recipe";
+import type { navbarRecipe } from "./navbar.recipe";
 
 type NavbarInput = Omit<Marko.Input<"nav">, "content"> &
   VariantProps<typeof navbarRecipe> & {

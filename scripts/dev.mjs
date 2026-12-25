@@ -13,7 +13,9 @@ const cli = fileURLToPath(
   new URL("../node_modules/@marko/run/dist/cli/index.mjs", import.meta.url),
 );
 let args = process.argv.slice(2 + (role ? 1 : 0));
-if (args[0] === "--") args = args.slice(1);
+if (args[0] === "--") {
+  args = args.slice(1);
+}
 const child = spawn(process.execPath, [cli, "dev", ...args], {
   stdio: "inherit",
   env: { ...process.env, VITE_DEV_PREVIEW_ROLE: role },

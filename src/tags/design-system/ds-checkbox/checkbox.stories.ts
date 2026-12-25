@@ -1,7 +1,7 @@
 import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Checkbox from "./index.marko";
-import { checkboxRecipe } from "./checkbox.recipe";
+import type { checkboxRecipe } from "./checkbox.recipe";
 
 type CheckboxInput = Omit<Marko.Input<"input">, "size" | "type"> &
   VariantProps<typeof checkboxRecipe> & {

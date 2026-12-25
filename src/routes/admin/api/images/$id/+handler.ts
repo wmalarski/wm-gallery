@@ -1,11 +1,6 @@
 import { getViewer } from "@/integrations/auth/viewer";
-import {
-  ADMIN_COLLECTION,
-  deleteImage,
-  parseImageKey,
-  updateImage,
-  type Collection,
-} from "@/integrations/gallery";
+import { ADMIN_COLLECTION, deleteImage, parseImageKey, updateImage } from "@/integrations/gallery";
+import type { Collection } from "@/integrations/gallery";
 import { parseCollection, parseImageUpdate } from "@/integrations/gallery/upload";
 import {
   badRequest,

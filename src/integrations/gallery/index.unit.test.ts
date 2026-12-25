@@ -129,11 +129,11 @@ describe("image keys", () => {
 
 describe("image writes", () => {
   it("stores generated keys with immutable caching and custom metadata", async () => {
-    const calls: Array<{
+    const calls: {
       key: string;
       body: unknown;
       options: R2PutOptions | undefined;
-    }> = [];
+    }[] = [];
     const bucket = {
       async put(key: string, body: unknown, options?: R2PutOptions): Promise<R2Object> {
         calls.push({ key, body, options });
@@ -218,7 +218,7 @@ describe("image writes", () => {
         return bodyBytes.buffer.slice(0);
       },
     } as unknown as R2ObjectBody;
-    const puts: Array<{ key: string; body: unknown; options: R2PutOptions | undefined }> = [];
+    const puts: { key: string; body: unknown; options: R2PutOptions | undefined }[] = [];
     const bucket = {
       async get(requested: string) {
         if (requested !== key) {
@@ -386,7 +386,7 @@ describe("image listing", () => {
       },
       { objects: [createObject(key)], truncated: false, delimitedPrefixes: [] },
     ];
-    const seenCursors: Array<string | undefined> = [];
+    const seenCursors: (string | undefined)[] = [];
     const bucket = {
       async list(options?: R2ListOptions) {
         seenCursors.push(options?.cursor);

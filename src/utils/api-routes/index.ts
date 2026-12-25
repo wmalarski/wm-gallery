@@ -85,8 +85,8 @@ export async function apiFetch<Path extends ApiPath, Method extends ApiMethod>(
   const url = Run.href(
     path as HrefPath,
     {
-      ...(params === undefined ? {} : { params }),
-      ...(search === undefined ? {} : { search }),
+      ...(params === undefined ? null : { params }),
+      ...(search === undefined ? null : { search }),
     } as never,
   );
 

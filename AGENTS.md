@@ -28,7 +28,7 @@ release. Add a tool name to select part of the graph. For example, run
 ## Review Checklist
 
 - [ ] Run `vp install` after pulling remote changes and before getting started.
-- [ ] Run `vp check`, `vp test`, `vp run knip`, and `vp run check:unused-tags` to format, lint, type check, test, and check for unused files, exports, dependencies, and local Marko tags.
+- [ ] Run `vp check`, `vp test`, `vp run check:marko`, `vp run knip`, and `vp run check:unused-tags` to format, lint, type check (including Marko templates), test, and check for unused files, exports, dependencies, and local Marko tags.
 - [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
 - [ ] Keep `knip.jsonc` green by removing unused code or dependencies rather than adding ignores; document any necessary exception in the config.
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.

@@ -196,7 +196,9 @@ describe("image-gallery admin cards", () => {
 
     expect(root.querySelectorAll("dialog")).toHaveLength(0);
     buttonByText(root, "Update")!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     const dialog = root.querySelector<HTMLDialogElement>("dialog[open]");
     expect(root.querySelectorAll("dialog")).toHaveLength(1);
@@ -211,7 +213,7 @@ describe("image-gallery admin cards", () => {
     altInput.value = "Updated alt";
     altInput.dispatchEvent(new Event("input", { bubbles: true }));
 
-    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
     const originalFetch = globalThis.fetch;
     const updated = image(1, { title: "Updated title", alt: "Updated alt" });
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -224,7 +226,9 @@ describe("image-gallery admin cards", () => {
       const save = buttonByText(dialog!, "Save changes");
       expect(save).not.toBeUndefined();
       save!.click();
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(calls).toHaveLength(1);
       expect(calls[0]?.url).toBe(
@@ -255,7 +259,9 @@ describe("image-gallery admin cards", () => {
     expect(root.querySelectorAll("dialog")).toHaveLength(0);
 
     buttonByText(root, "Remove")!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
     const dialog = root.querySelector<HTMLDialogElement>("dialog[role='alertdialog']");
     expect(root.querySelectorAll("dialog")).toHaveLength(1);
     expect(dialog).not.toBeNull();
@@ -264,7 +270,7 @@ describe("image-gallery admin cards", () => {
       "Are you sure you want to remove this image? This action cannot be undone.",
     );
 
-    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -276,7 +282,9 @@ describe("image-gallery admin cards", () => {
       const confirm = buttonByText(dialog!, "Remove");
       expect(confirm).not.toBeUndefined();
       confirm!.click();
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(calls).toHaveLength(1);
       expect(calls[0]?.url).toBe(
@@ -298,13 +306,17 @@ describe("image-gallery admin cards", () => {
     });
 
     buttonByText(root, "Remove")!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
     const dialog = root.querySelector<HTMLDialogElement>("dialog[role='alertdialog']");
     expect(dialog?.hasAttribute("open")).toBe(true);
 
     const cancel = buttonByText(dialog!, "Cancel");
     cancel!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     expect(root.querySelectorAll("dialog")).toHaveLength(0);
     expect(root.querySelectorAll("figure")).toHaveLength(1);

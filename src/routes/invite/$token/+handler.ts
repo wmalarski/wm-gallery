@@ -1,11 +1,8 @@
 import { createGuestSessionCookie } from "@/integrations/auth/guest";
 import { consumeInvite, verifyInviteToken } from "@/integrations/invites";
 import { m } from "@/integrations/paraglide/messages";
-import {
-  errorPageResponse,
-  serverNotConfiguredResponse,
-  type ErrorPageContext,
-} from "@/utils/errors/responses";
+import { errorPageResponse, serverNotConfiguredResponse } from "@/utils/errors/responses";
+import type { ErrorPageContext } from "@/utils/errors/responses";
 import InvitePage from "./+page.marko";
 
 // Shared by the valid and error renders; the error branch uses ctx.render, so
@@ -30,6 +27,8 @@ export const GET = Run.GET(async (ctx, next) => {
   if (!verified.ok) {
     Object.assign(ctx.data, { valid: false, reason: verified.reason });
     return ctx.render(
+      // tsrs resolves `.marko` imports as error-typed in type-aware lint rules.
+      // oxlint-disable-next-line typescript/no-unsafe-argument
       InvitePage,
       {},
       {

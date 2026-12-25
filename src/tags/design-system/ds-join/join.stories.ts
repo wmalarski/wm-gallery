@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Join from "./index.marko";
 import JoinStory from "./stories.fixture.marko";
-import { joinRecipe } from "./join.recipe";
+import type { joinRecipe } from "./join.recipe";
 
 type JoinInput = Marko.Input<"div"> &
   VariantProps<typeof joinRecipe> & {

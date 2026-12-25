@@ -64,7 +64,7 @@ describe("image-update-dialog", () => {
   });
 
   it("sends a PATCH request with the edited metadata and reports the updated image", async () => {
-    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
     const updatedImages: GalleryImage[] = [];
     const changes: boolean[] = [];
     const originalFetch = globalThis.fetch;
@@ -92,7 +92,9 @@ describe("image-update-dialog", () => {
       alt.dispatchEvent(new Event("input", { bubbles: true }));
 
       clickButtonByText(root, "Save changes");
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(calls).toHaveLength(1);
       expect(calls[0]?.url).toBe(`/admin/api/images/${encodeURIComponent(KEY)}?collection=public`);
@@ -125,7 +127,9 @@ describe("image-update-dialog", () => {
       });
 
       clickButtonByText(root, "Save changes");
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
 
       expect(root.querySelector("[role='alert']")?.textContent?.trim()).toBe(
         "The image could not be updated. Please try again.",

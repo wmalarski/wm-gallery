@@ -65,7 +65,9 @@ describe("image-effects", () => {
 
     try {
       buttonByText(root, "Fullscreen")!.click();
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await new Promise((resolve) => {
+        setTimeout(resolve, 20);
+      });
 
       expect(requestFullscreen).toHaveBeenCalledOnce();
       expect(requestFullscreen.mock.contexts[0]).toBe(img);
@@ -93,14 +95,18 @@ describe("image-effects", () => {
     const contrast = root.querySelector<HTMLInputElement>('input[name="contrast"]')!;
     contrast.value = "150";
     contrast.dispatchEvent(new Event("input", { bubbles: true }));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     expect(img.style.filter).toContain("contrast(1.5)");
     expect(new URLSearchParams(window.location.search).get("contrast")).toBe("150");
 
     const grayscale = root.querySelector<HTMLInputElement>('input[name="grayscale"]')!;
     grayscale.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     expect(grayscale.checked).toBe(true);
     expect(img.style.filter).toContain("grayscale(1)");
@@ -109,7 +115,9 @@ describe("image-effects", () => {
     const colors = root.querySelector('select[name="colors"]') as unknown as HTMLSelectElement;
     colors.value = "8";
     colors.dispatchEvent(new Event("input", { bubbles: true }));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     expect(img.style.filter).toMatch(/url\(["']?#/);
     expect(root.querySelector("svg filter feFuncR")?.getAttribute("tableValues")).toBe("0 1");
@@ -140,7 +148,9 @@ describe("image-effects", () => {
     );
 
     buttonByText(root, "Reset")!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     expect(img.style.filter).toBe("");
     expect(root.querySelector("svg filter")).toBeNull();

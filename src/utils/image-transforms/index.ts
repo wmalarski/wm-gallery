@@ -22,7 +22,7 @@ export const CONTRAST_STEP = 1;
  * Per-channel quantization levels are cube roots of these values, so each
  * option keeps at most that many unique RGB colors.
  */
-export const COLOR_COUNT_OPTIONS = [8, 27, 64, 125, 216, 343, 512] as const;
+export const COLOR_COUNT_OPTIONS: readonly number[] = [8, 27, 64, 125, 216, 343, 512];
 
 const CONTRAST_PARAM = "contrast";
 const GRAYSCALE_PARAM = "grayscale";
@@ -122,7 +122,7 @@ export function hasActiveImageTransforms(transforms: ImageTransforms): boolean {
 }
 
 export function getColorLevels(colors: number): number {
-  const optionIndex = COLOR_COUNT_OPTIONS.indexOf(colors as (typeof COLOR_COUNT_OPTIONS)[number]);
+  const optionIndex = COLOR_COUNT_OPTIONS.indexOf(colors);
   return optionIndex === -1 ? 0 : optionIndex + 2;
 }
 

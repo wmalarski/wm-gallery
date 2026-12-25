@@ -1,5 +1,6 @@
 import { getViewer } from "@/integrations/auth/viewer";
-import { parseImageKey, type Collection } from "@/integrations/gallery";
+import { parseImageKey } from "@/integrations/gallery";
+import type { Collection } from "@/integrations/gallery";
 import { createImageResponse } from "@/integrations/gallery/serve";
 import { bucketForCollection, parseCollection } from "@/integrations/gallery/upload";
 import {

@@ -44,11 +44,15 @@ describe("image-upload", () => {
     const dialog = root.querySelector("dialog");
 
     trigger!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
     expect(dialog?.hasAttribute("open")).toBe(true);
 
     cancel!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
     expect(dialog?.hasAttribute("open")).toBe(false);
   });
 
@@ -57,7 +61,9 @@ describe("image-upload", () => {
     const trigger = root.querySelector<HTMLButtonElement>("button");
 
     trigger!.click();
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => {
+      setTimeout(resolve, 20);
+    });
 
     await expectNoAccessibilityViolations(root);
   });

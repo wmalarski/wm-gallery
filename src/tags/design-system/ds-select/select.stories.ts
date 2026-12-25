@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Select from "./index.marko";
 import SelectStory from "./stories.fixture.marko";
-import { selectRecipe } from "./select.recipe";
+import type { selectRecipe } from "./select.recipe";
 
 type SelectStoryInput = Omit<Marko.Input<"select">, "size" | "content"> &
   VariantProps<typeof selectRecipe> & {

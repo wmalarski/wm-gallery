@@ -70,11 +70,11 @@ describe("invite tokens", () => {
 describe("invite consumption", () => {
   it("consumes a marker atomically with If-None-Match: *", async () => {
     const stored = new Set<string>();
-    const calls: Array<{
+    const calls: {
       key: string;
       value: string;
       onlyIf: Headers | undefined;
-    }> = [];
+    }[] = [];
     const bucket: Pick<R2Bucket, "put"> = {
       async put(key: string, value: unknown, options?: { onlyIf?: Headers | object }) {
         calls.push({

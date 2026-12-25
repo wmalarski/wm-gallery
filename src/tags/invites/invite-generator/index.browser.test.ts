@@ -20,7 +20,9 @@ function submitButton(root: HTMLElement): HTMLButtonElement {
 }
 
 function wait(ms = 30): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }
 
 describe("invite-generator", () => {
@@ -44,7 +46,7 @@ describe("invite-generator", () => {
   });
 
   it("creates an invite and displays the one-time link and expiry", async () => {
-    const calls: Array<{ url: string; init: RequestInit | undefined }> = [];
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
     const originalFetch = globalThis.fetch;
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -70,7 +72,7 @@ describe("invite-generator", () => {
       expect(calls[0]?.url).toBe("/admin/api/invites");
       expect(calls[0]?.init?.method).toBe("POST");
       expect(new Headers(calls[0]?.init?.headers).get("content-type")).toBe("application/json");
-      expect(JSON.parse(calls[0]?.init?.body as string)).toEqual({ lifetimeSeconds: 604800 });
+      expect(JSON.parse(calls[0]?.init?.body as string)).toEqual({ lifetimeSeconds: 604_800 });
 
       const urlInput = root.querySelector<HTMLInputElement>('input[name="inviteUrl"]');
       expect(urlInput?.value).toBe(INVITE.url);

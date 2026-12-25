@@ -1,7 +1,7 @@
 import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import FileInput from "./index.marko";
-import { fileInputRecipe } from "./file-input.recipe";
+import type { fileInputRecipe } from "./file-input.recipe";
 
 type FileInputStoryInput = Omit<Marko.Input<"input">, "size" | "type"> &
   VariantProps<typeof fileInputRecipe> & {

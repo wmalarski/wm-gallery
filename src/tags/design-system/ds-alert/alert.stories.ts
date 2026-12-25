@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Alert from "./index.marko";
 import AlertStory from "./stories.fixture.marko";
-import { alertRecipe } from "./alert.recipe";
+import type { alertRecipe } from "./alert.recipe";
 
 type AlertInput = Omit<Marko.Input<"div">, "content"> &
   VariantProps<typeof alertRecipe> & {

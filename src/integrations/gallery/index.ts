@@ -46,8 +46,12 @@ const imageKeySchema = v.pipe(
   v.string(),
   v.regex(IMAGE_KEY_PATTERN),
   v.transform((key): ParsedImageKey => {
-    const [, reverseTimestamp, ulid, extension] = IMAGE_KEY_PATTERN.exec(key)!;
-    const parsedExtension = extension as ImageExtension;
+    const match = IMAGE_KEY_PATTERN.exec(key);
+    if (!match) {
+      throw new TypeError("Image key does not match the expected pattern");
+    }
+    const [, reverseTimestamp, ulid, extension] = match;
+    const parsedExtension = v.parse(v.picklist(["jpg", "png", "webp"]), extension);
     return {
       key,
       reverseTimestamp,
@@ -340,7 +344,10 @@ export async function updateImage(
     title: parsedMetadata.output.title ?? current.title,
     alt: parsedMetadata.output.alt ?? current.alt,
   };
-  const parsedKey = parseImageKey(key)!;
+  const parsedKey = parseImageKey(key);
+  if (!parsedKey) {
+    return null;
+  }
   const contentType =
     normalizeImageContentType(existing.httpMetadata?.contentType) ?? parsedKey.contentType;
   const body = await existing.arrayBuffer();
@@ -394,7 +401,7 @@ export async function listImages(
   let cursor = options.cursor || undefined;
   while (true) {
     const result = await bucket.list({
-      ...(cursor ? { cursor } : {}),
+      ...(cursor ? { cursor } : null),
       limit,
       include: LIST_INCLUDE,
     });

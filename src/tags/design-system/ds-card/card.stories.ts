@@ -2,7 +2,7 @@ import type { Meta, Story } from "@storybook/marko";
 import type { VariantProps } from "tailwind-variants";
 import Card from "./index.marko";
 import CardStory from "./stories.fixture.marko";
-import { cardRecipe } from "./card.recipe";
+import type { cardRecipe } from "./card.recipe";
 
 type CardInput = Omit<Marko.Input<"div">, "content"> &
   VariantProps<typeof cardRecipe> & {

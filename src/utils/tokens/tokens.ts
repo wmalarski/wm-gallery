@@ -1,4 +1,5 @@
-import { errors, SignJWT, jwtVerify, type JWTPayload } from "jose";
+import { errors, SignJWT, jwtVerify } from "jose";
+import type { JWTPayload } from "jose";
 
 const encoder = new TextEncoder();
 
