@@ -33,8 +33,8 @@ describe("i18n", () => {
   });
 
   it("formats messages and dates for the active locale", () => {
-    expect(m.guest_gallery_title({}, { locale: "en" })).toBe("Guest gallery");
-    expect(m.guest_session_label({ id: "abc" }, { locale: "en" })).toContain("abc");
+    expect(m.gallery_title({}, { locale: "en" })).toBe("Gallery");
+    expect(m.gallery_page_link({ page: 2 }, { locale: "en" })).toContain("2");
 
     const timestamp = Date.UTC(2026, 0, 2, 12, 30);
     expect(formatDateTime(timestamp, "en")).toContain("2026");

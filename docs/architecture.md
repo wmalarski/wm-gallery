@@ -120,11 +120,11 @@ Route handlers read fully typed bindings from `ctx.platform.env` (for example
 
 ### Roles
 
-| Role            | How identity is established                                 | Access                                             |
-| --------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| `admin`         | Email equals `ADMIN_EMAIL` env var; authenticated by Access | Public/guest gallery + admin UI + admin collection |
-| `guest`         | Valid one-time invite link → signed guest cookie            | Public gallery only                                |
-| unauthenticated | No valid Access session or guest cookie                     | Denied                                             |
+| Role            | How identity is established                                 | Access                                       |
+| --------------- | ----------------------------------------------------------- | -------------------------------------------- |
+| `admin`         | Email equals `ADMIN_EMAIL` env var; authenticated by Access | Public gallery + admin UI + admin collection |
+| `guest`         | Valid one-time invite link → signed guest cookie            | Public gallery only                          |
+| unauthenticated | No valid Access session or guest cookie                     | Denied                                       |
 
 ### Persistent users: Cloudflare Access
 
@@ -164,7 +164,7 @@ would burn the link before the guest clicks it.
    - Value: HMAC-signed payload `{ typ: "guest", jti, iat, exp }` using
      `SESSION_SECRET`.
    - `HttpOnly; Secure; SameSite=Lax; Path=/`.
-4. Redirect to `/guest`.
+4. Redirect to `/`.
 
 Markers are tiny and cleaned up by an R2 lifecycle rule on prefix
 `_internal/invites/` (for example expire after 30 days). Rotating
@@ -181,12 +181,11 @@ public path overrides in the Access application:
 | `/`                    | Access-protected (admin) or public | Access JWT or guest cookie               |
 | `/admin`, `/admin/*`   | Access-protected                   | Access JWT + `role === "admin"`          |
 | `/invite`, `/invite/*` | Public path override               | signed invite token                      |
-| `/guest`, `/guest/*`   | Public path override               | Access admin or signed `wm_guest` cookie |
+| `/guest/*`             | Public path override               | Access admin or signed `wm_guest` cookie |
 
 Guest routes reuse the same gallery components and public-collection service,
-but live under `/guest` with guest-specific API and media URLs:
+with guest-specific media URLs under `/guest`:
 
-- `GET /guest` — gallery page
 - `GET /guest/api/media/*` — stream public image bytes
 
 The Worker accepts an Access admin viewer or checks the guest cookie on all
@@ -225,7 +224,7 @@ role-selected dev commands. The selected role is exposed through Vite as
   `DEV_AUTH_EMAIL` when set, otherwise `ADMIN_EMAIL`, so `/admin/*` and
   `/admin/api/*` can be previewed without an Access JWT.
 - `vp run dev:guest` — selects the `guest` dev viewer with `DEV_GUEST_JTI`, so
-  `/guest/*` can be previewed without redeeming an invite or holding a cookie.
+  `/guest/api/*` can be previewed without redeeming an invite or holding a cookie.
 
 A valid `wm_guest` cookie still takes precedence over `DEV_GUEST_JTI`.
 
@@ -285,7 +284,6 @@ Why two buckets:
 - Independent lifecycle rules, CORS, event notifications, and storage usage
   reporting per collection.
 - Media/API handlers select a bucket by role/route with no key-prefix parsing.
-- Moving an image between collections is a cross-bucket read → put → delete.
 
 ### Keys, ordering, and metadata
 
@@ -317,11 +315,8 @@ regular 1-based page numbers for the UI and HTTP API:
   find the requested page and count the total pages. Pages beyond the last
   clamp to the last page. This is O(total pages) R2 list calls per request; add
   a D1 index if the collection grows enough to need cheaper random access.
-- List endpoints accept `?page=<n>` and optional `?limit=<n>` and return
-  `{ items, page, totalPages, hasPreviousPage, hasNextPage }`. Invalid page or
-  limit values return `400`.
-- The gallery page is rendered server-side from `?page=<n>` (`/?page=2`, or
-  `/guest?page=2` for the guest page). It renders numbered page links plus
+- The gallery page is rendered server-side from `?page=<n>` (`/?page=2`). It
+  renders numbered page links plus
   Previous/Next links; the active page is marked with `aria-current="page"`,
   unavailable Previous/Next controls are disabled, and pagination is hidden
   when there is only one page. No client-side "Load more" requests are needed.
@@ -355,7 +350,6 @@ Handler behavior:
 | Route                                | Access          | Purpose                                                  |
 | ------------------------------------ | --------------- | -------------------------------------------------------- |
 | `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page |
-| `GET /guest`                         | admin or guest  | Gallery page for guest session                           |
 | `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                      |
 | `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)              |
 | `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect               |
@@ -364,7 +358,6 @@ Handler behavior:
 | `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                         |
 | `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                          |
 | `DELETE /admin/api/images/:id`       | admin           | Delete an image                                          |
-| `POST /admin/api/images/:id/move`    | admin           | Move between public and admin collections                |
 | `POST /admin/api/invites`            | admin           | Generate one-time guest link                             |
 | `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)  |
 
@@ -406,12 +399,8 @@ src/
       $token/+page.marko
       $token/+handler.ts
     guest/
-      _page/+middleware.ts  # guest-only page guard
-      _page/+page.marko
-      +handler.ts
       api/
         +middleware.ts      # guest-only API guard
-        images/+handler.ts
         media/$$rest/+handler.ts
     admin/
       _page/+middleware.ts  # admin-only page guard
@@ -422,7 +411,6 @@ src/
         +middleware.ts      # admin-only API guard
         images/+handler.ts
         images/$id/+handler.ts
-        images/$id/move/+handler.ts
         invites/+handler.ts
         media/$collection/$$rest/+handler.ts
 ```
@@ -473,12 +461,12 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
    configure public path overrides for `/invite/*` and `/guest/*`, implement
    Access JWT verification, roles, admin guard, dev identity override.
 3. **One-time guest links:** invite token signing, `/invite/:token` confirmation
-   - POST consumption with R2 marker, guest cookie, `/guest` routes and
+   - POST consumption with R2 marker, guest cookie, `/guest/api/*` routes and
      middleware.
 4. **Gallery:** R2 list/pagination service, newest-first keys, public media
    streaming, server-rendered gallery pages with numbered page links and
    prev/next controls.
-5. **Admin:** admin layout/UI, JPEG/PNG/WebP upload (10 MB max), list/delete/move,
+5. **Admin:** admin layout/UI, JPEG/PNG/WebP upload (10 MB max), list/delete,
    invite generator.
 
 ## Resolved decisions

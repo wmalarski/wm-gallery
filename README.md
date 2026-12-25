@@ -32,7 +32,7 @@ Start the dev server with the role you want to preview:
 ```
 pnpm run dev          # no dev identity: guarded routes return 401
 pnpm run dev:admin    # admin viewer: /, /admin, /admin/api/* work
-pnpm run dev:guest    # guest viewer: /, /guest, /guest/api/* work
+pnpm run dev:guest    # guest viewer: /, /guest/api/* work
 ```
 
 The equivalent `vp run dev`, `vp run dev:admin`, and `vp run dev:guest`

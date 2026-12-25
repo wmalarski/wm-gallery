@@ -381,46 +381,6 @@ export async function deleteImage(bucket: Pick<R2Bucket, "delete">, key: string)
   return true;
 }
 
-/**
- * Moves an image between collections with a cross-bucket read → put → delete.
- * The key (and therefore ordering/metadata) is preserved.
- */
-export async function moveImage(
-  source: Pick<R2Bucket, "get" | "delete">,
-  destination: Pick<R2Bucket, "put">,
-  key: string,
-): Promise<GalleryImage | null> {
-  const parsedKey = isImageKey(key) ? parseImageKey(key) : null;
-  if (!parsedKey) {
-    return null;
-  }
-  const object = await source.get(key);
-  if (!object) {
-    return null;
-  }
-
-  const metadata = readImageMetadata(object);
-  const contentType =
-    normalizeImageContentType(object.httpMetadata?.contentType) ?? parsedKey.contentType;
-  const stored = await destination.put(key, object.body, {
-    httpMetadata: {
-      ...object.httpMetadata,
-      contentType,
-      cacheControl: IMAGE_CACHE_CONTROL,
-    },
-    customMetadata: serializeImageMetadata(metadata),
-  });
-  await source.delete(key);
-
-  return {
-    key,
-    ...metadata,
-    contentType,
-    size: stored.size ?? object.size ?? 0,
-    etag: etagOf(stored) || etagOf(object),
-  };
-}
-
 export async function listImages(
   bucket: Pick<R2Bucket, "list">,
   options: ListImagesOptions = {},

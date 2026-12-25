@@ -9,7 +9,6 @@ import {
   isImageKey,
   listImages,
   listImagesPage,
-  moveImage,
   parseImageKey,
   putImage,
   reverseTimestamp,
@@ -534,73 +533,5 @@ describe("image listing", () => {
     await expect(listImagesPage(bucket, { page: 1.5 })).rejects.toThrow(RangeError);
     await expect(listImagesPage(bucket, { limit: 0 })).rejects.toThrow(RangeError);
     await expect(listImagesPage(bucket, { limit: 101 })).rejects.toThrow(RangeError);
-  });
-});
-
-describe("moving images", () => {
-  it("copies the object and metadata before deleting the source", async () => {
-    const key = createImageKey("image/jpeg", NOW, RANDOM);
-    const events: string[] = [];
-    const body = new ReadableStream();
-    const sourceObject = createObject(key, { body });
-    const source = {
-      async get() {
-        events.push("get");
-        return sourceObject;
-      },
-      async delete(requested: string) {
-        events.push(`delete:${requested}`);
-      },
-    } as unknown as Pick<R2Bucket, "get" | "delete">;
-    const destination = {
-      async put(requested: string, putBody: unknown, options?: R2PutOptions) {
-        events.push(`put:${requested}`);
-        expect(putBody).toBe(body);
-        expect(options).toMatchObject({
-          httpMetadata: {
-            contentType: "image/jpeg",
-            cacheControl: IMAGE_CACHE_CONTROL,
-          },
-          customMetadata: {
-            title: "Title",
-            alt: "Alt",
-            width: "640",
-            height: "480",
-            uploadedAt: new Date(NOW).toISOString(),
-          },
-        });
-        return createObject(requested, { size: 2048 });
-      },
-    } as unknown as Pick<R2Bucket, "put">;
-
-    const moved = await moveImage(source, destination, key);
-    expect(moved).toMatchObject({ key, size: 2048, title: "Title" });
-    expect(events).toEqual(["get", `put:${key}`, `delete:${key}`]);
-  });
-
-  it("does not write or delete when the source is missing or the key is invalid", async () => {
-    const events: string[] = [];
-    const source = {
-      async get() {
-        events.push("get");
-        return null;
-      },
-      async delete() {
-        events.push("delete");
-      },
-    } as unknown as Pick<R2Bucket, "get" | "delete">;
-    const destination = {
-      async put() {
-        events.push("put");
-        return createObject("x");
-      },
-    } as unknown as Pick<R2Bucket, "put">;
-
-    await expect(moveImage(source, destination, "../escape")).resolves.toBeNull();
-    expect(events).toEqual([]);
-
-    const key = createImageKey("image/png", NOW, RANDOM);
-    await expect(moveImage(source, destination, key)).resolves.toBeNull();
-    expect(events).toEqual(["get"]);
   });
 });
