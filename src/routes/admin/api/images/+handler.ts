@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { getViewer } from "@/integrations/auth/viewer";
+import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import { ADMIN_COLLECTION, putImage } from "@/integrations/gallery";
 import {
   bucketForCollection,
@@ -41,7 +41,7 @@ export const POST = Run.POST(
     if (!viewer) {
       return jsonUnauthorizedResponse();
     }
-    if (viewer.role !== "admin") {
+    if (!isAdminViewer(viewer)) {
       return jsonForbiddenResponse();
     }
 

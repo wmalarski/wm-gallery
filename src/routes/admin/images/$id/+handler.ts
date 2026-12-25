@@ -1,4 +1,4 @@
-import { getViewer } from "@/integrations/auth/viewer";
+import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import {
   ADMIN_COLLECTION,
   getImage,
@@ -6,12 +6,19 @@ import {
   parseImageKey,
 } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
-import { errorPageResponse, unauthorizedResponse } from "@/utils/errors/responses";
+import {
+  errorPageResponse,
+  forbiddenResponse,
+  unauthorizedResponse,
+} from "@/utils/errors/responses";
 
 export const GET = Run.GET(async (ctx, next) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
     return unauthorizedResponse(ctx);
+  }
+  if (!isAdminViewer(viewer)) {
+    return forbiddenResponse(ctx);
   }
 
   const parsedKey = parseImageKey(ctx.params.id);

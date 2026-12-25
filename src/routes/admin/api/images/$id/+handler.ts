@@ -1,4 +1,4 @@
-import { getViewer } from "@/integrations/auth/viewer";
+import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import { ADMIN_COLLECTION, deleteImage, parseImageKey, updateImage } from "@/integrations/gallery";
 import type { Collection } from "@/integrations/gallery";
 import { parseCollection, parseImageUpdate } from "@/integrations/gallery/upload";
@@ -36,7 +36,7 @@ export const PATCH = Run.PATCH(
     if (!viewer) {
       return jsonUnauthorizedResponse();
     }
-    if (viewer.role !== "admin") {
+    if (!isAdminViewer(viewer)) {
       return jsonForbiddenResponse();
     }
 
@@ -73,7 +73,7 @@ export const DELETE = Run.DELETE(
     if (!viewer) {
       return jsonUnauthorizedResponse();
     }
-    if (viewer.role !== "admin") {
+    if (!isAdminViewer(viewer)) {
       return jsonForbiddenResponse();
     }
 

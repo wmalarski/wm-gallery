@@ -1,13 +1,20 @@
-import { getViewer } from "@/integrations/auth/viewer";
+import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import { listImagesPage } from "@/integrations/gallery";
 import { listImagesQuerySchema } from "@/integrations/gallery/query";
 import { m } from "@/integrations/paraglide/messages";
-import { errorPageResponse, unauthorizedResponse } from "@/utils/errors/responses";
+import {
+  errorPageResponse,
+  forbiddenResponse,
+  unauthorizedResponse,
+} from "@/utils/errors/responses";
 
 export const GET = Run.GET({ search: listImagesQuerySchema }, async (ctx, next) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
     return unauthorizedResponse(ctx);
+  }
+  if (!isAdminViewer(viewer)) {
+    return forbiddenResponse(ctx);
   }
 
   const [query, issues] = ctx.search;

@@ -1,9 +1,10 @@
 import * as v from "valibot";
-import { getViewer } from "@/integrations/auth/viewer";
+import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import { createInviteToken, MAX_INVITE_LIFETIME_SECONDS } from "@/integrations/invites";
 import {
   badRequest,
   jsonForbiddenResponse,
+  jsonUnauthorizedResponse,
   serverNotConfiguredResponse,
 } from "@/utils/errors/responses";
 
@@ -64,7 +65,10 @@ export const POST = Run.POST(
   async (ctx) => {
     const env = ctx.platform.env;
     const viewer = getViewer(ctx);
-    if (!viewer || viewer.role !== "admin") {
+    if (!viewer) {
+      return jsonUnauthorizedResponse();
+    }
+    if (!isAdminViewer(viewer)) {
       return jsonForbiddenResponse();
     }
 

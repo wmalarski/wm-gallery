@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { getViewer, viewerFromEmail } from "./viewer";
+import { getViewer, isAdminViewer, viewerFromEmail } from "./viewer";
 
 describe("viewer helpers", () => {
   it("maps only the admin email to a viewer and extracts viewers from ctx data", () => {
@@ -20,5 +20,11 @@ describe("viewer helpers", () => {
     expect(getViewer({ data: { viewer: { role: "member" } } })).toBeNull();
     expect(getViewer({ data: { viewer: { role: "nope" } } })).toBeNull();
     expect(getViewer({})).toBeNull();
+  });
+
+  it("recognizes only admin viewers", () => {
+    expect(isAdminViewer({ role: "admin", email: "a@b.c" })).toBe(true);
+    expect(isAdminViewer({ role: "guest", jti: "abc" })).toBe(false);
+    expect(isAdminViewer(null)).toBe(false);
   });
 });

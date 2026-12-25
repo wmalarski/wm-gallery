@@ -21,3 +21,7 @@ export function getViewer(ctx: { data?: Record<string, unknown> }): Viewer | nul
   const parsed = v.safeParse(viewerSchema, ctx.data?.viewer);
   return parsed.success ? parsed.output : null;
 }
+
+export function isAdminViewer(viewer: Viewer | null): viewer is Viewer {
+  return viewer?.role === "admin";
+}

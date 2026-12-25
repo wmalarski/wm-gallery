@@ -202,9 +202,12 @@ root middleware:
    context, enforces cross-origin request protection on state-changing methods,
    and applies security, cache, and referrer headers to every response
    (including middleware-rendered error pages) with a per-response CSP nonce.
-2. `/admin/*` middleware verifies an Access JWT (`Cf-Access-Jwt-Assertion`)
-   against the team's Access certs (`iss`, `aud`, `exp`), never trusting the
-   email header alone. Missing viewers get `401`; non-admin roles get `403`.
+2. The top-level `/admin/+middleware.ts` covers every `/admin/*` route. It
+   verifies an Access JWT (`Cf-Access-Jwt-Assertion`) against the team's Access
+   certs (`iss`, `aud`, `exp`), never trusting the email header alone. Missing
+   viewers get `401`; non-admin roles get `403`. `/admin/api/*` paths receive
+   JSON errors while browser pages render the shared error page. Admin handlers
+   re-check `viewer.role === "admin"` as defense in depth.
 3. `/guest/*` middleware accepts an Access admin viewer or verifies the signed
    `wm_guest` cookie and its `exp`. Missing or expired sessions get the
    guest-expired response.
@@ -430,12 +433,10 @@ src/
         +middleware.ts      # guest-only API guard
         media/$$rest/+handler.ts
     admin/
-      _page/+middleware.ts  # admin-only page guard
+      +middleware.ts        # admin-only guard for all /admin/* (JSON for /admin/api/*)
       _page/+page.marko
-      invites/+middleware.ts # admin-only page guard
       invites/+page.marko   # invite generator
       api/
-        +middleware.ts      # admin-only API guard
         images/+handler.ts
         images/$id/+handler.ts
         invites/+handler.ts

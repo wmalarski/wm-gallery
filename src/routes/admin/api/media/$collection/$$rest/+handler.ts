@@ -1,4 +1,4 @@
-import { getViewer } from "@/integrations/auth/viewer";
+import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import { parseImageKey } from "@/integrations/gallery";
 import type { Collection } from "@/integrations/gallery";
 import { createImageResponse } from "@/integrations/gallery/serve";
@@ -29,7 +29,7 @@ export const GET = Run.GET({ params: parseMediaParams }, async (ctx) => {
   if (!viewer) {
     return jsonUnauthorizedResponse();
   }
-  if (viewer.role !== "admin") {
+  if (!isAdminViewer(viewer)) {
     return jsonForbiddenResponse();
   }
 
