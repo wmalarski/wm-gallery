@@ -106,3 +106,24 @@ export async function apiFetch<Path extends ApiPath, Method extends ApiMethod>(
     signal,
   });
 }
+
+type ApiFetchArgs = {
+  [Path in ApiPath]: {
+    [Method in ApiMethod]: [RouteContext<Path, Method>] extends [never]
+      ? never
+      : [path: Path, options: ApiFetchOptions<Path, Method>];
+  }[ApiMethod];
+}[ApiPath];
+
+/**
+ * Fetches a JSON API route with `apiFetch`, parses the response body as
+ * `Result`, and throws when the response status is not OK.
+ */
+export async function apiFetchJson<Result = unknown>(...args: ApiFetchArgs): Promise<Result> {
+  const [path, options] = args as [ApiPath, ApiFetchOptions<ApiPath, ApiMethod>];
+  const response = await apiFetch(path, options as never);
+  if (!response.ok) {
+    throw new Error(`API request failed with status ${response.status}`);
+  }
+  return (await response.json()) as Result;
+}

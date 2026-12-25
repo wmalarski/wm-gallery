@@ -1,5 +1,5 @@
 import { m } from "@/integrations/paraglide/messages";
-import { apiFetch } from "@/utils/api-routes";
+import { apiFetchJson } from "@/utils/api-routes";
 import { formatDateTimeValue } from "@/utils/i18n";
 
 <let/lifetimeSeconds=86_400>
@@ -27,17 +27,13 @@ import { formatDateTimeValue } from "@/utils/i18n";
         creating = true;
         error = "";
         try {
-          const response = await apiFetch("/admin/api/invites", {
-            method: "POST",
-            json: { lifetimeSeconds },
-          });
-          if (!response.ok) {
-            throw new Error("invite_create_failed");
-          }
-          const payload = (await response.json()) as {
-            url: string;
-            expiresAt: string;
-          };
+          const payload = await apiFetchJson<{ url: string; expiresAt: string }>(
+            "/admin/api/invites",
+            {
+              method: "POST",
+              json: { lifetimeSeconds },
+            },
+          );
           inviteUrl = payload.url;
           inviteExpiresAt = payload.expiresAt;
           hasInvite = true;
