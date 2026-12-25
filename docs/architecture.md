@@ -377,8 +377,6 @@ src/
       index.ts         # sign/verify invite tokens, atomic R2 consumption
     gallery/
       index.ts         # R2 list/get/put/delete, cursor + page mapping
-    router/
-      routes.ts        # route path checks
   tags/
     design-system/
       ds-<name>/       # design system components
