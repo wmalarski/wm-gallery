@@ -198,9 +198,10 @@ describe("Access JWT verification", () => {
 });
 
 describe("dev auth override", () => {
-  it("uses DEV_AUTH_EMAIL only for the admin preview role outside production", async () => {
+  it("uses DEV_AUTH_EMAIL only for the admin preview role in explicit local development", async () => {
     const env = createEnv({
       ENVIRONMENT: "development",
+      DEV_PREVIEW: "1",
       DEV_AUTH_EMAIL: "admin@example.com",
     });
 
@@ -223,11 +224,32 @@ describe("dev auth override", () => {
     await expect(resolveAccessViewer(accessRequest(), env)).resolves.toBeNull();
 
     vi.stubEnv("VITE_DEV_PREVIEW_ROLE", "admin");
-    const production = createEnv({
-      ENVIRONMENT: "production",
-      DEV_AUTH_EMAIL: "admin@example.com",
-    });
-    await expect(resolveAccessViewer(accessRequest(), production)).resolves.toBeNull();
+    for (const nonDevEnv of [
+      createEnv({
+        ENVIRONMENT: "production",
+        DEV_PREVIEW: "1",
+        DEV_AUTH_EMAIL: "admin@example.com",
+      }),
+      createEnv({ ENVIRONMENT: "staging", DEV_PREVIEW: "1", DEV_AUTH_EMAIL: "admin@example.com" }),
+      createEnv({
+        ENVIRONMENT: undefined,
+        DEV_PREVIEW: "1",
+        DEV_AUTH_EMAIL: "admin@example.com",
+      }),
+      createEnv({ ENVIRONMENT: "development", DEV_AUTH_EMAIL: "admin@example.com" }),
+      createEnv({
+        ENVIRONMENT: "development",
+        DEV_PREVIEW: "0",
+        DEV_AUTH_EMAIL: "admin@example.com",
+      }),
+      createEnv({
+        ENVIRONMENT: "development",
+        DEV_PREVIEW: "true",
+        DEV_AUTH_EMAIL: "admin@example.com",
+      }),
+    ]) {
+      await expect(resolveAccessViewer(accessRequest(), nonDevEnv)).resolves.toBeNull();
+    }
 
     const invalidToken = await resolveAccessViewer(accessRequest("invalid.token.value"), env);
     expect(invalidToken).toBeNull();

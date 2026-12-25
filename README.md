@@ -21,9 +21,11 @@ cp .dev.vars.example .dev.vars
 
 It sets:
 
-- `ENVIRONMENT=development` so local preview identities are enabled.
+- `ENVIRONMENT=development` and `DEV_PREVIEW=1` so local preview identities are
+  enabled. Both are required; any other value (or a production build) disables
+  dev identities.
 - `DEV_AUTH_EMAIL` — optional display email for `dev:admin` (defaults to
-  `ADMIN_EMAIL`).
+  `ADMIN_EMAIL` in local development only).
 - `DEV_GUEST_JTI` — session id used by `dev:guest`.
 - `INVITE_SECRET` and `SESSION_SECRET` for guest invite links/cookies.
 
@@ -38,8 +40,9 @@ pnpm run dev:guest    # guest viewer: /, /guest/api/* work
 The equivalent `vp run dev`, `vp run dev:admin`, and `vp run dev:guest`
 commands work too. The app serves at `http://localhost:3000` (or the URL
 printed by the dev server; pass `-- --port <port>` to change it). Preview roles
-only affect local development and are ignored when `ENVIRONMENT=production`;
-never set them in production config. Without a dev role, the real guest flow
+only work in a development build when `ENVIRONMENT=development` and
+`DEV_PREVIEW=1`; production builds compile the dev identity path out. Never set
+these flags in production configuration. Without a dev role, the real guest flow
 still works: create an invite via `POST /admin/api/invites`, open
 `/invite/<token>`, and submit the confirmation form.
 

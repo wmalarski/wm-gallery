@@ -239,14 +239,15 @@ consumption, or metadata changes in a victim's browser.
 
 Local development has no Access in front of it, so `scripts/dev.mjs` provides
 role-selected dev commands. The selected role is exposed through Vite as
-`VITE_DEV_PREVIEW_ROLE`; all dev identity overrides are ignored when
-`ENVIRONMENT === "production"`:
+`VITE_DEV_PREVIEW_ROLE`, but all dev identity overrides fail closed unless this
+is a development build and the Worker has both `ENVIRONMENT === "development"`
+and an explicit `DEV_PREVIEW === "1"` var:
 
 - `vp run dev` (or `pnpm run dev`) — no role, no dev viewer; guarded routes
   return `401`, while real invite redemption still works.
 - `vp run dev:admin` — selects the `admin` dev viewer. Its email is
-  `DEV_AUTH_EMAIL` when set, otherwise `ADMIN_EMAIL`, so `/admin/*` and
-  `/admin/api/*` can be previewed without an Access JWT.
+  `DEV_AUTH_EMAIL` when set, otherwise `ADMIN_EMAIL` only in local development,
+  so `/admin/*` and `/admin/api/*` can be previewed without an Access JWT.
 - `vp run dev:guest` — selects the `guest` dev viewer with `DEV_GUEST_JTI`, so
   `/guest/api/*` can be previewed without redeeming an invite or holding a cookie.
 

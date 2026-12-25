@@ -63,7 +63,7 @@ export async function createGuestSessionCookie(
 
 export async function resolveGuestViewer(
   request: Request,
-  env: Pick<AuthEnv, "SESSION_SECRET" | "ENVIRONMENT" | "DEV_GUEST_JTI">,
+  env: Pick<AuthEnv, "SESSION_SECRET" | "ENVIRONMENT" | "DEV_PREVIEW" | "DEV_GUEST_JTI">,
   options: { now?: number } = {},
 ): Promise<Viewer | null> {
   if (env.SESSION_SECRET) {
@@ -77,7 +77,10 @@ export async function resolveGuestViewer(
     }
   }
 
-  if (getDevPreviewRole(env.ENVIRONMENT) === "guest") {
+  if (
+    env.ENVIRONMENT === "development" &&
+    getDevPreviewRole(env.ENVIRONMENT, env.DEV_PREVIEW) === "guest"
+  ) {
     const devJti = env.DEV_GUEST_JTI?.trim();
     if (devJti) {
       return { role: "guest", jti: devJti };

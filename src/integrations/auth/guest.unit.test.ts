@@ -49,11 +49,12 @@ describe("guest session cookie", () => {
     ).resolves.toBeNull();
   });
 
-  it("uses DEV_GUEST_JTI only for the guest preview role outside production", async () => {
+  it("uses DEV_GUEST_JTI only for the guest preview role in explicit local development", async () => {
     const request = new Request("https://gallery.example.com/guest");
     const devEnv = {
       SESSION_SECRET: "session-secret",
       ENVIRONMENT: "development",
+      DEV_PREVIEW: "1",
       DEV_GUEST_JTI: "dev-guest-preview",
     };
 
@@ -70,9 +71,15 @@ describe("guest session cookie", () => {
     await expect(resolveGuestViewer(request, devEnv, { now: NOW })).resolves.toBeNull();
 
     vi.stubEnv("VITE_DEV_PREVIEW_ROLE", "guest");
-    await expect(
-      resolveGuestViewer(request, { ...devEnv, ENVIRONMENT: "production" }, { now: NOW }),
-    ).resolves.toBeNull();
+    for (const blockedEnv of [
+      { ...devEnv, ENVIRONMENT: "production" },
+      { ...devEnv, ENVIRONMENT: "staging" },
+      { ...devEnv, ENVIRONMENT: undefined },
+      { ...devEnv, DEV_PREVIEW: undefined },
+      { ...devEnv, DEV_PREVIEW: "0" },
+    ]) {
+      await expect(resolveGuestViewer(request, blockedEnv, { now: NOW })).resolves.toBeNull();
+    }
     await expect(
       resolveGuestViewer(request, { ...devEnv, DEV_GUEST_JTI: "  " }, { now: NOW }),
     ).resolves.toBeNull();

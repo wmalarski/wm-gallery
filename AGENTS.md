@@ -82,16 +82,17 @@ redemption. Run the dev server with the role you need:
 Setup and workflow:
 
 1. Ensure `.dev.vars` exists (`cp .dev.vars.example .dev.vars` if missing) with
-   `ENVIRONMENT=development`, `DEV_AUTH_EMAIL` (optional display email for
-   admin, defaults to `ADMIN_EMAIL`), `DEV_GUEST_JTI` (guest session id),
-   `INVITE_SECRET`, and `SESSION_SECRET`.
+   `ENVIRONMENT=development`, `DEV_PREVIEW=1`, `DEV_AUTH_EMAIL` (optional display
+   email for admin, defaults to `ADMIN_EMAIL` in local development only),
+   `DEV_GUEST_JTI` (guest session id), `INVITE_SECRET`, and `SESSION_SECRET`.
 2. Run one of the role commands above; the app serves at
    `http://localhost:3000` (or the URL printed by the dev server, or pass
    `-- --port <port>`) using workerd with local R2 state in `.wrangler/state`.
-3. The role is passed via `VITE_DEV_PREVIEW_ROLE` by `scripts/dev.mjs` and only
-   enables the matching dev identity override. Overrides are ignored when
-   `ENVIRONMENT === "production"`. Never set them in production configuration or
-   commit `.dev.vars`.
+3. The role is passed via `VITE_DEV_PREVIEW_ROLE` by `scripts/dev.mjs`, but
+   overrides require all of: a development build, `ENVIRONMENT === "development"`,
+   and `DEV_PREVIEW === "1"` as a Worker var. Missing or mistyped values fail
+   closed, and production builds compile the dev identity path out. Never set
+   these in production configuration or commit `.dev.vars`.
 4. Agents: start the role command as a background process, use the browser
    tools, Playwright, or `curl` against the printed URL to inspect and
    screenshot pages, then stop the server when done. Use `dev:admin` for admin

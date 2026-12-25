@@ -9,8 +9,9 @@ const ACCESS_JWT_HEADER = "Cf-Access-Jwt-Assertion";
  * Resolves an Access-authenticated (or local dev preview) viewer.
  *
  * `dev:admin` selects the dev admin viewer via `VITE_DEV_PREVIEW_ROLE`; its
- * email is `DEV_AUTH_EMAIL` or falls back to `ADMIN_EMAIL`. The override is
- * ignored when `ENVIRONMENT === "production"`.
+ * email is `DEV_AUTH_EMAIL` or falls back to `ADMIN_EMAIL` in local
+ * development. The override requires a development build, `ENVIRONMENT ===
+ * "development"`, and `DEV_PREVIEW === "1"`.
  */
 export async function resolveAccessViewer(
   request: Request,
@@ -31,7 +32,10 @@ export async function resolveAccessViewer(
     return viewerFromEmail(claims.email, env.ADMIN_EMAIL);
   }
 
-  if (getDevPreviewRole(env.ENVIRONMENT) === "admin") {
+  if (
+    env.ENVIRONMENT === "development" &&
+    getDevPreviewRole(env.ENVIRONMENT, env.DEV_PREVIEW) === "admin"
+  ) {
     const devEmail = env.DEV_AUTH_EMAIL?.trim() || env.ADMIN_EMAIL?.trim();
     if (devEmail) {
       return { email: devEmail, role: "admin" };

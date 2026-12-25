@@ -21,7 +21,12 @@ const adapter = {
   },
 };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Never inline a dev preview role into production bundles. Combined with the
+  // `import.meta.env.DEV` guard in dev-preview.ts, production builds compile
+  // out and cannot honor dev identities.
+  define:
+    mode === "production" ? { "import.meta.env.VITE_DEV_PREVIEW_ROLE": "undefined" } : undefined,
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
@@ -225,4 +230,4 @@ export default defineConfig({
     marko({ adapter }),
     tailwindcss(),
   ]),
-});
+}));

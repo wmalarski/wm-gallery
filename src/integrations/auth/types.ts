@@ -16,6 +16,7 @@ export interface AuthEnv {
   SESSION_SECRET: string;
   INVITE_SECRET: string;
   ENVIRONMENT?: string;
+  DEV_PREVIEW?: string;
   DEV_AUTH_EMAIL?: string;
   DEV_GUEST_JTI?: string;
 }

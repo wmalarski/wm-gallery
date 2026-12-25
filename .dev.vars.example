@@ -1,9 +1,11 @@
 # Local-only Wrangler vars/secrets. Copy to .dev.vars (git-ignored).
 
-# Override the production env var so the local auth override is enabled.
+# Override the production env var so local preview identities are enabled.
 ENVIRONMENT=development
+# Explicit opt-in required for any dev identity override.
+DEV_PREVIEW=1
 
-# Local preview identity values (ignored when ENVIRONMENT=production).
+# Local preview identity values (ignored outside local development).
 # `pnpm run dev:admin` signs in as DEV_AUTH_EMAIL (defaults to ADMIN_EMAIL).
 DEV_AUTH_EMAIL=you@example.com
 # `pnpm run dev:guest` uses DEV_GUEST_JTI for the guest viewer/session id.

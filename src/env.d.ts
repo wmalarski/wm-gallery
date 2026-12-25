@@ -16,16 +16,21 @@ declare global {
       INVITE_SECRET: string;
       /** HMAC key for the guest session cookie (Wrangler secret / .dev.vars). */
       SESSION_SECRET: string;
-      /** Email shown for dev:admin (defaults to ADMIN_EMAIL); ignored in production. */
+      /** Explicit local-dev opt-in (`1`) required for dev preview identities. */
+      DEV_PREVIEW?: string;
+      /** Email shown for dev:admin (defaults to ADMIN_EMAIL in development only). */
       DEV_AUTH_EMAIL?: string;
-      /** Session id used by dev:guest; ignored in production. */
+      /** Session id used by dev:guest; ignored outside local development. */
       DEV_GUEST_JTI?: string;
     }
   }
 }
 
 interface ImportMetaEnv {
-  /** Selected by the dev:admin / dev:guest scripts; ignored in production. */
+  /**
+   * Selected by the dev:admin / dev:guest scripts; only honored in development
+   * builds with ENVIRONMENT=development and DEV_PREVIEW=1.
+   */
   readonly VITE_DEV_PREVIEW_ROLE?: string;
 }
 
