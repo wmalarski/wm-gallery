@@ -1,0 +1,36 @@
+import { m } from "@/integrations/paraglide/messages";
+import { formatDateTime } from "@/utils/i18n";
+
+export interface Input {
+  valid: boolean;
+  expiresAt?: number;
+  reason?: "expired" | "invalid";
+}
+
+<const/expiresAt=input.expiresAt ?? 0>
+
+<ds-card title=m.invite_title()>
+  <if=input.valid>
+    <p>${m.invite_intro()}</p>
+    <p>
+      ${m.invite_expires_lead()}
+      <time datetime=new Date(expiresAt).toISOString()>
+        ${formatDateTime(expiresAt)}
+      </time>.
+    </p>
+    <form method="post">
+      <ds-button type="submit" color="primary">${m.invite_continue()}</ds-button>
+    </form>
+  </if>
+  <else>
+    <ds-alert color="error">
+      <if=(input.reason === "expired")>
+        ${m.invite_expired()}
+      </if>
+      <else>
+        ${m.invite_invalid()}
+      </else>
+    </ds-alert>
+    <p>${m.invite_ask_admin()}</p>
+  </else>
+</ds-card>

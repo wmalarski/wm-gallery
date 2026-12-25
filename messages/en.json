@@ -82,5 +82,21 @@
   "admin_image_transform_colors_label": "Colors",
   "admin_image_transform_colors_original": "Original",
   "admin_image_transform_colors_option": "{count} colors",
-  "admin_image_transform_reset": "Reset"
+  "admin_image_transform_reset": "Reset",
+  "navbar_invites": "Invites",
+  "admin_invites_title": "Create guest invite",
+  "admin_invites_intro": "Generate a one-time link that lets a guest view the public gallery. Each link can be redeemed once and expires after the selected lifetime.",
+  "admin_invites_lifetime_label": "Link lifetime",
+  "admin_invites_lifetime_1h": "1 hour",
+  "admin_invites_lifetime_24h": "24 hours",
+  "admin_invites_lifetime_7d": "7 days",
+  "admin_invites_create": "Create invite link",
+  "admin_invites_create_error": "The invite link could not be created. Please try again.",
+  "admin_invites_created_title": "Invite link ready",
+  "admin_invites_created_hint": "Share this link with your guest. It can only be used once.",
+  "admin_invites_link_label": "Invite link",
+  "admin_invites_expires_label": "Expires",
+  "admin_invites_copy": "Copy link",
+  "admin_invites_copied": "Copied",
+  "admin_invites_copy_error": "Could not copy the link. Copy it manually."
 }

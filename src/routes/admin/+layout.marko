@@ -9,6 +9,9 @@ import { m } from "@/integrations/paraglide/messages";
       <div class="flex items-center gap-2">
         <image-upload collection="admin" />
         <ds-button-link href=Run.href("/admin") variant="ghost">${m.navbar_admin()}</ds-button-link>
+        <ds-button-link href=Run.href("/admin/invites") variant="ghost">
+          ${m.navbar_invites()}
+        </ds-button-link>
       </div>
     </if>
   </@end>

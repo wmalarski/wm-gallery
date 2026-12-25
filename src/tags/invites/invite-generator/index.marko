@@ -1,0 +1,114 @@
+import { m } from "@/integrations/paraglide/messages";
+import { apiFetch } from "@/utils/api-routes";
+import { formatDateTimeValue } from "@/utils/i18n";
+
+<let/lifetimeSeconds=86_400>
+<let/creating=false>
+<let/error="">
+<let/hasInvite=false>
+<let/inviteUrl="">
+<let/inviteExpiresAt="">
+<let/copied=false>
+<let/copyError="">
+<const/createErrorText=m.admin_invites_create_error()>
+<const/copyErrorText=m.admin_invites_copy_error()>
+
+<div class="flex flex-col gap-6">
+  <ds-card size="lg">
+    <h1 class="text-xl font-bold">${m.admin_invites_title()}</h1>
+    <p class="text-sm text-base-content/70">${m.admin_invites_intro()}</p>
+    <form
+      class="mt-4 flex flex-col gap-4"
+      async onSubmit(e) {
+        e.preventDefault();
+        if (creating) {
+          return;
+        }
+        creating = true;
+        error = "";
+        try {
+          const response = await apiFetch("/admin/api/invites", {
+            method: "POST",
+            json: { lifetimeSeconds },
+          });
+          if (!response.ok) {
+            throw new Error("invite_create_failed");
+          }
+          const payload = (await response.json()) as {
+            url: string;
+            expiresAt: string;
+          };
+          inviteUrl = payload.url;
+          inviteExpiresAt = payload.expiresAt;
+          hasInvite = true;
+          copied = false;
+          copyError = "";
+        } catch {
+          error = createErrorText;
+        } finally {
+          creating = false;
+        }
+      }
+    >
+      <ds-select
+        label=m.admin_invites_lifetime_label()
+        name="lifetime"
+        value=String(lifetimeSeconds)
+        valueChange(v) {
+          lifetimeSeconds = Number(v);
+        }
+      >
+        <option value="3600">${m.admin_invites_lifetime_1h()}</option>
+        <option value="86400">${m.admin_invites_lifetime_24h()}</option>
+        <option value="604800">${m.admin_invites_lifetime_7d()}</option>
+      </ds-select>
+      <if=error>
+        <ds-alert color="error">${error}</ds-alert>
+      </if>
+      <div class="flex justify-end">
+        <ds-button type="submit" color="primary" isLoading=creating>
+          ${m.admin_invites_create()}
+        </ds-button>
+      </div>
+    </form>
+  </ds-card>
+
+  <if=hasInvite>
+    <ds-card title=m.admin_invites_created_title() size="lg">
+      <p class="text-sm text-base-content/70">${m.admin_invites_created_hint()}</p>
+      <ds-input
+        label=m.admin_invites_link_label()
+        name="inviteUrl"
+        value=inviteUrl
+        readonly
+        class="font-mono text-sm"
+      />
+      <p class="text-sm text-base-content/70">
+        ${m.admin_invites_expires_label()}
+        <time datetime=inviteExpiresAt>${formatDateTimeValue(inviteExpiresAt)}</time>
+      </p>
+      <if=copyError>
+        <ds-alert color="error">${copyError}</ds-alert>
+      </if>
+      <@actions>
+        <ds-button
+          type="button"
+          color="primary"
+          variant="outline"
+          async onClick() {
+            try {
+              await navigator.clipboard.writeText(inviteUrl);
+              copied = true;
+              copyError = "";
+            } catch {
+              copied = false;
+              copyError = copyErrorText;
+            }
+          }
+        >
+          ${copied ? m.admin_invites_copied() : m.admin_invites_copy()}
+        </ds-button>
+      </@actions>
+    </ds-card>
+  </if>
+</div>

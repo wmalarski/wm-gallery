@@ -352,20 +352,21 @@ Handler behavior:
 
 ### Routes
 
-| Route                                | Access          | Purpose                                                   |
-| ------------------------------------ | --------------- | --------------------------------------------------------- |
-| `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page  |
-| `GET /guest`                         | admin or guest  | Gallery page for guest session                            |
-| `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                       |
-| `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)               |
-| `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
-| `GET /admin`                         | admin           | Admin UI: both collections, upload form, invite generator |
-| `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                          |
-| `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                           |
-| `DELETE /admin/api/images/:id`       | admin           | Delete an image                                           |
-| `POST /admin/api/images/:id/move`    | admin           | Move between public and admin collections                 |
-| `POST /admin/api/invites`            | admin           | Generate one-time guest link                              |
-| `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)   |
+| Route                                | Access          | Purpose                                                  |
+| ------------------------------------ | --------------- | -------------------------------------------------------- |
+| `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page |
+| `GET /guest`                         | admin or guest  | Gallery page for guest session                           |
+| `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                      |
+| `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)              |
+| `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect               |
+| `GET /admin`                         | admin           | Admin UI: admin collection, upload form                  |
+| `GET /admin/invites`                 | admin           | Invite generator page for one-time guest links           |
+| `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                         |
+| `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                          |
+| `DELETE /admin/api/images/:id`       | admin           | Delete an image                                          |
+| `POST /admin/api/images/:id/move`    | admin           | Move between public and admin collections                |
+| `POST /admin/api/invites`            | admin           | Generate one-time guest link                             |
+| `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)  |
 
 Suggested route files:
 
@@ -415,6 +416,8 @@ src/
     admin/
       _page/+middleware.ts  # admin-only page guard
       _page/+page.marko
+      invites/+middleware.ts # admin-only page guard
+      invites/+page.marko   # invite generator
       api/
         +middleware.ts      # admin-only API guard
         images/+handler.ts
