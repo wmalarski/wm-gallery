@@ -51,8 +51,8 @@ Integration output lives under `src/integrations/<name>/` (for example
 ## Workflow
 
 - Change copy: edit `messages/en.json`, use `m.*()` in the template/handler,
-  then run `vp run i18n:compile` (dev/build also recompiles), `vp check`, and
-  `vp test`.
+  then run `vp run i18n:compile` (dev/build also recompiles), `vp check`,
+  `vp test`, `vp run knip`, and `vp run check:unused-tags`.
 - Add a locale: add the tag to `locales` in `project.inlang/settings.json`,
   create `messages/<locale>.json` with the same keys as `messages/en.json`, then
   run `vp run i18n:compile` and `vp test`. `prepare` compiles messages after

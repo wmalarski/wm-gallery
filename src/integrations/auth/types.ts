@@ -1,4 +1,4 @@
-export type ViewerRole = "admin" | "guest";
+type ViewerRole = "admin" | "guest";
 
 /**
  * Authenticated identity attached to `ctx.data.viewer` by the root middleware.

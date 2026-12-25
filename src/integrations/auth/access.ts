@@ -3,7 +3,7 @@ import { verifyAccessJwt } from "./jwks";
 import type { AuthEnv, Viewer } from "./types";
 import { viewerFromEmail } from "./viewer";
 
-export const ACCESS_JWT_HEADER = "Cf-Access-Jwt-Assertion";
+const ACCESS_JWT_HEADER = "Cf-Access-Jwt-Assertion";
 
 /**
  * Resolves an Access-authenticated (or local dev preview) viewer.

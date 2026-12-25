@@ -14,7 +14,7 @@ import {
  * still be rejected with a specific JSON error instead of an empty 413.
  */
 export const MAX_IMAGE_UPLOAD_BODY_BYTES = MAX_IMAGE_SIZE_BYTES + 64 * 1024;
-export const MAX_IMAGE_METADATA_TEXT_LENGTH = 200;
+const MAX_IMAGE_METADATA_TEXT_LENGTH = 200;
 
 const JPEG_MAGIC_BYTES = [0xff, 0xd8, 0xff] as const;
 const PNG_MAGIC_BYTES = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] as const;

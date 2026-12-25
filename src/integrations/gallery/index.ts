@@ -5,13 +5,13 @@ export const ADMIN_COLLECTION = "admin" as const;
 
 export type Collection = typeof PUBLIC_COLLECTION | typeof ADMIN_COLLECTION;
 
-export const DEFAULT_PAGE_SIZE = 24;
+const DEFAULT_PAGE_SIZE = 24;
 export const MAX_PAGE_SIZE = 100;
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
 export const IMAGE_CACHE_CONTROL = "private, max-age=31536000, immutable";
 
 export type ImageContentType = "image/jpeg" | "image/png" | "image/webp";
-export type ImageExtension = "jpg" | "png" | "webp";
+type ImageExtension = "jpg" | "png" | "webp";
 
 const CONTENT_TYPE_BY_EXTENSION: Record<ImageExtension, ImageContentType> = {
   jpg: "image/jpeg",
@@ -72,7 +72,7 @@ const ulidTimestampSchema = v.pipe(v.number(), v.integer(), v.minValue(0), v.max
 const pageLimitSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_PAGE_SIZE));
 const pageNumberSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
 
-export interface ImageMetadata {
+interface ImageMetadata {
   title: string;
   alt: string;
   width: number;
@@ -87,7 +87,7 @@ export interface GalleryImage extends ImageMetadata {
   etag: string;
 }
 
-export interface ImageMetadataInput {
+interface ImageMetadataInput {
   title?: string;
   alt?: string;
   width?: number;
@@ -95,7 +95,7 @@ export interface ImageMetadataInput {
   uploadedAt?: string;
 }
 
-export type ImageBody = ReadableStream | ArrayBuffer | ArrayBufferView | string | null | Blob;
+type ImageBody = ReadableStream | ArrayBuffer | ArrayBufferView | string | null | Blob;
 
 export interface PutImageInput {
   contentType: ImageContentType;
@@ -181,16 +181,12 @@ export function createUlid(nowMs = Date.now(), randomBytes?: Uint8Array): string
   return encodeUlidTime(parsed.output) + encodeUlidRandomBytes(bytes);
 }
 
-export function extensionForContentType(contentType: string): ImageExtension {
+function extensionForContentType(contentType: string): ImageExtension {
   const parsed = v.safeParse(imageContentTypeSchema, contentType);
   if (!parsed.success) {
     throw new RangeError(`Unsupported image content type: ${contentType}`);
   }
   return EXTENSION_BY_CONTENT_TYPE[parsed.output];
-}
-
-export function contentTypeForExtension(extension: ImageExtension): ImageContentType {
-  return CONTENT_TYPE_BY_EXTENSION[extension];
 }
 
 function normalizeImageContentType(value: unknown): ImageContentType | null {
@@ -228,7 +224,7 @@ function etagOf(object: Pick<R2Object, "httpEtag" | "etag">): string {
   return object.httpEtag || (object.etag ? `"${object.etag}"` : "");
 }
 
-export function serializeImageMetadata(metadata: ImageMetadata): Record<string, string> {
+function serializeImageMetadata(metadata: ImageMetadata): Record<string, string> {
   return {
     title: metadata.title,
     alt: metadata.alt,
@@ -238,9 +234,7 @@ export function serializeImageMetadata(metadata: ImageMetadata): Record<string, 
   };
 }
 
-export function readImageMetadata(
-  object: Pick<R2Object, "customMetadata" | "uploaded">,
-): ImageMetadata {
+function readImageMetadata(object: Pick<R2Object, "customMetadata" | "uploaded">): ImageMetadata {
   const custom = object.customMetadata ?? {};
   const uploadedAt =
     custom.uploadedAt ??

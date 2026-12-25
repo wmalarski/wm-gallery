@@ -48,7 +48,7 @@ type JsonField<Path extends ApiPath, Method extends ApiMethod> = [RouteJson<Path
   ? { json?: never }
   : { json: RouteJson<Path, Method> };
 
-export interface ApiRequestInit {
+interface ApiRequestInit {
   headers?: HeadersInit;
   signal?: AbortSignal;
 }

@@ -24,9 +24,9 @@ export const CONTRAST_STEP = 1;
  */
 export const COLOR_COUNT_OPTIONS = [8, 27, 64, 125, 216, 343, 512] as const;
 
-export const CONTRAST_PARAM = "contrast";
-export const GRAYSCALE_PARAM = "grayscale";
-export const COLORS_PARAM = "colors";
+const CONTRAST_PARAM = "contrast";
+const GRAYSCALE_PARAM = "grayscale";
+const COLORS_PARAM = "colors";
 
 function clampContrast(value: number): number {
   return Math.min(CONTRAST_MAX, Math.max(CONTRAST_MIN, Math.round(value)));

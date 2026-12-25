@@ -118,8 +118,11 @@ Only create a new component when the design system lacks the needed capability.
   `.marko` imports are typed by the ambient declaration in `src/marko.d.ts`.
 - Install the Chromium binary once with
   `vp exec playwright install chromium`.
-- Run `vp test` for both suites and `vp check` for formatting, linting, and
-  types before submitting changes.
+- Run `vp test` for both suites, `vp check` for formatting, linting, and types,
+  `vp run knip` for unused files, exports, and dependencies, and
+  `vp run check:unused-tags` to ensure components are used by app templates
+  (a component referenced only by its own story/test is reported) before
+  submitting changes.
 - Run `pnpm run build-storybook` (or
   `vp exec storybook build --disable-telemetry`) to verify all stories compile
   before submitting changes.

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // Marko Run discovers route handlers and middleware by file convention rather
+  // than imports, and Paraglide loads its config from the project directory.
+  "entry": ["src/routes/**/+{handler,middleware}.{ts,js}", "project.inlang/paraglide.config.ts"],
+  "ignoreDependencies": [
+    // Loaded by Inlang via the module path in project.inlang/settings.json.
+    "@inlang/plugin-message-format",
+    // Pins @marko/run's Marko Vite plugin to the version with agent fix guides.
+    "@marko/vite",
+  ],
+}

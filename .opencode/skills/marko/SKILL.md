@@ -65,6 +65,8 @@ The July 2026 Marko newsletter "Agent Guidance" section describes support aimed 
 
 - `vp check` — formatting, linting, and configured checks.
 - `vp test` — unit tests (Vitest).
+- `vp run knip` — unused files, exports, and dependencies (`knip.jsonc`).
+- `vp run check:unused-tags` — local Marko tags unreachable from app templates (`scripts/check-unused-tags.mjs`).
 - `pnpm run build` / `pnpm run build-storybook` — verify production and Storybook builds compile.
 - `mtc` (via `@marko/type-check`, not currently installed as a dependency) checks `.marko` types when template type checking is needed; plain `tsc` silently ignores `.marko` files.
 - During agent runs, fix-guide hints on compiler errors are expected; read the referenced `cheatsheet.md` before proposing a fix.
