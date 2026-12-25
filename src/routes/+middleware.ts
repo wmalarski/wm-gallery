@@ -4,6 +4,7 @@ import {
   crossOriginRequestResponse,
   jsonCrossOriginRequestResponse,
 } from "@/utils/errors/responses";
+import { applySecurityHeaders, createCspNonce } from "@/utils/security/headers";
 
 function isApiRoute(route: string, pathname: string): boolean {
   return route.includes("/api/") || route.endsWith("/api") || /(?:^|\/)api(?:\/|$)/.test(pathname);
@@ -13,14 +14,24 @@ function isApiRoute(route: string, pathname: string): boolean {
  * Runs the request chain inside Paraglide's request-scoped locale context so
  * templates, middleware, and handlers can call `m.*()` for the request locale.
  * State-changing requests must be same-origin; authentication is handled by
- * each route group's own middleware.
+ * each route group's own middleware. Security, cache, and referrer headers are
+ * applied to every response, including error pages returned by middleware.
  */
-export default Run.ALL((ctx, next) => {
+export default Run.ALL(async (ctx, next) => {
+  const nonce = createCspNonce();
+  // Marko reads $global.cspNonce when emitting inline hydration scripts/styles.
+  Object.assign(ctx, { cspNonce: nonce });
+
   const crossOrigin = checkCrossOriginRequest(ctx.request, { url: ctx.url });
-  if (!crossOrigin.ok) {
-    return isApiRoute(ctx.route, ctx.url.pathname)
+  const response = !crossOrigin.ok
+    ? isApiRoute(ctx.route, ctx.url.pathname)
       ? jsonCrossOriginRequestResponse()
-      : crossOriginRequestResponse(ctx);
-  }
-  return paraglideMiddleware(ctx.request, () => next());
+      : crossOriginRequestResponse(ctx)
+    : await paraglideMiddleware(ctx.request, () => next());
+
+  return applySecurityHeaders(response, {
+    pathname: ctx.url.pathname,
+    nonce,
+    environment: ctx.platform.env.ENVIRONMENT,
+  });
 });

@@ -199,8 +199,9 @@ Authentication is scoped to each route group instead of being decided by the
 root middleware:
 
 1. The root `+middleware.ts` establishes Paraglide's request-scoped locale
-   context and enforces cross-origin request protection on state-changing
-   methods.
+   context, enforces cross-origin request protection on state-changing methods,
+   and applies security, cache, and referrer headers to every response
+   (including middleware-rendered error pages) with a per-response CSP nonce.
 2. `/admin/*` middleware verifies an Access JWT (`Cf-Access-Jwt-Assertion`)
    against the team's Access certs (`iss`, `aud`, `exp`), never trusting the
    email header alone. Missing viewers get `401`; non-admin roles get `403`.
@@ -361,7 +362,9 @@ Handler behavior:
 - Validate the key matches the generated key pattern (no traversal or arbitrary
   keys).
 - Fetch from the appropriate R2 bucket, stream the body directly, return `ETag`,
-  `Content-Type`, and `Cache-Control: private, max-age=31536000, immutable`.
+  `Content-Type`, and `Cache-Control: private, max-age=3600, immutable`.
+  Authenticated media uses a short browser lifetime so it does not remain
+  cached long after a guest invitation or admin session expires.
 - Honor `If-None-Match` for `304`; optionally support `Range`.
 - No thumbnails are generated; the UI serves originals with `loading="lazy"`,
   `decoding="async"`, and CSS sizing.
@@ -407,6 +410,8 @@ src/
     errors/
       error-page.marko # shared Marko error page template
       responses.ts     # JSON + Marko error response helpers
+    security/
+      headers.ts       # security/CSP/cache/referrer response headers
     tokens/
       tokens.ts        # shared JWT token helpers (jose)
   routes/
@@ -447,7 +452,7 @@ src/
 - Generate the key server-side; ignore the client filename except maybe for
   display metadata.
 - `put(key, body, { httpMetadata, customMetadata })` with `contentType`,
-  `cacheControl: "private, max-age=31536000, immutable"`, and metadata fields.
+  `cacheControl: "private, max-age=3600, immutable"`, and metadata fields.
 - Return `303` redirect to `/admin` (or JSON for a JS-enhanced form).
 - 10 MB fits comfortably within Worker request/memory limits; no presigned
   uploads are needed.
@@ -470,11 +475,18 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
   API requests get JSON `403 cross_origin_request`.
 - R2 buckets have no public access.
 - Validate upload size, MIME type, and magic bytes; generate keys server-side.
-- `Cache-Control: private` on authenticated media so edge caches do not serve
-  one user's response to another.
+- Every Worker response gets `Content-Security-Policy` (per-response nonce for
+  inline Marko hydration scripts in production), HSTS,
+  `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` with
+  `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, and a restrictive
+  `Permissions-Policy`; middleware-rendered error pages are included.
+- Authenticated HTML and admin pages use `Cache-Control: private, no-store`;
+  invite paths force `Cache-Control: no-store` on both success and error
+  paths. Authenticated media uses `Cache-Control: private, max-age=3600,
+  immutable` so it is not served by shared caches and expires from browser
+  caches relatively quickly after a session ends.
 - Secrets in Wrangler secrets / `.dev.vars`, never in `vars` or source.
-- Add basic security headers and rate limiting on admin write and invite
-  endpoints if needed.
+- Consider rate limiting on admin write and invite endpoints.
 
 ## 6. Implementation phases
 

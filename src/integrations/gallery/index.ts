@@ -8,7 +8,9 @@ export type Collection = typeof PUBLIC_COLLECTION | typeof ADMIN_COLLECTION;
 const DEFAULT_PAGE_SIZE = 24;
 export const MAX_PAGE_SIZE = 100;
 export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
-export const IMAGE_CACHE_CONTROL = "private, max-age=31536000, immutable";
+// Keep authenticated media out of shared caches and limit how long a browser
+// keeps it after a guest invitation or admin session expires.
+export const IMAGE_CACHE_CONTROL = "private, max-age=3600, immutable";
 
 export type ImageContentType = "image/jpeg" | "image/png" | "image/webp";
 type ImageExtension = "jpg" | "png" | "webp";
