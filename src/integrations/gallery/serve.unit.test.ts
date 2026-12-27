@@ -181,6 +181,58 @@ describe("image responses", () => {
     expect(response.headers.get("cache-control")).toBe(IMAGE_CACHE_CONTROL);
   });
 
+  it("serves stored derivatives selected by the w query parameter", async () => {
+    const derivativeKey = `_derivatives/${KEY}/640.webp`;
+    const stored = object("webp-thumb", {
+      key: derivativeKey,
+      httpMetadata: undefined,
+    });
+    const requestedKeys: string[] = [];
+    const bucket = {
+      async get(requestedKey: string) {
+        requestedKeys.push(requestedKey);
+        return stored;
+      },
+      async head() {
+        return stored;
+      },
+    } as unknown as Parameters<typeof createImageResponse>[0];
+
+    const response = await createImageResponse(
+      bucket,
+      new Request(`https://gallery.example.com/admin/api/media/public/${KEY}?w=640`),
+      KEY,
+    );
+    expect(requestedKeys).toEqual([derivativeKey]);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toBe("image/webp");
+    expect(response.headers.get("cache-control")).toBe(IMAGE_CACHE_CONTROL);
+    await expect(response.text()).resolves.toBe("webp-thumb");
+  });
+
+  it("rejects unsupported derivative widths without touching R2", async () => {
+    let called = false;
+    const bucket = {
+      async get() {
+        called = true;
+        return null;
+      },
+      async head() {
+        called = true;
+        return null;
+      },
+    } as unknown as Parameters<typeof createImageResponse>[0];
+
+    const response = await createImageResponse(
+      bucket,
+      new Request(`https://gallery.example.com/admin/api/media/public/${KEY}?w=500`),
+      KEY,
+    );
+    expect(called).toBe(false);
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({ error: "invalid_image_width" });
+  });
+
   it("serves single byte ranges and rejects unsatisfiable ranges", async () => {
     const full = object("0123456789");
     const rangeCalls: R2GetOptions[] = [];

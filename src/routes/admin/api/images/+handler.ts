@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import { ADMIN_COLLECTION, putImage } from "@/integrations/gallery";
+import { generateImageDerivatives } from "@/integrations/gallery/derivatives";
 import {
   bucketForCollection,
   MAX_IMAGE_UPLOAD_BODY_BYTES,
@@ -55,15 +56,17 @@ export const POST = Run.POST(
 
     const upload = await ctx.body;
     const bytes = await readValidatedImageBytes(upload);
+    const processed = await generateImageDerivatives(ctx.platform.env.IMAGES, bytes);
     const bucket = bucketForCollection(ctx.platform.env, upload.collection);
     const image = await putImage(bucket, {
       contentType: upload.contentType,
       body: bytes,
+      derivatives: processed.derivatives,
       metadata: {
         title: upload.title,
         alt: upload.alt,
-        ...(upload.width !== undefined ? { width: upload.width } : null),
-        ...(upload.height !== undefined ? { height: upload.height } : null),
+        width: processed.width,
+        height: processed.height,
       },
     });
 

@@ -12,7 +12,11 @@ export const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
 // keeps it after a guest invitation or admin session expires.
 export const IMAGE_CACHE_CONTROL = "private, max-age=3600, immutable";
 
+export const IMAGE_DERIVATIVE_WIDTHS = [320, 640, 960, 1280] as const;
+export type ImageDerivativeWidth = (typeof IMAGE_DERIVATIVE_WIDTHS)[number];
+
 export type ImageContentType = "image/jpeg" | "image/png" | "image/webp";
+export type ImageDerivativeContentType = "image/webp";
 type ImageExtension = "jpg" | "png" | "webp";
 
 const CONTENT_TYPE_BY_EXTENSION: Record<ImageExtension, ImageContentType> = {
@@ -32,6 +36,9 @@ const EXTENSION_BY_CONTENT_TYPE: Record<ImageContentType, ImageExtension> = {
 const MAX_TIMESTAMP = 9_999_999_999_999;
 const ULID_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const IMAGE_KEY_PATTERN = /^(\d{13})-([0-9A-HJKMNP-TV-Z]{26})\.(jpg|png|webp)$/;
+const DERIVATIVES_PREFIX = "_derivatives/";
+const IMAGE_DERIVATIVE_KEY_PATTERN =
+  /^_derivatives\/((\d{13})-([0-9A-HJKMNP-TV-Z]{26})\.(?:jpg|png|webp))\/(320|640|960|1280)\.webp$/;
 const LIST_INCLUDE = ["customMetadata", "httpMetadata"] as ("customMetadata" | "httpMetadata")[];
 
 export interface ParsedImageKey {
@@ -42,7 +49,50 @@ export interface ParsedImageKey {
   contentType: ImageContentType;
 }
 
+interface ImageDerivative {
+  key: string;
+  width: ImageDerivativeWidth;
+  contentType: ImageDerivativeContentType;
+}
+
+export interface ParsedImageDerivativeKey extends ImageDerivative {
+  originalKey: string;
+}
+
 const imageContentTypeSchema = v.picklist(["image/jpeg", "image/png", "image/webp"]);
+const imageDerivativeContentTypeSchema = v.picklist(["image/webp"]);
+const imageDerivativeWidthSchema = v.picklist(IMAGE_DERIVATIVE_WIDTHS);
+const derivativeWidthInputSchema = v.pipe(
+  v.string(),
+  v.regex(/^\d+$/),
+  v.transform(Number),
+  imageDerivativeWidthSchema,
+);
+
+const imageDerivativeKeyStringSchema = v.pipe(v.string(), v.regex(IMAGE_DERIVATIVE_KEY_PATTERN));
+
+const imageDerivativeKeySchema = v.pipe(
+  imageDerivativeKeyStringSchema,
+  v.transform((key): ParsedImageDerivativeKey => {
+    const match = IMAGE_DERIVATIVE_KEY_PATTERN.exec(key);
+    if (!match) {
+      throw new TypeError("Image derivative key does not match the expected pattern");
+    }
+    const [, originalKey, , , width] = match;
+    return {
+      key,
+      originalKey,
+      width: v.parse(imageDerivativeWidthSchema, Number(width)),
+      contentType: "image/webp",
+    };
+  }),
+);
+
+const imageDerivativeSchema = v.object({
+  key: imageDerivativeKeyStringSchema,
+  width: imageDerivativeWidthSchema,
+  contentType: imageDerivativeContentTypeSchema,
+});
 
 const imageKeySchema = v.pipe(
   v.string(),
@@ -84,6 +134,7 @@ interface ImageMetadata {
   width: number;
   height: number;
   uploadedAt: string;
+  derivatives: ImageDerivative[];
 }
 
 export interface GalleryImage extends ImageMetadata {
@@ -103,9 +154,16 @@ interface ImageMetadataInput {
 
 type ImageBody = ReadableStream | ArrayBuffer | ArrayBufferView | string | null | Blob;
 
+export interface ImageDerivativeUpload {
+  width: ImageDerivativeWidth;
+  contentType: ImageDerivativeContentType;
+  body: ImageBody;
+}
+
 export interface PutImageInput {
   contentType: ImageContentType;
   body: ImageBody;
+  derivatives?: ImageDerivativeUpload[];
   metadata?: ImageMetadataInput;
   nowMs?: number;
   randomBytes?: Uint8Array;
@@ -218,6 +276,31 @@ export function isImageKey(value: unknown): value is string {
   return v.safeParse(imageKeySchema, value).success;
 }
 
+export function parseImageDerivativeWidth(value: unknown): ImageDerivativeWidth | null {
+  const parsed = v.safeParse(derivativeWidthInputSchema, value);
+  return parsed.success ? parsed.output : null;
+}
+
+export function parseImageDerivativeKey(value: unknown): ParsedImageDerivativeKey | null {
+  const parsed = v.safeParse(imageDerivativeKeySchema, value);
+  return parsed.success ? parsed.output : null;
+}
+
+export function createImageDerivativeKey(
+  originalKey: string,
+  width: ImageDerivativeWidth,
+  contentType: ImageDerivativeContentType = "image/webp",
+): string | null {
+  if (!isImageKey(originalKey)) {
+    return null;
+  }
+  const extension = contentType === "image/webp" ? "webp" : null;
+  if (!extension) {
+    return null;
+  }
+  return `${DERIVATIVES_PREFIX}${originalKey}/${width}.${extension}`;
+}
+
 function parseDimension(value: string | undefined): number {
   if (!value) {
     return 0;
@@ -237,7 +320,32 @@ function serializeImageMetadata(metadata: ImageMetadata): Record<string, string>
     width: String(metadata.width),
     height: String(metadata.height),
     uploadedAt: metadata.uploadedAt,
+    derivatives: JSON.stringify(metadata.derivatives),
   };
+}
+
+function parseStoredDerivatives(value: string | undefined): ImageDerivative[] {
+  if (!value) {
+    return [];
+  }
+  let parsedValue: unknown;
+  try {
+    parsedValue = JSON.parse(value);
+  } catch {
+    return [];
+  }
+  const parsed = v.safeParse(v.array(v.unknown()), parsedValue);
+  if (!parsed.success) {
+    return [];
+  }
+  const byWidth = new Map<ImageDerivativeWidth, ImageDerivative>();
+  for (const item of parsed.output) {
+    const derivative = v.safeParse(imageDerivativeSchema, item);
+    if (derivative.success) {
+      byWidth.set(derivative.output.width, derivative.output);
+    }
+  }
+  return [...byWidth.values()].sort((a, b) => a.width - b.width);
 }
 
 function readImageMetadata(object: Pick<R2Object, "customMetadata" | "uploaded">): ImageMetadata {
@@ -253,6 +361,7 @@ function readImageMetadata(object: Pick<R2Object, "customMetadata" | "uploaded">
     width: parseDimension(custom.width),
     height: parseDimension(custom.height),
     uploadedAt,
+    derivatives: parseStoredDerivatives(custom.derivatives),
   };
 }
 
@@ -281,14 +390,46 @@ export async function putImage(
   }
 
   const nowMs = input.nowMs ?? Date.now();
+  const key = createImageKey(input.contentType, nowMs, input.randomBytes);
+
+  const derivativesByWidth = new Map<ImageDerivativeWidth, ImageDerivative>();
+  for (const derivative of input.derivatives ?? []) {
+    if (derivativesByWidth.has(derivative.width)) {
+      throw new TypeError("Duplicate image derivative width");
+    }
+    if (derivative.width <= 0) {
+      throw new TypeError("Invalid image derivative width");
+    }
+    const derivativeKey = createImageDerivativeKey(key, derivative.width, derivative.contentType);
+    if (!derivativeKey) {
+      throw new TypeError("Invalid image derivative key");
+    }
+    await bucket.put(derivativeKey, derivative.body, {
+      httpMetadata: {
+        contentType: derivative.contentType,
+        cacheControl: IMAGE_CACHE_CONTROL,
+      },
+      customMetadata: {
+        originalKey: key,
+        width: String(derivative.width),
+      },
+    });
+    derivativesByWidth.set(derivative.width, {
+      key: derivativeKey,
+      width: derivative.width,
+      contentType: derivative.contentType,
+    });
+  }
+  const derivatives = [...derivativesByWidth.values()].sort((a, b) => a.width - b.width);
+
   const metadata: ImageMetadata = {
     title: parsedMetadata.output.title ?? "",
     alt: parsedMetadata.output.alt ?? "",
     width: parsedMetadata.output.width ?? 0,
     height: parsedMetadata.output.height ?? 0,
     uploadedAt: parsedMetadata.output.uploadedAt ?? new Date(nowMs).toISOString(),
+    derivatives,
   };
-  const key = createImageKey(input.contentType, nowMs, input.randomBytes);
   const object = await bucket.put(key, input.body, {
     httpMetadata: {
       contentType: input.contentType,
@@ -386,7 +527,11 @@ export async function deleteImage(bucket: Pick<R2Bucket, "delete">, key: string)
   if (!isImageKey(key)) {
     return false;
   }
-  await bucket.delete(key);
+  const derivativeKeys = IMAGE_DERIVATIVE_WIDTHS.flatMap((width) => {
+    const derivativeKey = createImageDerivativeKey(key, width);
+    return derivativeKey ? [derivativeKey] : [];
+  });
+  await bucket.delete([key, ...derivativeKeys]);
   return true;
 }
 

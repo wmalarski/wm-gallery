@@ -56,6 +56,7 @@ Two buckets are used:
     { "binding": "PUBLIC_BUCKET", "bucket_name": "wm-gallery-public" },
     { "binding": "ADMIN_BUCKET", "bucket_name": "wm-gallery-admin" },
   ],
+  "images": { "binding": "IMAGES" },
   "vars": {
     "ADMIN_EMAIL": "you@example.com",
     "ACCESS_TEAM_DOMAIN": "your-team.cloudflareaccess.com",
@@ -304,10 +305,12 @@ Bindings `PUBLIC_BUCKET` and `ADMIN_BUCKET`:
 ```
 PUBLIC_BUCKET:
   <reverse-timestamp>-<ulid>.jpg|png|webp
+  _derivatives/<image-key>/320|640|960|1280.webp
   _internal/invites/<jti>
 
 ADMIN_BUCKET:
   <reverse-timestamp>-<ulid>.jpg|png|webp
+  _derivatives/<image-key>/320|640|960|1280.webp
 ```
 
 Why two buckets:
@@ -326,7 +329,8 @@ Why two buckets:
 - `<ulid>` gives a unique, URL-safe id. `<ext>` is `jpg`, `png`, or `webp` derived from
   the verified MIME type, never from the uploaded filename.
 - Metadata lives in R2 `customMetadata`: `title`, `alt`, `width`, `height`,
-  `uploadedAt`. `httpMetadata` stores `contentType` and `cacheControl`.
+  `uploadedAt`, and `derivatives` (a JSON array of stored WebP derivative keys
+  and widths). `httpMetadata` stores `contentType` and `cacheControl`.
 - `list()` passes `include: ["customMetadata", "httpMetadata"]`. Because
   metadata can reduce the number of returned objects, pagination must use
   `truncated` and `cursor`, never `objects.length < limit`.
@@ -375,8 +379,11 @@ Handler behavior:
   Authenticated media uses a short browser lifetime so it does not remain
   cached long after a guest invitation or admin session expires.
 - Honor `If-None-Match` for `304`; optionally support `Range`.
-- No thumbnails are generated; the UI serves originals with `loading="lazy"`,
-  `decoding="async"`, and CSS sizing.
+- `?w=320|640|960|1280` selects the stored WebP derivative for that width;
+  requests without `w` serve the original.
+- Grid cards use the derivative `srcset`/`sizes` with `loading="lazy"` and
+  `decoding="async"`; the first visible row is `loading="eager"` with
+  `fetchpriority="high"`. Detail/fullscreen views serve the original.
 
 ## 4. Admin data and upload flow
 
@@ -458,6 +465,12 @@ src/
   at offset 8).
 - Generate the key server-side; ignore the client filename except maybe for
   display metadata.
+- Read source dimensions with the Cloudflare Images binding (`env.IMAGES.info`)
+  and generate WebP derivatives at 320, 640, 960, and 1280 px (skipping widths
+  wider than the source) with `scale-down` fit and quality 80.
+- Store each derivative at `_derivatives/<image-key>/<width>.webp` before
+  writing the original, and record its key in the original's `derivatives`
+  metadata. Deleting an image also deletes its derivative keys.
 - `put(key, body, { httpMetadata, customMetadata })` with `contentType`,
   `cacheControl: "private, max-age=3600, immutable"`, and metadata fields.
 - Return `303` redirect to `/admin` (or JSON for a JS-enhanced form).
@@ -519,5 +532,6 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
 2. **Bucket layout:** two private R2 buckets — `PUBLIC_BUCKET` and
    `ADMIN_BUCKET`.
 3. **Ordering:** newest first via reverse-timestamp + ULID keys.
-4. **Uploads:** JPEG, PNG, or WebP only, max 10 MB per file; no Cloudflare Images
-   thumbnails.
+4. **Uploads:** JPEG, PNG, or WebP only, max 10 MB per file; WebP thumbnails
+   are generated on upload with the Cloudflare Images binding and stored in R2
+   alongside the original.

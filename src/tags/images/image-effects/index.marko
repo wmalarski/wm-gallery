@@ -67,6 +67,7 @@ export interface Input {
     alt=imageAlt
     width=(input.image.width > 0 ? input.image.width : undefined)
     height=(input.image.height > 0 ? input.image.height : undefined)
+    fetchpriority="high"
     decoding="async"
     class="max-h-[70vh] w-full object-contain [&:fullscreen]:max-h-none [&:fullscreen]:bg-black"
     style=(imageFilter ? { filter: imageFilter } : undefined)

@@ -19,6 +19,7 @@ function image(overrides: Partial<GalleryImage> = {}): GalleryImage {
     contentType: "image/jpeg",
     size: 1024,
     etag: '"etag-1"',
+    derivatives: [],
     ...overrides,
   };
 }
@@ -139,6 +140,23 @@ describe("admin-image-details", () => {
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("keeps serving the original image in the detail view", () => {
+    const root = mountTemplate(AdminImageDetails, {
+      image: image({
+        derivatives: [
+          { key: `_derivatives/${KEY}/320.webp`, width: 320, contentType: "image/webp" },
+        ],
+      }),
+      collection: "admin",
+      mediaBaseUrl: "/admin/api/media/admin",
+    });
+
+    const img = root.querySelector<HTMLImageElement>("img");
+    expect(img?.getAttribute("src")).toBe(`/admin/api/media/admin/${KEY}`);
+    expect(img?.hasAttribute("srcset")).toBe(false);
+    expect(img?.getAttribute("fetchpriority")).toBe("high");
   });
 
   it("has no accessibility violations", async () => {

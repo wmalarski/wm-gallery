@@ -17,6 +17,7 @@ function image(overrides: Partial<GalleryImage> = {}): GalleryImage {
     contentType: "image/jpeg",
     size: 1024,
     etag: '"etag-1"',
+    derivatives: [],
     ...overrides,
   };
 }
@@ -64,6 +65,27 @@ describe("image-card", () => {
     expect(untitled.querySelector("img")?.alt).toBe("Gallery image");
     expect(untitled.querySelector(".card > figure")).not.toBeNull();
     expect(untitled.querySelector(".card-body")).toBeNull();
+  });
+
+  it("uses responsive derivative sources and eager priority when requested", () => {
+    const key = image().key;
+    const root = mountTemplate(ImageCard, {
+      image: image({
+        derivatives: [
+          { key: `_derivatives/${key}/320.webp`, width: 320, contentType: "image/webp" },
+          { key: `_derivatives/${key}/640.webp`, width: 640, contentType: "image/webp" },
+        ],
+      }),
+      mediaBaseUrl: "/media",
+      priority: true,
+    });
+
+    const img = root.querySelector<HTMLImageElement>("img");
+    expect(img?.getAttribute("src")).toBe(`/media/${key}?w=640`);
+    expect(img?.getAttribute("srcset")).toBe(`/media/${key}?w=320 320w, /media/${key}?w=640 640w`);
+    expect(img?.getAttribute("sizes")).toContain("min-width: 1024px");
+    expect(img?.getAttribute("loading")).toBe("eager");
+    expect(img?.getAttribute("fetchpriority")).toBe("high");
   });
 
   it("has no accessibility violations", async () => {

@@ -17,6 +17,7 @@ function image(index: number, overrides: Partial<GalleryImage> = {}): GalleryIma
     contentType: "image/jpeg",
     size: 1024,
     etag: `"etag-${index}"`,
+    derivatives: [],
     ...overrides,
   };
 }
@@ -37,7 +38,7 @@ function buttonByText(root: HTMLElement, text: string): HTMLButtonElement | unde
 }
 
 describe("image-gallery", () => {
-  it("renders images in ds-cards with lazy loading and numbered page links", () => {
+  it("renders images in ds-cards with eager priority loading and numbered page links", () => {
     const root = mountTemplate(ImageGallery, {
       images: [image(1)],
       page: 2,
@@ -50,11 +51,14 @@ describe("image-gallery", () => {
       "/guest/api/media/0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg",
     );
     expect(img?.alt).toBe("Alt 1");
-    expect(img?.getAttribute("loading")).toBe("lazy");
+    expect(img?.getAttribute("loading")).toBe("eager");
+    expect(img?.getAttribute("fetchpriority")).toBe("high");
     expect(img?.getAttribute("decoding")).toBe("async");
     expect(img?.getAttribute("width")).toBe("640");
     expect(img?.getAttribute("height")).toBe("480");
     expect(root.querySelector(".card-body")?.textContent).toBe("Image 1");
+    expect(root.querySelector(".grid")?.className).toContain("sm:grid-cols-2");
+    expect(root.querySelector(".grid")?.className).toContain("lg:grid-cols-3");
 
     const nav = root.querySelector("nav");
     expect(nav?.getAttribute("aria-label")).toBe("Gallery pagination");
@@ -137,6 +141,50 @@ describe("image-gallery", () => {
     expect(root.querySelectorAll(".card")).toHaveLength(1);
     expect(root.textContent).toContain("No images have been added yet.");
     expect(root.querySelector("nav")).toBeNull();
+  });
+
+  it("marks only the first visible row as high priority and lazy-loads later images", () => {
+    const root = mountTemplate(ImageGallery, {
+      images: [image(1), image(2), image(3), image(4)],
+    });
+
+    const images = root.querySelectorAll<HTMLImageElement>("img");
+    expect(images).toHaveLength(4);
+    for (const img of [...images].slice(0, 3)) {
+      expect(img.getAttribute("loading")).toBe("eager");
+      expect(img.getAttribute("fetchpriority")).toBe("high");
+    }
+    expect(images[3]?.getAttribute("loading")).toBe("lazy");
+    expect(images[3]?.hasAttribute("fetchpriority")).toBe(false);
+  });
+
+  it("uses derivative thumbnails with srcset and sizes for grid cards", () => {
+    const key = "0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg";
+    const root = mountTemplate(ImageGallery, {
+      images: [
+        image(1, {
+          key,
+          width: 4000,
+          height: 3000,
+          derivatives: [
+            { key: `_derivatives/${key}/320.webp`, width: 320, contentType: "image/webp" },
+            { key: `_derivatives/${key}/640.webp`, width: 640, contentType: "image/webp" },
+            { key: `_derivatives/${key}/960.webp`, width: 960, contentType: "image/webp" },
+            { key: `_derivatives/${key}/1280.webp`, width: 1280, contentType: "image/webp" },
+          ],
+        }),
+      ],
+    });
+
+    const img = root.querySelector<HTMLImageElement>("img");
+    expect(img?.getAttribute("src")).toBe(`/guest/api/media/${key}?w=640`);
+    expect(img?.getAttribute("srcset")).toBe(
+      `/guest/api/media/${key}?w=320 320w, /guest/api/media/${key}?w=640 640w, /guest/api/media/${key}?w=960 960w, /guest/api/media/${key}?w=1280 1280w`,
+    );
+    expect(img?.getAttribute("sizes")).toContain("min-width: 1024px");
+    expect(img?.getAttribute("sizes")).toContain("100vw");
+    expect(img?.getAttribute("width")).toBe("4000");
+    expect(img?.getAttribute("height")).toBe("3000");
   });
 
   it("has no accessibility violations", async () => {

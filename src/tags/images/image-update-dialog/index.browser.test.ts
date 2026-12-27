@@ -19,6 +19,7 @@ function image(overrides: Partial<GalleryImage> = {}): GalleryImage {
     contentType: "image/jpeg",
     size: 1024,
     etag: '"etag-1"',
+    derivatives: [],
     ...overrides,
   };
 }

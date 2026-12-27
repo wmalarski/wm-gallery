@@ -192,7 +192,7 @@ export function parseImageUpdate(value: unknown): ValidatedImageUpdate {
 
 export async function readValidatedImageBytes(
   upload: Pick<ValidatedImageUpload, "file" | "contentType">,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const bytes = new Uint8Array(await upload.file.arrayBuffer());
   if (bytes.byteLength === 0) {
     throw badRequest("empty_file", "The image file is empty.");

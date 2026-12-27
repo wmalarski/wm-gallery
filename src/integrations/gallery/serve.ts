@@ -1,6 +1,13 @@
 import * as v from "valibot";
 import { badRequest, jsonErrorResponse } from "@/utils/errors/responses";
-import { getImage, IMAGE_CACHE_CONTROL, isImageKey, parseImageKey } from "./index";
+import {
+  createImageDerivativeKey,
+  IMAGE_CACHE_CONTROL,
+  isImageKey,
+  parseImageDerivativeKey,
+  parseImageDerivativeWidth,
+  parseImageKey,
+} from "./index";
 
 type ImageBucket = Pick<R2Bucket, "get" | "head">;
 
@@ -36,7 +43,11 @@ function imageContentType(object: Pick<R2Object, "httpMetadata" | "key">): strin
   if (stored === "image/jpeg" || stored === "image/png" || stored === "image/webp") {
     return stored;
   }
-  return parseImageKey(object.key)?.contentType ?? "application/octet-stream";
+  return (
+    parseImageKey(object.key)?.contentType ??
+    parseImageDerivativeKey(object.key)?.contentType ??
+    "application/octet-stream"
+  );
 }
 
 function etagOf(object: Pick<R2Object, "httpEtag" | "etag">): string {
@@ -121,11 +132,22 @@ export async function createImageResponse(
     return badRequest("invalid_image_key", "The image key is invalid.");
   }
 
+  const requestedWidth = new URL(request.url).searchParams.get("w");
+  let objectKey = key;
+  if (requestedWidth !== null) {
+    const width = parseImageDerivativeWidth(requestedWidth);
+    const derivativeKey = width ? createImageDerivativeKey(key, width) : null;
+    if (!derivativeKey) {
+      return badRequest("invalid_image_width", "The image width is invalid.");
+    }
+    objectKey = derivativeKey;
+  }
+
   const ifNoneMatch = request.headers.get("if-none-match");
   const rangeHeader = request.headers.get("range");
 
   if (rangeHeader) {
-    const head = await bucket.head(key);
+    const head = await bucket.head(objectKey);
     if (!head) {
       return jsonErrorResponse(404, "not_found");
     }
@@ -141,7 +163,7 @@ export async function createImageResponse(
       return response;
     }
     if (range) {
-      const object = await bucket.get(key, { range });
+      const object = await bucket.get(objectKey, { range });
       if (!object) {
         return jsonErrorResponse(404, "not_found");
       }
@@ -160,7 +182,7 @@ export async function createImageResponse(
     }
   }
 
-  const object = await getImage(bucket, key);
+  const object = await bucket.get(objectKey);
   if (!object) {
     return jsonErrorResponse(404, "not_found");
   }

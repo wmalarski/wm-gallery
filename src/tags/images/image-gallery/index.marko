@@ -27,13 +27,14 @@ static function pageHref(basePath: string, page: number): string {
 
 <div>
   <if=images.length>
-    <div class="grid grid-cols-1 gap-4">
-      <for|image| of=images by="key">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <for|image, index| of=images by="key">
         <if=(cardType === "admin")>
           <admin-image-card
             image=image
             collection=collection
             mediaBaseUrl=mediaBaseUrl
+            priority=(index < 3)
             onUpdated=(updated) => {
               images = images.map((item) => (item.key === updated.key ? updated : item));
             }
@@ -43,7 +44,7 @@ static function pageHref(basePath: string, page: number): string {
           />
         </if>
         <else>
-          <image-card image=image mediaBaseUrl=mediaBaseUrl />
+          <image-card image=image mediaBaseUrl=mediaBaseUrl priority=(index < 3) />
         </else>
       </for>
     </div>

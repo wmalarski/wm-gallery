@@ -1,14 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  createImageDerivativeKey,
   createImageKey,
   createUlid,
   deleteImage,
   getImage,
   IMAGE_CACHE_CONTROL,
+  IMAGE_DERIVATIVE_WIDTHS,
   imageFromR2Object,
   isImageKey,
   listImages,
   listImagesPage,
+  parseImageDerivativeKey,
+  parseImageDerivativeWidth,
   parseImageKey,
   putImage,
   reverseTimestamp,
@@ -125,7 +129,55 @@ describe("image keys", () => {
       contentType: "image/png",
       size: 1024,
       etag: '"etag-1"',
+      derivatives: [],
     });
+  });
+
+  it("creates, parses, and validates derivative keys and widths", () => {
+    const key = createImageKey("image/jpeg", NOW, RANDOM);
+    const derivativeKey = createImageDerivativeKey(key, 640);
+    expect(derivativeKey).toBe(`_derivatives/${key}/640.webp`);
+    expect(createImageDerivativeKey("../secret", 640)).toBeNull();
+    expect(parseImageDerivativeWidth("320")).toBe(320);
+    expect(parseImageDerivativeWidth("640")).toBe(640);
+    expect(parseImageDerivativeWidth("500")).toBeNull();
+    expect(parseImageDerivativeWidth("abc")).toBeNull();
+    expect(parseImageDerivativeKey(derivativeKey)).toEqual({
+      key: derivativeKey,
+      originalKey: key,
+      width: 640,
+      contentType: "image/webp",
+    });
+    expect(parseImageDerivativeKey(`_derivatives/${key}/500.webp`)).toBeNull();
+    expect(parseImageDerivativeKey(key)).toBeNull();
+  });
+
+  it("reads stored derivatives sorted and ignores malformed metadata", () => {
+    const key = createImageKey("image/jpeg", NOW, RANDOM);
+    const large = createImageDerivativeKey(key, 640)!;
+    const small = createImageDerivativeKey(key, 320)!;
+    const image = imageFromR2Object(
+      createObject(key, {
+        customMetadata: {
+          title: "T",
+          derivatives: JSON.stringify([
+            { key: large, width: 640, contentType: "image/webp" },
+            { key: small, width: 320, contentType: "image/webp" },
+            { key: large, width: 640, contentType: "image/webp" },
+            { key: "../bad", width: 320, contentType: "image/webp" },
+          ]),
+        },
+      }),
+    );
+    expect(image.derivatives).toEqual([
+      { key: small, width: 320, contentType: "image/webp" },
+      { key: large, width: 640, contentType: "image/webp" },
+    ]);
+
+    const malformed = imageFromR2Object(
+      createObject(key, { customMetadata: { derivatives: "not-json" } }),
+    );
+    expect(malformed.derivatives).toEqual([]);
   });
 });
 
@@ -168,6 +220,7 @@ describe("image writes", () => {
           width: "640",
           height: "480",
           uploadedAt: new Date(NOW).toISOString(),
+          derivatives: "[]",
         },
       },
     });
@@ -181,7 +234,62 @@ describe("image writes", () => {
       contentType: "image/jpeg",
       size: 3,
       etag: '"stored-etag"',
+      derivatives: [],
     });
+  });
+
+  it("stores derivative objects before the original and records their keys in metadata", async () => {
+    const calls: {
+      key: string;
+      body: unknown;
+      options: R2PutOptions | undefined;
+    }[] = [];
+    const bucket = {
+      async put(key: string, body: unknown, options?: R2PutOptions): Promise<R2Object> {
+        calls.push({ key, body, options });
+        return createObject(key, { size: 3, etag: "stored-etag", httpEtag: '"stored-etag"' });
+      },
+    } as unknown as Pick<R2Bucket, "put">;
+
+    const originalBody = new Uint8Array([1, 2, 3]);
+    const smallBody = new Uint8Array([4, 5]);
+    const largeBody = new Uint8Array([6, 7, 8]);
+    const image = await putImage(bucket, {
+      contentType: "image/jpeg",
+      body: originalBody,
+      derivatives: [
+        { width: 640, contentType: "image/webp", body: largeBody },
+        { width: 320, contentType: "image/webp", body: smallBody },
+      ],
+      nowMs: NOW,
+      randomBytes: RANDOM,
+    });
+
+    const originalKey = createImageKey("image/jpeg", NOW, RANDOM);
+    const smallKey = createImageDerivativeKey(originalKey, 320)!;
+    const largeKey = createImageDerivativeKey(originalKey, 640)!;
+    expect(calls.map((call) => call.key)).toEqual([largeKey, smallKey, originalKey]);
+    expect(calls[0]).toEqual({
+      key: largeKey,
+      body: largeBody,
+      options: {
+        httpMetadata: {
+          contentType: "image/webp",
+          cacheControl: IMAGE_CACHE_CONTROL,
+        },
+        customMetadata: { originalKey, width: "640" },
+      },
+    });
+    expect(calls[2]?.options?.customMetadata?.derivatives).toBe(
+      JSON.stringify([
+        { key: smallKey, width: 320, contentType: "image/webp" },
+        { key: largeKey, width: 640, contentType: "image/webp" },
+      ]),
+    );
+    expect(image.derivatives).toEqual([
+      { key: smallKey, width: 320, contentType: "image/webp" },
+      { key: largeKey, width: 640, contentType: "image/webp" },
+    ]);
   });
 
   it("rejects invalid metadata before writing", async () => {
@@ -249,6 +357,7 @@ describe("image writes", () => {
       width: "640",
       height: "480",
       uploadedAt: new Date(NOW).toISOString(),
+      derivatives: "[]",
     });
     expect(puts[0]?.options?.httpMetadata).toEqual({
       contentType: "image/jpeg",
@@ -263,6 +372,7 @@ describe("image writes", () => {
       uploadedAt: new Date(NOW).toISOString(),
       contentType: "image/jpeg",
       etag: '"new-etag"',
+      derivatives: [],
     });
   });
 
@@ -291,24 +401,29 @@ describe("image writes", () => {
   it("gets and deletes only keys matching the generated pattern", async () => {
     const key = createImageKey("image/jpeg", NOW, RANDOM);
     const object = createObject(key);
-    const calls: string[] = [];
+    const getCalls: string[] = [];
+    const deleteCalls: (string | string[])[] = [];
     const bucket = {
       async get(requested: string) {
-        calls.push(`get:${requested}`);
+        getCalls.push(requested);
         return requested === key ? object : null;
       },
-      async delete(requested: string) {
-        calls.push(`delete:${requested}`);
+      async delete(requested: string | string[]) {
+        deleteCalls.push(requested);
       },
     } as unknown as Pick<R2Bucket, "get" | "delete">;
 
     await expect(getImage(bucket, "../secret")).resolves.toBeNull();
     await expect(deleteImage(bucket, "_internal/invites/x")).resolves.toBe(false);
-    expect(calls).toEqual([]);
+    expect(getCalls).toEqual([]);
+    expect(deleteCalls).toEqual([]);
 
     await expect(getImage(bucket, key)).resolves.toBe(object);
     await expect(deleteImage(bucket, key)).resolves.toBe(true);
-    expect(calls).toEqual([`get:${key}`, `delete:${key}`]);
+    expect(getCalls).toEqual([key]);
+    expect(deleteCalls).toEqual([
+      [key, ...IMAGE_DERIVATIVE_WIDTHS.map((width) => createImageDerivativeKey(key, width))],
+    ]);
   });
 });
 
