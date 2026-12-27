@@ -8,7 +8,7 @@ afterEach(cleanupMountedTemplates);
 
 function linksByText(root: HTMLElement): Record<string, HTMLAnchorElement> {
   return Object.fromEntries(
-    Array.from(root.querySelectorAll<HTMLAnchorElement>("a")).map((link) => [
+    Array.from(root.querySelectorAll<HTMLAnchorElement>("a"), (link) => [
       link.textContent?.trim() ?? "",
       link,
     ]),

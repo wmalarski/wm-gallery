@@ -17,6 +17,10 @@ import {
 
 const NOW = Date.UTC(2026, 11, 22, 12, 0, 0);
 const RANDOM = new Uint8Array(10).fill(0);
+const JPEG_KEY_PATTERN = /^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.jpg$/;
+const PNG_KEY_PATTERN = /^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.png$/;
+const WEBP_KEY_PATTERN = /^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.webp$/;
+const KEY_ULID_PATTERN = /-([0-9A-Z]{26})/;
 
 function createObject(
   key: string,
@@ -63,9 +67,9 @@ describe("image keys", () => {
     const newer = createImageKey("image/png", NOW + 1000, RANDOM);
     const newest = createImageKey("image/webp", NOW + 2000, RANDOM);
 
-    expect(older).toMatch(/^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.jpg$/);
-    expect(newer).toMatch(/^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.png$/);
-    expect(newest).toMatch(/^\d{13}-[0-9A-HJKMNP-TV-Z]{26}\.webp$/);
+    expect(older).toMatch(JPEG_KEY_PATTERN);
+    expect(newer).toMatch(PNG_KEY_PATTERN);
+    expect(newest).toMatch(WEBP_KEY_PATTERN);
     expect(newest < newer).toBe(true);
     expect(older.startsWith(reverseTimestamp(NOW))).toBe(true);
     expect(newer < older).toBe(true);
@@ -98,9 +102,7 @@ describe("image keys", () => {
     expect(isImageKey(key.replace(".png", ".gif"))).toBe(false);
     expect(isImageKey(key.replace("-", "/"))).toBe(false);
     expect(
-      isImageKey(
-        key.replace(/-([0-9A-Z]{26})/, (_match, ulid: string) => `-${ulid.toLowerCase()}`),
-      ),
+      isImageKey(key.replace(KEY_ULID_PATTERN, (_match, ulid: string) => `-${ulid.toLowerCase()}`)),
     ).toBe(false);
     expect(() => createImageKey("image/gif", NOW, RANDOM)).toThrow(RangeError);
   });

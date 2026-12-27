@@ -36,7 +36,7 @@ describe("invite-generator", () => {
       throw new Error("Expected a select element");
     }
     expect(select.value).toBe("86400");
-    expect(Array.from(select.options).map((option) => option.text)).toEqual([
+    expect(Array.from(select.options, (option) => option.text)).toEqual([
       "1 hour",
       "24 hours",
       "7 days",
@@ -122,7 +122,7 @@ describe("invite-generator", () => {
       submitButton(root).click();
       await wait();
 
-      const copyButton = Array.from(root.querySelectorAll<HTMLButtonElement>("button")).find(
+      const copyButton = [...root.querySelectorAll<HTMLButtonElement>("button")].find(
         (button) => button.textContent?.trim() === "Copy link",
       );
       expect(copyButton).toBeDefined();
@@ -159,7 +159,7 @@ describe("invite-generator", () => {
       submitButton(root).click();
       await wait();
 
-      const copyButton = Array.from(root.querySelectorAll<HTMLButtonElement>("button")).find(
+      const copyButton = [...root.querySelectorAll<HTMLButtonElement>("button")].find(
         (button) => button.textContent?.trim() === "Copy link",
       );
       copyButton!.click();

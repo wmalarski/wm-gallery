@@ -6,8 +6,10 @@ import {
 } from "@/utils/errors/responses";
 import { applySecurityHeaders, createCspNonce } from "@/utils/security/headers";
 
+const API_PATH_PATTERN = /(?:^|\/)api(?:\/|$)/;
+
 function isApiRoute(route: string, pathname: string): boolean {
-  return route.includes("/api/") || route.endsWith("/api") || /(?:^|\/)api(?:\/|$)/.test(pathname);
+  return route.includes("/api/") || route.endsWith("/api") || API_PATH_PATTERN.test(pathname);
 }
 
 /**

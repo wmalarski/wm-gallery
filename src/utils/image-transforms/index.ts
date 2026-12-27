@@ -57,7 +57,7 @@ const colorsParamSchema = v.pipe(
   v.safeInteger(),
   v.minValue(COLOR_COUNT_OPTIONS[0]),
   v.transform((value): number => {
-    const matchingOption = [...COLOR_COUNT_OPTIONS].reverse().find((option) => option <= value);
+    const matchingOption = COLOR_COUNT_OPTIONS.toReversed().find((option) => option <= value);
     return matchingOption ?? COLOR_COUNT_OPTIONS[0];
   }),
 );

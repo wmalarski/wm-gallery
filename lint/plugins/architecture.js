@@ -1,6 +1,7 @@
 import { definePlugin, defineRule } from "vite-plus/lint/plugins";
 
 const ERROR_RESPONSE_HELPERS_FILE = "/src/utils/errors/responses.ts";
+const HTML_PATTERN = /<!doctype html|<html[\s>]/i;
 
 function getStaticStatus(node) {
   if (!node || node.type !== "ObjectExpression") {
@@ -34,12 +35,10 @@ function isHtmlString(node) {
     return false;
   }
   if (node.type === "Literal" && typeof node.value === "string") {
-    return /<!doctype html|<html[\s>]/i.test(node.value);
+    return HTML_PATTERN.test(node.value);
   }
   if (node.type === "TemplateLiteral") {
-    return node.quasis.some((quasi) =>
-      /<!doctype html|<html[\s>]/i.test(quasi.value.cooked ?? quasi.value.raw),
-    );
+    return node.quasis.some((quasi) => HTML_PATTERN.test(quasi.value.cooked ?? quasi.value.raw));
   }
   return false;
 }

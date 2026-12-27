@@ -40,7 +40,7 @@ describe("image-upload", () => {
 
   it("opens and closes the dialog with its buttons", async () => {
     const root = mountTemplate(ImageUpload, { collection: "public" });
-    const [trigger, cancel] = Array.from(root.querySelectorAll<HTMLButtonElement>("button"));
+    const [trigger, cancel] = [...root.querySelectorAll<HTMLButtonElement>("button")];
     const dialog = root.querySelector("dialog");
 
     trigger!.click();

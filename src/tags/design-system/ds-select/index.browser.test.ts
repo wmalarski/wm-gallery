@@ -33,10 +33,7 @@ describe("ds-select", () => {
     expect(select?.name).toBe("fruit");
     expect(select?.classList.contains("select-success")).toBe(true);
     expect(select?.classList.contains("select-lg")).toBe(true);
-    expect(Array.from(select?.options ?? []).map((option) => option.text)).toEqual([
-      "Alpha",
-      "Beta",
-    ]);
+    expect(Array.from(select?.options ?? [], (option) => option.text)).toEqual(["Alpha", "Beta"]);
     expect(root.textContent).toContain("Fruit");
     expect(root.textContent).toContain("Pick one");
   });

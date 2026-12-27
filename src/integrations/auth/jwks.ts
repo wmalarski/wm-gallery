@@ -3,6 +3,9 @@ import * as v from "valibot";
 
 const JWKS_CACHE_MAX_AGE_MS = 60 * 60 * 1000;
 const jwksCache = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
+const PROTOCOL_PATTERN = /^https?:\/\//i;
+const TRAILING_SLASHES_PATTERN = /\/+$/g;
+const INVALID_HOST_PATTERN = /[\s/?#]/;
 
 /** Clears the in-isolate Access JWKS cache (used by tests). */
 export function clearAccessCertsCache(): void {
@@ -10,10 +13,7 @@ export function clearAccessCertsCache(): void {
 }
 
 function normalizeTeamDomain(teamDomain: string): string {
-  return teamDomain
-    .trim()
-    .replace(/^https?:\/\//i, "")
-    .replaceAll(/\/+$/g, "");
+  return teamDomain.trim().replace(PROTOCOL_PATTERN, "").replaceAll(TRAILING_SLASHES_PATTERN, "");
 }
 
 function getAccessJwks(
@@ -49,7 +49,7 @@ export async function verifyAccessJwt(
 ): Promise<{ email: string } | null> {
   const host = normalizeTeamDomain(options.teamDomain);
   const expectedAud = options.aud;
-  if (!host || /[\s/?#]/.test(host) || !expectedAud) {
+  if (!host || INVALID_HOST_PATTERN.test(host) || !expectedAud) {
     return null;
   }
 

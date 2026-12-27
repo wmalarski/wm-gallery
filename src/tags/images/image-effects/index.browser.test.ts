@@ -5,6 +5,7 @@ import { cleanupMountedTemplates, mountTemplate } from "@/utils/test/browser";
 import ImageEffects from "./index.marko";
 
 const INITIAL_URL = window.location.href;
+const FILTER_URL_PATTERN = /url\(["']?#/;
 
 afterEach(() => {
   cleanupMountedTemplates();
@@ -29,7 +30,7 @@ function image(overrides: Partial<GalleryImage> = {}): GalleryImage {
 }
 
 function buttonByText(root: HTMLElement, text: string): HTMLButtonElement | undefined {
-  return Array.from(root.querySelectorAll<HTMLButtonElement>("button")).find(
+  return [...root.querySelectorAll<HTMLButtonElement>("button")].find(
     (button) => button.textContent?.trim() === text,
   );
 }
@@ -119,7 +120,7 @@ describe("image-effects", () => {
       setTimeout(resolve, 20);
     });
 
-    expect(img.style.filter).toMatch(/url\(["']?#/);
+    expect(img.style.filter).toMatch(FILTER_URL_PATTERN);
     expect(root.querySelector("svg filter feFuncR")?.getAttribute("tableValues")).toBe("0 1");
     expect(new URLSearchParams(window.location.search).get("colors")).toBe("8");
   });
@@ -142,7 +143,7 @@ describe("image-effects", () => {
     ).toBe("64");
     expect(img.style.filter).toContain("grayscale(1)");
     expect(img.style.filter).toContain("contrast(1.25)");
-    expect(img.style.filter).toMatch(/url\(["']?#/);
+    expect(img.style.filter).toMatch(FILTER_URL_PATTERN);
     expect(root.querySelector("svg filter feFuncR")?.getAttribute("tableValues")).toBe(
       "0 0.3333 0.6667 1",
     );

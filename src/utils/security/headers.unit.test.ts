@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { applySecurityHeaders, buildContentSecurityPolicy, createCspNonce } from "./headers";
 
+const URL_SAFE_PATTERN = /^[A-Za-z0-9_-]+$/;
+
 const BASE_OPTIONS = {
   pathname: "/",
   nonce: "test-nonce",
@@ -42,7 +44,7 @@ describe("security headers", () => {
     const first = createCspNonce();
     const second = createCspNonce();
 
-    expect(first).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(first).toMatch(URL_SAFE_PATTERN);
     expect(first.length).toBeGreaterThanOrEqual(20);
     expect(second).not.toBe(first);
   });

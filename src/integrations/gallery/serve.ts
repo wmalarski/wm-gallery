@@ -6,10 +6,13 @@ type ImageBucket = Pick<R2Bucket, "get" | "head">;
 
 type ParsedRange = { offset: number; length: number } | "unsatisfiable" | null;
 
+const BYTES_PREFIX_PATTERN = /^bytes=/i;
+const WEAK_ETAG_PREFIX_PATTERN = /^W\//i;
+
 const byteRangeHeaderSchema = v.pipe(
   v.string(),
   v.trim(),
-  v.check((value) => /^bytes=/i.test(value), "Expected a bytes range"),
+  v.check((value) => BYTES_PREFIX_PATTERN.test(value), "Expected a bytes range"),
   v.transform((value) => value.slice(6).trim()),
   v.check((spec) => spec.length > 0 && !spec.includes(","), "Expected a single byte range"),
   v.regex(/^(\d*)-(\d*)$/, "Invalid byte range syntax"),
@@ -41,7 +44,7 @@ function etagOf(object: Pick<R2Object, "httpEtag" | "etag">): string {
 }
 
 function normalizeEtag(value: string): string {
-  return value.trim().replace(/^W\//i, "");
+  return value.trim().replace(WEAK_ETAG_PREFIX_PATTERN, "");
 }
 
 function etagMatches(header: string | null, etag: string): boolean {

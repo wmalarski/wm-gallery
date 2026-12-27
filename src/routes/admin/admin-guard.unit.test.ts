@@ -61,7 +61,7 @@ const adminFiles = listFiles(ADMIN_ROOT);
 const routeFiles = adminFiles.filter(
   (file) => file.endsWith(`${sep}+page.marko`) || file.endsWith(`${sep}+handler.ts`),
 );
-const routePaths = [...new Set(routeFiles.map(routePathForFile))].sort();
+const routePaths = [...new Set(routeFiles.map(routePathForFile))].toSorted();
 const handlerFiles = adminFiles.filter((file) => file.endsWith(`${sep}+handler.ts`));
 const isApiPath = (pathname: string) =>
   pathname === "/admin/api" || pathname.startsWith("/admin/api/");

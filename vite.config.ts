@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import cloudflare from "@cloudflare/oxlint-config/vite-plus";
+import e18e from "@e18e/eslint-plugin";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
@@ -73,8 +74,13 @@ export default defineConfig(({ mode }) => ({
   lint: {
     extends: [cloudflare],
     env: cloudflare.env,
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    jsPlugins: [
+      { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+      { name: "e18e", specifier: "@e18e/eslint-plugin" },
+    ],
     rules: {
+      // e18e recommended modernization and performance rules.
+      ...e18e.configs.recommended.rules,
       "vite-plus/prefer-vite-plus-imports": "error",
       // Workers run in a single realm; intentional checks such as
       // `error instanceof Response` and `value instanceof Date` are safe.

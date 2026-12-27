@@ -8,7 +8,7 @@ afterEach(cleanupMountedTemplates);
 const KEY = "0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg";
 
 function clickButtonByText(root: HTMLElement, text: string): void {
-  const button = Array.from(root.querySelectorAll<HTMLButtonElement>("button")).find(
+  const button = [...root.querySelectorAll<HTMLButtonElement>("button")].find(
     (candidate) => candidate.textContent?.trim() === text,
   );
   expect(button).not.toBeUndefined();

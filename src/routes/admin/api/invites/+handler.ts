@@ -8,6 +8,8 @@ import {
   serverNotConfiguredResponse,
 } from "@/utils/errors/responses";
 
+const DIGITS_PATTERN = /^\d+$/;
+
 const LIFETIME_ALIASES: Record<string, number> = {
   "1h": 60 * 60,
   "1 hour": 60 * 60,
@@ -31,7 +33,7 @@ const inviteLifetimeSchema = v.union([
     v.transform((value) =>
       Object.hasOwn(LIFETIME_ALIASES, value)
         ? LIFETIME_ALIASES[value]
-        : /^\d+$/.test(value)
+        : DIGITS_PATTERN.test(value)
           ? Number(value)
           : 0,
     ),

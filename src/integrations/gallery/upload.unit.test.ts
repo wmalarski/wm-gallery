@@ -211,13 +211,13 @@ describe("upload byte validation", () => {
       file: fileOf(PNG_BYTES, "image/png"),
       contentType: "image/png",
     });
-    expect(Array.from(bytes)).toEqual(Array.from(PNG_BYTES));
+    expect([...bytes]).toEqual([...PNG_BYTES]);
 
     const webpBytes = await readValidatedImageBytes({
       file: fileOf(WEBP_BYTES, "image/webp"),
       contentType: "image/webp",
     });
-    expect(Array.from(webpBytes)).toEqual(Array.from(WEBP_BYTES));
+    expect([...webpBytes]).toEqual([...WEBP_BYTES]);
   });
 
   it("rejects files whose bytes do not match the declared type", async () => {

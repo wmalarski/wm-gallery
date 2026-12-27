@@ -11,6 +11,7 @@ import { signToken } from "@/utils/tokens/tokens";
 
 const NOW = Date.UTC(2026, 11, 22, 12, 0, 0);
 const SECRET = "invite-secret";
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 describe("invite tokens", () => {
   it("creates and verifies a signed invite payload", async () => {
@@ -20,7 +21,7 @@ describe("invite tokens", () => {
       iat: Math.floor(NOW / 1000),
       exp: Math.floor(NOW / 1000) + 3600,
     });
-    expect(payload.jti).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+    expect(payload.jti).toMatch(UUID_PATTERN);
 
     await expect(verifyInviteToken(token, SECRET, NOW + 1000)).resolves.toEqual({
       ok: true,

@@ -24,7 +24,7 @@ function image(overrides: Partial<GalleryImage> = {}): GalleryImage {
 }
 
 function buttonByText(root: HTMLElement, text: string): HTMLButtonElement | undefined {
-  return Array.from(root.querySelectorAll<HTMLButtonElement>("button")).find(
+  return [...root.querySelectorAll<HTMLButtonElement>("button")].find(
     (button) => button.textContent?.trim() === text,
   );
 }

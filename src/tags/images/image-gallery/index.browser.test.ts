@@ -23,7 +23,7 @@ function image(index: number, overrides: Partial<GalleryImage> = {}): GalleryIma
 
 function linksByText(root: HTMLElement): Record<string, HTMLAnchorElement> {
   return Object.fromEntries(
-    Array.from(root.querySelectorAll<HTMLAnchorElement>("a")).map((link) => [
+    Array.from(root.querySelectorAll<HTMLAnchorElement>("a"), (link) => [
       link.textContent?.trim() ?? "",
       link,
     ]),
@@ -31,7 +31,7 @@ function linksByText(root: HTMLElement): Record<string, HTMLAnchorElement> {
 }
 
 function buttonByText(root: HTMLElement, text: string): HTMLButtonElement | undefined {
-  return Array.from(root.querySelectorAll<HTMLButtonElement>("button")).find(
+  return [...root.querySelectorAll<HTMLButtonElement>("button")].find(
     (button) => button.textContent?.trim() === text,
   );
 }
@@ -175,7 +175,7 @@ describe("image-gallery admin cards", () => {
     expect(root.querySelector("button[aria-label='Remove Image 1']")?.textContent?.trim()).toBe(
       "Remove",
     );
-    const detailLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>(".card a"));
+    const detailLinks = [...root.querySelectorAll<HTMLAnchorElement>(".card a")];
     expect(detailLinks).toHaveLength(2);
     expect(detailLinks[0]?.textContent?.trim()).toBe("Details");
     expect(detailLinks[0]?.getAttribute("href")).toBe(

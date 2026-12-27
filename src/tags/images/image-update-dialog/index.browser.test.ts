@@ -24,7 +24,7 @@ function image(overrides: Partial<GalleryImage> = {}): GalleryImage {
 }
 
 function clickButtonByText(root: HTMLElement, text: string): void {
-  const button = Array.from(root.querySelectorAll<HTMLButtonElement>("button")).find(
+  const button = [...root.querySelectorAll<HTMLButtonElement>("button")].find(
     (candidate) => candidate.textContent?.trim() === text,
   );
   expect(button).not.toBeUndefined();
