@@ -24,6 +24,8 @@ const PERMISSIONS_POLICY = [
   "usb=()",
 ].join(", ");
 
+type HeaderResponse = Pick<Response, "body" | "headers" | "status" | "statusText">;
+
 interface SecurityHeaderOptions {
   /** Request pathname used to choose path-specific cache and referrer policies. */
   pathname: string;
@@ -95,7 +97,10 @@ function setResponseHeaders(headers: Headers, options: SecurityHeaderOptions): v
  * Applies baseline security headers plus cache and referrer policies to every
  * Worker response, including error pages returned directly from middleware.
  */
-export function applySecurityHeaders(response: Response, options: SecurityHeaderOptions): Response {
+export function applySecurityHeaders<T extends HeaderResponse>(
+  response: T,
+  options: SecurityHeaderOptions,
+): T | Response {
   try {
     setResponseHeaders(response.headers, options);
     return response;

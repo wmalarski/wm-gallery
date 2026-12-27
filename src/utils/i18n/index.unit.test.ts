@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import { m } from "@/integrations/paraglide/messages";
-import { paraglideMiddleware } from "@/integrations/paraglide/server";
 import { getLocale } from "@/integrations/paraglide/runtime";
 import { formatBytes, formatDateTime, formatDateTimeValue } from "@/utils/i18n";
 
@@ -63,25 +62,8 @@ describe("i18n", () => {
     expect(formatBytes(1024 * 1024)).toBe("1.0 MB");
   });
 
-  it("resolves the supported locale and falls back to the base locale", async () => {
-    const resolveLocale = (headers: HeadersInit) =>
-      paraglideMiddleware(
-        new Request("https://gallery.example.com/", { headers }),
-        async () => new Response(JSON.stringify({ locale: getLocale(), title: m.gallery_title() })),
-      );
-
-    const cookieResponse = await resolveLocale({ cookie: "PARAGLIDE_LOCALE=en" });
-    await expect(cookieResponse.json()).resolves.toEqual({
-      locale: "en",
-      title: "Gallery",
-    });
-
-    const unsupportedResponse = await resolveLocale({
-      "accept-language": "pl-PL,pl;q=0.9,en;q=0.8",
-    });
-    await expect(unsupportedResponse.json()).resolves.toEqual({
-      locale: "en",
-      title: "Gallery",
-    });
+  it("uses the static English locale without request-scoped middleware", () => {
+    expect(getLocale()).toBe("en");
+    expect(m.gallery_title()).toBe("Gallery");
   });
 });

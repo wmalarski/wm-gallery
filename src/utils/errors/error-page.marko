@@ -1,5 +1,4 @@
 import "../../styles/global.css";
-import { getLocale, getTextDirection } from "@/integrations/paraglide/runtime";
 import jetBrainsMonoLatinWoff2 from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 
 export interface Input {
@@ -9,10 +8,8 @@ export interface Input {
 }
 
 <const/heading=input.status + " " + input.title>
-<const/locale = getLocale()>
-
 <!doctype html>
-<html lang=locale dir=getTextDirection(locale)>
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

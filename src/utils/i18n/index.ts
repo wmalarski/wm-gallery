@@ -1,14 +1,13 @@
-import { getLocale } from "@/integrations/paraglide/runtime";
 import type { Locale } from "@/integrations/paraglide/runtime";
 
-export function formatDateTime(timestampMs: number, locale: Locale = getLocale()): string {
+export function formatDateTime(timestampMs: number, locale: Locale = "en"): string {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(timestampMs);
 }
 
-export function formatDateTimeValue(value: string, locale: Locale = getLocale()): string {
+export function formatDateTimeValue(value: string, locale: Locale = "en"): string {
   const timestamp = Date.parse(value);
   return Number.isNaN(timestamp) ? value : formatDateTime(timestamp, locale);
 }

@@ -1,4 +1,3 @@
-import { getLocale, getTextDirection } from "@/integrations/paraglide/runtime";
 import { m } from "@/integrations/paraglide/messages";
 import jetBrainsMonoLatinWoff2 from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import "../styles/global.css";
@@ -8,10 +7,8 @@ static function getPageTitle(meta: object): string {
   return key === "home" ? m.meta_home_title() : m.meta_title();
 }
 
-<const/locale = getLocale()>
-
 <!doctype html>
-<html lang=locale dir=getTextDirection(locale)>
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">

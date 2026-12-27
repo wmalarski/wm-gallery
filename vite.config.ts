@@ -24,11 +24,14 @@ const adapter = {
 };
 
 export default defineConfig(({ mode }) => ({
-  // Never inline a dev preview role into production bundles. Combined with the
-  // `import.meta.env.DEV` guard in dev-preview.ts, production builds compile
-  // out and cannot honor dev identities.
-  define:
-    mode === "production" ? { "import.meta.env.VITE_DEV_PREVIEW_ROLE": "undefined" } : undefined,
+  define: {
+    // Single supported locale for Paraglide's static-locale expression.
+    "globalThis.__PARAGLIDE_STATIC_LOCALE__": JSON.stringify("en"),
+    // Never inline a dev preview role into production bundles. Combined with the
+    // `import.meta.env.DEV` guard in dev-preview.ts, production builds compile
+    // out and cannot honor dev identities.
+    ...(mode === "production" ? { "import.meta.env.VITE_DEV_PREVIEW_ROLE": "undefined" } : null),
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

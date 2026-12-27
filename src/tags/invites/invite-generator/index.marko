@@ -81,7 +81,7 @@ import { formatDateTimeValue } from "@/utils/i18n";
       />
       <p class="text-sm text-base-content/70">
         ${m.admin_invites_expires_label()}
-        <time datetime=inviteExpiresAt>${formatDateTimeValue(inviteExpiresAt)}</time>
+        <time datetime=inviteExpiresAt>${formatDateTimeValue(inviteExpiresAt, "en")}</time>
       </p>
       <if=copyError>
         <ds-alert color="error">${copyError}</ds-alert>

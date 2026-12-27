@@ -204,10 +204,11 @@ collection.
 Authentication is scoped to each route group instead of being decided by the
 root middleware:
 
-1. The root `+middleware.ts` establishes Paraglide's request-scoped locale
-   context, enforces cross-origin request protection on state-changing methods,
-   and applies security, cache, and referrer headers to every response
-   (including middleware-rendered error pages) with a per-response CSP nonce.
+1. The root `+middleware.ts` enforces cross-origin request protection on
+   state-changing methods and applies security, cache, and referrer headers to
+   every response (including middleware-rendered error pages) with a
+   per-response CSP nonce. Paraglide's single `en` locale is resolved
+   statically without request middleware.
 2. The top-level `/admin/+middleware.ts` covers every `/admin/*` route. It
    verifies an Access JWT (`Cf-Access-Jwt-Assertion`) against the team's Access
    certs (`iss`, `aud`, `exp`), never trusting the email header alone. Missing
@@ -431,7 +432,7 @@ src/
     tokens/
       tokens.ts        # shared JWT token helpers (jose)
   routes/
-    +middleware.ts          # Paraglide locale context
+    +middleware.ts          # CSRF protection and security headers
     _gallery/               # pathless group for / (admin or guest)
       +middleware.ts        # Access or guest viewer
       +page.marko           # gallery

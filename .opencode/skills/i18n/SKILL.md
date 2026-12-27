@@ -8,8 +8,9 @@ description: Localize UI copy and maintain the Paraglide/inlang i18n setup in th
 This app uses Paraglide JS (`@inlang/paraglide-js`) compiled from the inlang
 project in `project.inlang/`. English (`en`) is currently the only supported
 locale, and there is no locale picker in the UI. Paraglide is used because it
-is Vite-native, compiles messages to typed tree-shakable functions, and works
-on Cloudflare Workers with request-scoped `AsyncLocalStorage`.
+is Vite-native, compiles messages to typed tree-shakable functions, and resolves
+the single locale statically without request-scoped middleware or
+`AsyncLocalStorage`.
 
 ## Files
 
@@ -18,11 +19,10 @@ on Cloudflare Workers with request-scoped `AsyncLocalStorage`.
 | `messages/en.json` | Source translations; the only file to edit for copy changes |
 | `scripts/check-unused-messages.mjs` | Reports message keys not referenced by app source; `--fix` removes them |
 | `project.inlang/settings.json` | Locales (`en`), base locale, and JSON format plugin |
-| `project.inlang/paraglide.config.ts` | Output dir, TS declarations, locale strategy |
+| `project.inlang/paraglide.config.ts` | Output dir, TS declarations, static single-locale configuration |
 | `src/integrations/paraglide/` | Generated output; git-ignored, fmt/lint-ignored, never edit |
-| `src/routes/+middleware.ts` | Wraps all requests in `paraglideMiddleware()` for request-scoped locale |
-| `src/utils/i18n/index.ts` | `formatDateTime()` using `Intl.DateTimeFormat` and active locale |
-| `src/utils/i18n/index.unit.test.ts` | Key parity, unused-message, formatting, and locale fallback tests |
+| `src/utils/i18n/index.ts` | `formatDateTime()` using `Intl.DateTimeFormat` with the `en` locale |
+| `src/utils/i18n/index.unit.test.ts` | Key parity, unused-message, formatting, and static-locale tests |
 | `src/utils/errors/responses.ts` | Localized browser error pages; API JSON error codes stay stable |
 
 Integration output lives under `src/integrations/<name>/` (for example
@@ -35,9 +35,10 @@ Integration output lives under `src/integrations/<name>/` (for example
 - Import messages with `import { m } from "@/integrations/paraglide/messages";`
   and call `m.key()` or `m.key({ param })`. Message files use `{param}`
   placeholders and support inlang plurals/selects/variants.
-- Use `getLocale()` and `getTextDirection()` from
-  `@/integrations/paraglide/runtime` for `<html lang>` and `dir`.
-- Format dates/numbers with `formatDateTime()` or `Intl` using `getLocale()`,
+- Declare `<html lang="en" dir="ltr">` directly in `src/routes/+layout.marko`
+  and `src/utils/errors/error-page.marko`; do not add request-scoped locale
+  middleware for the single locale.
+- Format dates/numbers with `formatDateTime(..., "en")` or `Intl` using `"en"`,
   not `toLocaleString()` without a locale.
 - Keep markup in the Marko template and split a message around it (for example
   render two message keys around the markup: `${m.message_lead()} <code>...</code> ${m.message_trail()}`).
@@ -65,12 +66,16 @@ Integration output lives under `src/integrations/<name>/` (for example
   `node scripts/check-unused-messages.mjs --fix` to delete unused keys; the
   `vp test` suite also runs the check).
 - Add a locale: add the tag to `locales` in `project.inlang/settings.json`,
-  create `messages/<locale>.json` with the same keys as `messages/en.json`, then
-  run `vp run i18n:compile` and `vp test`. `prepare` compiles messages after
+  create `messages/<locale>.json` with the same keys as `messages/en.json`,
+  remove the static locale config and `globalThis.__PARAGLIDE_STATIC_LOCALE__`
+  define in `vite.config.ts`, and decide how localized HTML/dates should resolve,
+  then run `vp run i18n:compile` and `vp test`. `prepare` compiles messages after
   install.
 - The Vite plugin in `vite.config.ts` compiles messages during `dev` and
   `build`; `src/integrations/paraglide/` is generated and must not be committed.
-- Locale resolution order is `PARAGLIDE_LOCALE` cookie, `Accept-Language` /
-  browser preference, then the `en` base locale. Unsupported locales fall back
-  to `en`. There are no localized URL prefixes, preserving `/invite/*`,
+- The `en` locale is resolved statically (`strategy: ["baseLocale"]`,
+  `experimentalStaticLocale` backed by a Vite define,
+  `disableAsyncLocalStorage`), so bundlers drop the Paraglide runtime from the
+  client and requests do not clone requests or add `Vary: Cookie,
+  Accept-Language` headers (including to media responses). There are no localized URL prefixes, preserving `/invite/*`,
   `/guest/*`, and `/admin/*` paths for Cloudflare Access.

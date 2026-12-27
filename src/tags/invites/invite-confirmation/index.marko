@@ -15,7 +15,7 @@ export interface Input {
     <p>
       ${m.invite_expires_lead()}
       <time datetime=new Date(expiresAt).toISOString()>
-        ${formatDateTime(expiresAt)}
+        ${formatDateTime(expiresAt, "en")}
       </time>.
     </p>
     <form method="post">
