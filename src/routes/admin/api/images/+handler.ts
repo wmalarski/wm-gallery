@@ -1,7 +1,8 @@
 import * as v from "valibot";
 import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
-import { ADMIN_COLLECTION, putImage } from "@/integrations/gallery";
+import { ADMIN_COLLECTION, listImages, putImage } from "@/integrations/gallery";
 import { generateImageDerivatives } from "@/integrations/gallery/derivatives";
+import { parseListImagesQuery } from "@/integrations/gallery/query";
 import {
   bucketForCollection,
   MAX_IMAGE_UPLOAD_BODY_BYTES,
@@ -26,6 +27,22 @@ function wantsJson(request: Request): boolean {
   const accept = request.headers.get("accept");
   return !accept || !accept.toLowerCase().includes("text/html");
 }
+
+export const GET = Run.GET({ search: parseListImagesQuery }, async (ctx) => {
+  const viewer = getViewer(ctx);
+  if (!viewer) {
+    return jsonUnauthorizedResponse();
+  }
+  if (!isAdminViewer(viewer)) {
+    return jsonForbiddenResponse();
+  }
+
+  const page = await listImages(ctx.platform.env.ADMIN_BUCKET, {
+    cursor: ctx.search.cursor,
+    limit: ctx.search.limit,
+  });
+  return Response.json(page, { status: 200, headers: { "cache-control": "no-store" } });
+});
 
 export const POST = Run.POST(
   {

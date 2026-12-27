@@ -4,26 +4,14 @@ import { m } from "@/integrations/paraglide/messages";
 export interface Input {
   images: GalleryImage[];
   collection?: Collection;
-  page?: number;
-  totalPages?: number;
-  basePath?: string;
+  nextCursor?: string | null;
   mediaBaseUrl?: string;
 }
 
-static function pageHref(basePath: string, page: number): string {
-  return Run.href(basePath as "/", { search: { page } });
-}
-
-static function pageLabel(pageNumber: number): string {
-  return m.gallery_page_link({ page: pageNumber });
-}
-
 <const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
-<const/page=input.page ?? 1>
-<const/totalPages=input.totalPages ?? 1>
-<const/basePath=input.basePath ?? Run.href("/")>
 <const/collection=input.collection ?? "public">
 <let/images=input.images>
+<let/cursor=input.nextCursor ?? null>
 
 <div>
   <if=images.length>
@@ -50,16 +38,13 @@ static function pageLabel(pageNumber: number): string {
     </ds-card>
   </else>
 
-  <if=(totalPages > 1)>
-    <ds-pagination
-      class="mt-6"
-      page=page
-      totalPages=totalPages
-      hrefForPage=(pageNumber) => pageHref(basePath, pageNumber)
-      label=m.gallery_pagination_label()
-      previousLabel=m.gallery_previous()
-      nextLabel=m.gallery_next()
-      pageLabel=pageLabel
-    />
-  </if>
+  <gallery-load-more
+    cursor=cursor
+    collection=collection
+    onPage=(page) => {
+      const existing = new Set(images.map((image) => image.key));
+      images = images.concat(page.items.filter((image) => !existing.has(image.key)));
+      cursor = page.nextCursor;
+    }
+  />
 </div>

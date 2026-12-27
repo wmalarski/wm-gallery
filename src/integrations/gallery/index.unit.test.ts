@@ -10,7 +10,6 @@ import {
   imageFromR2Object,
   isImageKey,
   listImages,
-  listImagesPage,
   parseImageDerivativeKey,
   parseImageDerivativeWidth,
   parseImageKey,
@@ -428,13 +427,13 @@ describe("image writes", () => {
 });
 
 describe("image listing", () => {
-  it("uses cursor pagination, includes metadata, and skips internal markers", async () => {
+  it("uses cursor pagination, includes metadata, and skips non-image keys", async () => {
     const key1 = createImageKey("image/png", NOW + 1000, RANDOM);
     const key2 = createImageKey("image/jpeg", NOW, RANDOM);
     const listCalls: R2ListOptions[] = [];
     const pages = [
       {
-        objects: [createObject("_internal/invites/jti", { customMetadata: {} })],
+        objects: [createObject("not-an-image", { customMetadata: {} })],
         truncated: true as const,
         cursor: "cursor-1",
         delimitedPrefixes: [],
@@ -517,28 +516,19 @@ describe("image listing", () => {
     expect(page.nextCursor).toBeNull();
   });
 
-  it("validates page limits", async () => {
-    const bucket = {
-      list: () => Promise.reject(new Error("should not be called")),
-    } as unknown as Pick<R2Bucket, "list">;
-    await expect(listImages(bucket, { limit: 0 })).rejects.toThrow(RangeError);
-    await expect(listImages(bucket, { limit: 101 })).rejects.toThrow(RangeError);
-  });
-
-  it("walks cursor pages to resolve a numbered page and total pages", async () => {
-    const key1 = createImageKey("image/png", NOW + 2000, RANDOM);
-    const key2 = createImageKey("image/jpeg", NOW + 1000, RANDOM);
-    const key3 = createImageKey("image/jpeg", NOW, RANDOM);
+  it("fills a page across truncated cursor responses when metadata inclusion returns fewer objects", async () => {
+    const key1 = createImageKey("image/png", NOW + 1000, RANDOM);
+    const key2 = createImageKey("image/jpeg", NOW, RANDOM);
     const listCalls: R2ListOptions[] = [];
     const pages: R2Objects[] = [
       {
-        objects: [createObject(key1), createObject(key2)],
+        objects: [createObject(key1)],
         truncated: true,
-        cursor: "cursor-2",
+        cursor: "c1",
         delimitedPrefixes: [],
       },
       {
-        objects: [createObject(key3)],
+        objects: [createObject(key2)],
         truncated: false,
         delimitedPrefixes: [],
       },
@@ -550,105 +540,65 @@ describe("image listing", () => {
       },
     } as unknown as Pick<R2Bucket, "list">;
 
-    const page = await listImagesPage(bucket, { page: 2, limit: 2 });
+    const page = await listImages(bucket, { limit: 2 });
 
     expect(listCalls).toEqual([
       { limit: 2, include: ["customMetadata", "httpMetadata"] },
-      { cursor: "cursor-2", limit: 2, include: ["customMetadata", "httpMetadata"] },
+      { cursor: "c1", limit: 1, include: ["customMetadata", "httpMetadata"] },
     ]);
-    expect(page).toMatchObject({
-      page: 2,
-      totalPages: 2,
-      hasPreviousPage: true,
-      hasNextPage: false,
-    });
-    expect(page.items.map((item) => item.key)).toEqual([key3]);
+    expect(page.items.map((item) => item.key)).toEqual([key1, key2]);
+    expect(page.nextCursor).toBeNull();
   });
 
-  it("returns first page navigation flags", async () => {
-    const keys = [3, 2, 1].map((offset) => createImageKey("image/jpeg", NOW + offset, RANDOM));
-    const pages: R2Objects[] = [
-      {
-        objects: [createObject(keys[0]!)],
-        truncated: true,
-        cursor: "c2",
-        delimitedPrefixes: [],
-      },
-      {
-        objects: [createObject(keys[1]!)],
-        truncated: true,
-        cursor: "c3",
-        delimitedPrefixes: [],
-      },
-      {
-        objects: [createObject(keys[2]!)],
-        truncated: false,
-        delimitedPrefixes: [],
-      },
-    ];
-    const bucket = {
-      async list() {
-        return pages.shift()!;
-      },
-    } as unknown as Pick<R2Bucket, "list">;
-
-    const first = await listImagesPage(bucket, { page: 1, limit: 1 });
-    expect(first).toMatchObject({
-      page: 1,
-      totalPages: 3,
-      hasPreviousPage: false,
-      hasNextPage: true,
-    });
-    expect(first.items.map((item) => item.key)).toEqual([keys[0]]);
-  });
-
-  it("clamps pages beyond the end to the last page and handles empty buckets", async () => {
+  it("stops at internal marker keys after images without returning another cursor", async () => {
     const key = createImageKey("image/jpeg", NOW, RANDOM);
-    const singleBucket = {
-      async list() {
+    const derivativeKey = createImageDerivativeKey(key, 640)!;
+    const listCalls: R2ListOptions[] = [];
+    const bucket = {
+      async list(options?: R2ListOptions) {
+        listCalls.push(options ?? {});
         return {
-          objects: [createObject(key)],
-          truncated: false,
+          objects: [createObject(key), createObject(derivativeKey)],
+          truncated: true,
+          cursor: "ignored",
           delimitedPrefixes: [],
         } satisfies R2Objects;
       },
     } as unknown as Pick<R2Bucket, "list">;
 
-    const clamped = await listImagesPage(singleBucket, { page: 5, limit: 1 });
-    expect(clamped).toMatchObject({
-      page: 1,
-      totalPages: 1,
-      hasPreviousPage: false,
-      hasNextPage: false,
-    });
-    expect(clamped.items.map((item) => item.key)).toEqual([key]);
+    const page = await listImages(bucket, { limit: 2 });
 
-    const emptyBucket = {
-      async list() {
-        return {
-          objects: [],
-          truncated: false,
-          delimitedPrefixes: [],
-        } satisfies R2Objects;
-      },
-    } as unknown as Pick<R2Bucket, "list">;
-    const empty = await listImagesPage(emptyBucket);
-    expect(empty).toMatchObject({
-      items: [],
-      page: 1,
-      totalPages: 1,
-      hasPreviousPage: false,
-      hasNextPage: false,
-    });
+    expect(listCalls).toHaveLength(1);
+    expect(page.items.map((item) => item.key)).toEqual([key]);
+    expect(page.nextCursor).toBeNull();
   });
 
-  it("validates page numbers and limits", async () => {
+  it("stops without scanning internal-only tail pages", async () => {
+    const listCalls: R2ListOptions[] = [];
+    const bucket = {
+      async list(options?: R2ListOptions) {
+        listCalls.push(options ?? {});
+        return {
+          objects: [createObject("_derivatives/anything/640.webp")],
+          truncated: true,
+          cursor: "another-page",
+          delimitedPrefixes: [],
+        } satisfies R2Objects;
+      },
+    } as unknown as Pick<R2Bucket, "list">;
+
+    const page = await listImages(bucket);
+
+    expect(listCalls).toHaveLength(1);
+    expect(page.items).toEqual([]);
+    expect(page.nextCursor).toBeNull();
+  });
+
+  it("validates page limits", async () => {
     const bucket = {
       list: () => Promise.reject(new Error("should not be called")),
     } as unknown as Pick<R2Bucket, "list">;
-    await expect(listImagesPage(bucket, { page: 0 })).rejects.toThrow(RangeError);
-    await expect(listImagesPage(bucket, { page: 1.5 })).rejects.toThrow(RangeError);
-    await expect(listImagesPage(bucket, { limit: 0 })).rejects.toThrow(RangeError);
-    await expect(listImagesPage(bucket, { limit: 101 })).rejects.toThrow(RangeError);
+    await expect(listImages(bucket, { limit: 0 })).rejects.toThrow(RangeError);
+    await expect(listImages(bucket, { limit: 101 })).rejects.toThrow(RangeError);
   });
 });

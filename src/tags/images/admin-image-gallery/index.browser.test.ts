@@ -22,15 +22,6 @@ function image(index: number, overrides: Partial<GalleryImage> = {}): GalleryIma
   };
 }
 
-function linksByText(root: HTMLElement): Record<string, HTMLAnchorElement> {
-  return Object.fromEntries(
-    Array.from(root.querySelectorAll<HTMLAnchorElement>("a"), (link) => [
-      link.textContent?.trim() ?? "",
-      link,
-    ]),
-  );
-}
-
 function buttonByText(root: HTMLElement, text: string): HTMLButtonElement | undefined {
   return [...root.querySelectorAll<HTMLButtonElement>("button")].find(
     (button) => button.textContent?.trim() === text,
@@ -41,9 +32,7 @@ describe("admin-image-gallery", () => {
   it("renders images in ds-cards with update and remove actions", () => {
     const root = mountTemplate(AdminImageGallery, {
       images: [image(1), image(2)],
-      page: 1,
-      totalPages: 2,
-      basePath: "/admin",
+      nextCursor: "cursor-1",
       mediaBaseUrl: "/admin/api/media/admin",
       collection: "admin",
     });
@@ -68,8 +57,82 @@ describe("admin-image-gallery", () => {
       "/admin/images/0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg",
     );
     expect(detailLinks[0]?.getAttribute("aria-label")).toBe("Details for Image 1");
-    expect(linksByText(root).Next?.getAttribute("href")).toBe("/admin?page=2");
+    expect(buttonByText(root, "Load more")).toBeDefined();
     expect(root.querySelectorAll("dialog")).toHaveLength(0);
+  });
+
+  it("loads more images from the matching collection endpoint and appends them", async () => {
+    const root = mountTemplate(AdminImageGallery, {
+      images: [image(1)],
+      nextCursor: "cursor-1",
+      collection: "admin",
+    });
+
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
+    const originalFetch = globalThis.fetch;
+    const responses = [
+      Response.json({ items: [image(2)], nextCursor: "cursor-2" }),
+      Response.json({ items: [image(3)], nextCursor: null }),
+    ];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      calls.push({ url, init });
+      return responses.shift()!;
+    }) as typeof fetch;
+
+    try {
+      buttonByText(root, "Load more")!.click();
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.url).toBe("/admin/api/images?cursor=cursor-1");
+      expect(calls[0]?.init?.method).toBe("GET");
+      expect(root.querySelectorAll(".card")).toHaveLength(2);
+      expect(root.querySelectorAll(".card-body p")[1]?.textContent).toBe("Image 2");
+      expect(buttonByText(root, "Load more")).toBeDefined();
+
+      buttonByText(root, "Load more")!.click();
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
+
+      expect(calls).toHaveLength(2);
+      expect(calls[1]?.url).toBe("/admin/api/images?cursor=cursor-2");
+      expect(root.querySelectorAll(".card")).toHaveLength(3);
+      expect(buttonByText(root, "Load more")).toBeUndefined();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("uses the public guest endpoint when loading more public collection images", async () => {
+    const root = mountTemplate(AdminImageGallery, {
+      images: [image(1)],
+      nextCursor: "cursor-public",
+      collection: "public",
+    });
+
+    const originalFetch = globalThis.fetch;
+    let requestUrl = "";
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      requestUrl =
+        typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      return Response.json({ items: [image(2)], nextCursor: null });
+    }) as typeof fetch;
+
+    try {
+      buttonByText(root, "Load more")!.click();
+      await new Promise((resolve) => {
+        setTimeout(resolve, 30);
+      });
+
+      expect(requestUrl).toBe("/guest/api/images?cursor=cursor-public");
+      expect(root.querySelectorAll(".card")).toHaveLength(2);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 
   it("opens the update dialog and updates the image card after saving", async () => {
@@ -208,9 +271,7 @@ describe("admin-image-gallery", () => {
   it("has no accessibility violations for admin cards", async () => {
     const root = mountTemplate(AdminImageGallery, {
       images: [image(1), image(2)],
-      page: 1,
-      totalPages: 2,
-      basePath: "/admin",
+      nextCursor: "cursor-1",
       mediaBaseUrl: "/admin/api/media/admin",
       collection: "admin",
     });

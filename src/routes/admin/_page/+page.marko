@@ -1,9 +1,7 @@
 <main class="container mx-auto max-w-4xl p-6">
   <admin-image-gallery
     images=$global.data.gallery.items
-    page=$global.data.gallery.page
-    totalPages=$global.data.gallery.totalPages
-    basePath=Run.href("/admin")
+    nextCursor=$global.data.gallery.nextCursor
     mediaBaseUrl="/admin/api/media/admin"
     collection="admin"
   />

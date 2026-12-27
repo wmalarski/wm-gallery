@@ -25,12 +25,12 @@ export type Input = Omit<Marko.Input<"nav">, "content"> &
   </if>
   <else>
     <@end>
-      <ul class="menu menu-horizontal px-1">
-        <li><a href="/">${mainLink}</a></li>
+      <div class="flex items-center gap-4 px-1">
+        <a href="/">${mainLink}</a>
         <if=showAdmin>
-          <li><a href="/admin">${adminLink}</a></li>
+          <a href="/admin">${adminLink}</a>
         </if>
-      </ul>
+      </div>
     </@end>
   </else>
   ${content}

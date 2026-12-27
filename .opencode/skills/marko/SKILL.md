@@ -56,6 +56,7 @@ This skill collects the Marko 6 development guidance this repo needs. The primar
 - Feature tags belong under the matching `src/tags/<domain>/` group. Compose existing `ds-*` design-system tags inside them; do not duplicate daisyUI styles or invent new design-system components unnecessarily.
 - Avoid monolithic tags that mix unrelated sections (metadata, dialogs, editing controls, preview transforms) or accumulate many independent `<let>` state clusters. Split by feature responsibility as soon as a second independent concern appears.
 - Keep pure calculations in `src/utils/` and test them with unit tests; keep stateful UI and browser behavior in the single-purpose tag and test it with a browser test.
+- When adding, removing, or renaming tags under `src/tags/`, keep `src/styles/global.css` in sync: update the `@source` globs and prune/add the daisyUI modules in `@plugin "daisyui" { include: ... }` based on what production templates and recipes actually use. Removing `ds-join`/`ds-pagination`, for example, should also remove the now-unused `join` module. See `docs/design-system.md#keeping-global-styles-in-sync`.
 
 ## Agentic support (set up in this repo)
 

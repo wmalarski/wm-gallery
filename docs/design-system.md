@@ -104,6 +104,30 @@ Only create a new component when the design system lacks the needed capability.
 - Keep component-specific behavior in `index.marko`; keep only visual class
   mappings in the recipe file.
 
+## Keeping global styles in sync
+
+`src/styles/global.css` is the single global stylesheet and contains two
+manually maintained lists that must stay in sync with the component tree:
+
+- `@source` globs for production templates and recipes.
+- The daisyUI module list in `@plugin "daisyui" { include: ... }`.
+
+Whenever you add, remove, or rename a design-system component (`src/tags/design-system/ds-*`) or a feature tag (`src/tags/**`):
+
+- Add any newly used daisyUI module (for example `join`, `menu`, or `range`) to
+  the `include` list, and remove modules once the last production template or
+  recipe that used them is gone. Do not leave stale modules such as `join`
+  behind after deleting `ds-join`/`ds-pagination`.
+- Keep the `@source` paths matching the production template and recipe
+  locations; stories, tests, fixtures, and docs are intentionally excluded.
+  Do not keep a production daisyUI module solely for a story fixture; compose
+  design-system tags or Tailwind utilities in the fixture instead.
+- If a new component lives outside those globs, update `@source` rather than
+  adding safelists or hard-coded CSS.
+- After changing either list, run `vp run build` and
+  `vp run check:bundle-size` (and inspect CSS size changes) so unused daisyUI
+  modules are not shipped and required styles are not dropped.
+
 ## Testing and validation
 
 - Each component must have `index.browser.test.ts` covering recipe

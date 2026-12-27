@@ -45,8 +45,8 @@ describe("i18n", () => {
   });
 
   it("formats messages and dates for the active locale", () => {
-    expect(m.gallery_title({}, { locale: "en" })).toBe("Gallery");
-    expect(m.gallery_page_link({ page: 2 }, { locale: "en" })).toContain("2");
+    expect(m.gallery_load_more({}, { locale: "en" })).toBe("Load more");
+    expect(m.image_remove_label({ title: "Photo" }, { locale: "en" })).toContain("Photo");
 
     const timestamp = Date.UTC(2026, 0, 2, 12, 30);
     expect(formatDateTime(timestamp, "en")).toContain("2026");
@@ -64,6 +64,6 @@ describe("i18n", () => {
 
   it("uses the static English locale without request-scoped middleware", () => {
     expect(getLocale()).toBe("en");
-    expect(m.gallery_title()).toBe("Gallery");
+    expect(m.gallery_empty()).toBe("No images have been added yet.");
   });
 });

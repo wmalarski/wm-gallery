@@ -3,29 +3,18 @@ import { m } from "@/integrations/paraglide/messages";
 
 export interface Input {
   images: GalleryImage[];
-  page?: number;
-  totalPages?: number;
-  basePath?: string;
+  nextCursor?: string | null;
   mediaBaseUrl?: string;
 }
 
-static function pageHref(basePath: string, page: number): string {
-  return Run.href(basePath as "/", { search: { page } });
-}
-
-static function pageLabel(pageNumber: number): string {
-  return m.gallery_page_link({ page: pageNumber });
-}
-
+<let/images=input.images>
+<let/cursor=input.nextCursor ?? null>
 <const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
-<const/page=input.page ?? 1>
-<const/totalPages=input.totalPages ?? 1>
-<const/basePath=input.basePath ?? Run.href("/")>
 
 <div>
-  <if=input.images.length>
+  <if=images.length>
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <for|image, index| of=input.images by="key">
+      <for|image, index| of=images by="key">
         <image-card image=image mediaBaseUrl=mediaBaseUrl priority=(index < 3) />
       </for>
     </div>
@@ -36,16 +25,13 @@ static function pageLabel(pageNumber: number): string {
     </ds-card>
   </else>
 
-  <if=(totalPages > 1)>
-    <ds-pagination
-      class="mt-6"
-      page=page
-      totalPages=totalPages
-      hrefForPage=(pageNumber) => pageHref(basePath, pageNumber)
-      label=m.gallery_pagination_label()
-      previousLabel=m.gallery_previous()
-      nextLabel=m.gallery_next()
-      pageLabel=pageLabel
-    />
-  </if>
+  <gallery-load-more
+    cursor=cursor
+    collection="public"
+    onPage=(page) => {
+      const existing = new Set(images.map((image) => image.key));
+      images = images.concat(page.items.filter((image) => !existing.has(image.key)));
+      cursor = page.nextCursor;
+    }
+  />
 </div>

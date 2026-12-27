@@ -341,23 +341,21 @@ sorting are the point to add a small D1 `images` index table.
 
 ### Pagination
 
-R2 exposes only opaque forward cursors, so the data layer wraps them in
-regular 1-based page numbers for the UI and HTTP API:
+R2 exposes only forward cursors, so the galleries use cursor-based "Load more"
+pagination instead of numbered pages and a total count:
 
-- Page size: 24 or 32.
-- `listImages(bucket, { cursor, limit })` uses
-  `list({ cursor, limit, include: [...] })`. If metadata or internal marker
-  keys cause an empty page while `truncated` is true, loop internally until at
-  least one item or no cursor.
-- `listImagesPage(bucket, { page, limit })` walks R2's forward cursor pages to
-  find the requested page and count the total pages. Pages beyond the last
-  clamp to the last page. This is O(total pages) R2 list calls per request; add
-  a D1 index if the collection grows enough to need cheaper random access.
-- The gallery page is rendered server-side from `?page=<n>` (`/?page=2`). It
-  renders numbered page links plus
-  Previous/Next links; the active page is marked with `aria-current="page"`,
-  unavailable Previous/Next controls are disabled, and pagination is hidden
-  when there is only one page. No client-side "Load more" requests are needed.
+- Page size: 24 (`DEFAULT_PAGE_SIZE`, max 100).
+- `listImages(bucket, { cursor, limit })` uses one
+  `list({ cursor, limit, include: [...] })` call per page. It loops only when
+  metadata inclusion returns fewer objects than requested, and it stops when
+  it reaches internal `_` keys (which sort after all digit-prefixed image keys)
+  so derivative objects are never scanned just to find the end of the images.
+- The initial gallery page renders the first page server-side with its
+  `nextCursor`. The "Load more" button fetches the next cursor page from
+  `GET /guest/api/images?cursor=<cursor>` (public gallery) or
+  `GET /admin/api/images?cursor=<cursor>` (admin gallery) and appends the new
+  items. There is no total page count or arbitrary page jump; add a D1 index
+  if the collection ever needs those.
 
 ### Image serving
 
@@ -393,11 +391,13 @@ Handler behavior:
 | Route                                | Access          | Purpose                                                  |
 | ------------------------------------ | --------------- | -------------------------------------------------------- |
 | `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page |
+| `GET /guest/api/images`              | admin or guest  | Load the next public gallery cursor page                 |
 | `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                      |
 | `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)              |
 | `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect               |
 | `GET /admin`                         | admin           | Admin UI: admin collection, upload form                  |
 | `GET /admin/invites`                 | admin           | Invite generator page for one-time guest links           |
+| `GET /admin/api/images`              | admin           | Load the next admin gallery cursor page                  |
 | `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                         |
 | `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                          |
 | `DELETE /admin/api/images/:id`       | admin           | Delete an image                                          |
@@ -419,7 +419,7 @@ src/
     invites/
       index.ts         # sign/verify invite tokens, atomic R2 consumption
     gallery/
-      index.ts         # R2 list/get/put/delete, cursor + page mapping
+      index.ts         # R2 list/get/put/delete, cursor pagination
   tags/
     design-system/
       ds-<name>/       # design system components

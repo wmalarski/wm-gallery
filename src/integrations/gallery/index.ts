@@ -126,7 +126,6 @@ const dimensionSchema = v.pipe(
 const timestampSchema = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(MAX_TIMESTAMP));
 const ulidTimestampSchema = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(2 ** 48 - 1));
 const pageLimitSchema = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_PAGE_SIZE));
-const pageNumberSchema = v.pipe(v.number(), v.integer(), v.minValue(1));
 
 interface ImageMetadata {
   title: string;
@@ -177,19 +176,6 @@ export interface ListImagesOptions {
 export interface ImagePage {
   items: GalleryImage[];
   nextCursor: string | null;
-}
-
-export interface ListImagesPageOptions {
-  page?: number;
-  limit?: number;
-}
-
-export interface PaginatedImages {
-  items: GalleryImage[];
-  page: number;
-  totalPages: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
 }
 
 const metadataInputSchema = v.object({
@@ -272,7 +258,7 @@ export function parseImageKey(value: unknown): ParsedImageKey | null {
   return parsed.success ? parsed.output : null;
 }
 
-export function isImageKey(value: unknown): value is string {
+export function isImageKey(value: unknown): boolean {
   return v.safeParse(imageKeySchema, value).success;
 }
 
@@ -546,82 +532,38 @@ export async function listImages(
   const limit = parsedLimit.output;
 
   let cursor = options.cursor || undefined;
+  const items: GalleryImage[] = [];
+
   while (true) {
     const result = await bucket.list({
       ...(cursor ? { cursor } : null),
-      limit,
+      limit: limit - items.length,
       include: LIST_INCLUDE,
     });
 
-    const items: GalleryImage[] = [];
+    let reachedInternalKeys = false;
     for (const object of result.objects) {
       if (isImageKey(object.key)) {
         items.push(imageFromR2Object(object));
+      } else if (object.key.startsWith("_")) {
+        // Image keys start with digits and internal marker/derivative keys
+        // start with "_", so once internal keys appear there are no more
+        // images after them. Stop instead of scanning the whole tail of
+        // derivative objects.
+        reachedInternalKeys = true;
+        break;
       }
     }
 
-    if (items.length > 0) {
+    if (reachedInternalKeys || !result.truncated || items.length >= limit) {
       return {
         items,
-        nextCursor: result.truncated ? result.cursor : null,
+        nextCursor: result.truncated && !reachedInternalKeys ? result.cursor : null,
       };
     }
 
-    if (!result.truncated) {
-      return { items, nextCursor: null };
-    }
-
-    // Metadata inclusion or internal marker keys can make a page empty even
-    // though more objects remain. Continue until a page yields an item.
+    // Metadata inclusion can return fewer objects than requested; keep
+    // reading cursors until the page is full or the bucket ends.
     cursor = result.cursor;
   }
-}
-
-/**
- * Resolves a 1-based page number by walking R2's forward-only cursor pages.
- * Scanning the remaining cursors also gives the total page count needed for
- * numbered page links. Out-of-range pages clamp to the last page.
- */
-export async function listImagesPage(
-  bucket: Pick<R2Bucket, "list">,
-  options: ListImagesPageOptions = {},
-): Promise<PaginatedImages> {
-  const parsedLimit = v.safeParse(pageLimitSchema, options.limit ?? DEFAULT_PAGE_SIZE);
-  if (!parsedLimit.success) {
-    throw new RangeError(`Page limit must be an integer between 1 and ${MAX_PAGE_SIZE}`);
-  }
-  const parsedPage = v.safeParse(pageNumberSchema, options.page ?? 1);
-  if (!parsedPage.success) {
-    throw new RangeError("Page must be a positive integer");
-  }
-  const limit = parsedLimit.output;
-  const requestedPage = parsedPage.output;
-
-  let cursor: string | null = null;
-  let currentPage = 1;
-  let requestedItems: GalleryImage[] | null = null;
-  let lastItems: GalleryImage[] = [];
-
-  while (true) {
-    const result = await listImages(bucket, { cursor, limit });
-    lastItems = result.items;
-    if (currentPage === requestedPage) {
-      requestedItems = result.items;
-    }
-    if (!result.nextCursor) {
-      break;
-    }
-    cursor = result.nextCursor;
-    currentPage++;
-  }
-
-  const totalPages = currentPage;
-  const page = Math.min(requestedPage, totalPages);
-  return {
-    items: requestedItems ?? lastItems,
-    page,
-    totalPages,
-    hasPreviousPage: page > 1,
-    hasNextPage: page < totalPages,
-  };
 }

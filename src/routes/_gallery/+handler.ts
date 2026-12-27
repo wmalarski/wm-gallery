@@ -1,23 +1,14 @@
 import { getViewer } from "@/integrations/auth/viewer";
-import { listImagesPage } from "@/integrations/gallery";
-import { listImagesQuerySchema } from "@/integrations/gallery/query";
-import { m } from "@/integrations/paraglide/messages";
-import { errorPageResponse, unauthorizedResponse } from "@/utils/errors/responses";
+import { listImages } from "@/integrations/gallery";
+import { unauthorizedResponse } from "@/utils/errors/responses";
 
-export const GET = Run.GET({ search: listImagesQuerySchema }, async (ctx, next) => {
+export const GET = Run.GET(async (ctx, next) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
     return unauthorizedResponse(ctx);
   }
 
-  const [query, issues] = ctx.search;
-  if (issues) {
-    return errorPageResponse(ctx, 400, m.gallery_title(), m.gallery_invalid_page());
-  }
-
-  const gallery = await listImagesPage(ctx.platform.env.PUBLIC_BUCKET, {
-    page: query.page,
-  });
+  const gallery = await listImages(ctx.platform.env.PUBLIC_BUCKET);
   return next({
     gallery,
     isAdmin: viewer.role === "admin",

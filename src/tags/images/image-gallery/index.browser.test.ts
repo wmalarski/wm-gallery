@@ -22,21 +22,22 @@ function image(index: number, overrides: Partial<GalleryImage> = {}): GalleryIma
   };
 }
 
-function linksByText(root: HTMLElement): Record<string, HTMLAnchorElement> {
-  return Object.fromEntries(
-    Array.from(root.querySelectorAll<HTMLAnchorElement>("a"), (link) => [
-      link.textContent?.trim() ?? "",
-      link,
-    ]),
+function buttonByText(root: HTMLElement, text: string): HTMLButtonElement | undefined {
+  return [...root.querySelectorAll<HTMLButtonElement>("button")].find(
+    (button) => button.textContent?.trim() === text,
   );
 }
 
+function wait(ms = 30): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
 describe("image-gallery", () => {
-  it("renders images in ds-cards with eager priority loading and numbered page links", () => {
+  it("renders images in ds-cards with eager priority loading", () => {
     const root = mountTemplate(ImageGallery, {
       images: [image(1)],
-      page: 2,
-      totalPages: 3,
     });
 
     expect(root.querySelectorAll(".card")).toHaveLength(1);
@@ -53,21 +54,8 @@ describe("image-gallery", () => {
     expect(root.querySelector(".card-body")?.textContent).toBe("Image 1");
     expect(root.querySelector(".grid")?.className).toContain("sm:grid-cols-2");
     expect(root.querySelector(".grid")?.className).toContain("lg:grid-cols-3");
-
-    const nav = root.querySelector("nav");
-    expect(nav?.getAttribute("aria-label")).toBe("Gallery pagination");
-    const links = linksByText(root);
-    expect(links.Previous?.getAttribute("href")).toBe("/?page=1");
-    expect(links.Previous?.rel).toBe("prev");
-    expect(links["1"]?.getAttribute("href")).toBe("/?page=1");
-    expect(links["1"]?.getAttribute("aria-label")).toBe("Page 1");
-    expect(links["3"]?.getAttribute("href")).toBe("/?page=3");
-    expect(links.Next?.getAttribute("href")).toBe("/?page=3");
-    expect(links.Next?.rel).toBe("next");
-
-    const current = root.querySelector("[aria-current='page']");
-    expect(current?.textContent).toBe("2");
-    expect(root.querySelector("button")).toBeNull();
+    expect(buttonByText(root, "Load more")).toBeUndefined();
+    expect(root.querySelector("nav")).toBeNull();
     expect(root.querySelector("dialog")).toBeNull();
   });
 
@@ -80,60 +68,90 @@ describe("image-gallery", () => {
     expect(root.querySelector("img")?.alt).toBe("Alt 1");
   });
 
-  it("disables previous on the first page and next on the last page", () => {
-    const first = mountTemplate(ImageGallery, {
-      images: [image(1)],
-      page: 1,
-      totalPages: 2,
-    });
-
-    const firstLinks = linksByText(first);
-    expect(firstLinks.Previous).toBeUndefined();
-    expect(firstLinks.Next?.getAttribute("href")).toBe("/?page=2");
-    const firstDisabled = first.querySelector("[aria-disabled='true']");
-    expect(firstDisabled?.textContent?.trim()).toBe("Previous");
-
-    cleanupMountedTemplates();
-
-    const last = mountTemplate(ImageGallery, {
-      images: [image(2)],
-      page: 2,
-      totalPages: 2,
-    });
-
-    const lastLinks = linksByText(last);
-    expect(lastLinks.Previous?.getAttribute("href")).toBe("/?page=1");
-    expect(lastLinks.Next).toBeUndefined();
-    const lastDisabled = last.querySelector("[aria-disabled='true']");
-    expect(lastDisabled?.textContent?.trim()).toBe("Next");
-  });
-
-  it("supports custom base and media paths", () => {
+  it("loads more images from the cursor endpoint and appends them", async () => {
     const root = mountTemplate(ImageGallery, {
       images: [image(1)],
-      page: 1,
-      totalPages: 2,
-      basePath: "/guest",
+      nextCursor: "cursor-1",
+    });
+
+    const calls: { url: string; init: RequestInit | undefined }[] = [];
+    const originalFetch = globalThis.fetch;
+    const responses = [
+      Response.json({ items: [image(2)], nextCursor: "cursor-2" }),
+      Response.json({ items: [image(3)], nextCursor: null }),
+    ];
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      calls.push({ url, init });
+      return responses.shift()!;
+    }) as typeof fetch;
+
+    try {
+      buttonByText(root, "Load more")!.click();
+      await wait();
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0]?.url).toBe("/guest/api/images?cursor=cursor-1");
+      expect(calls[0]?.init?.method).toBe("GET");
+      expect(root.querySelectorAll(".card")).toHaveLength(2);
+      expect(root.querySelectorAll(".card-body")[1]?.textContent).toBe("Image 2");
+      expect(buttonByText(root, "Load more")).toBeDefined();
+
+      buttonByText(root, "Load more")!.click();
+      await wait();
+
+      expect(calls).toHaveLength(2);
+      expect(calls[1]?.url).toBe("/guest/api/images?cursor=cursor-2");
+      expect(root.querySelectorAll(".card")).toHaveLength(3);
+      expect(buttonByText(root, "Load more")).toBeUndefined();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("shows an error and keeps the button available when loading more fails", async () => {
+    const root = mountTemplate(ImageGallery, {
+      images: [image(1)],
+      nextCursor: "cursor-1",
+    });
+
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async () => new Response(null, { status: 500 })) as typeof fetch;
+
+    try {
+      buttonByText(root, "Load more")!.click();
+      await wait();
+
+      expect(root.querySelector("[role='alert']")?.textContent).toContain(
+        "Could not load more images. Please try again.",
+      );
+      expect(buttonByText(root, "Load more")).toBeDefined();
+      expect(root.querySelectorAll(".card")).toHaveLength(1);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  it("supports a custom media path", () => {
+    const root = mountTemplate(ImageGallery, {
+      images: [image(1)],
       mediaBaseUrl: "/custom/media",
     });
 
     expect(root.querySelector("img")?.getAttribute("src")).toBe(
       "/custom/media/0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg",
     );
-    const links = linksByText(root);
-    expect(links.Next?.getAttribute("href")).toBe("/guest?page=2");
   });
 
-  it("renders an empty state in a ds-card without pagination for a single empty page", () => {
+  it("renders an empty state in a ds-card without a load more button", () => {
     const root = mountTemplate(ImageGallery, {
       images: [],
-      page: 1,
-      totalPages: 1,
     });
 
     expect(root.querySelector("img")).toBeNull();
     expect(root.querySelectorAll(".card")).toHaveLength(1);
     expect(root.textContent).toContain("No images have been added yet.");
+    expect(root.querySelector("button")).toBeNull();
     expect(root.querySelector("nav")).toBeNull();
   });
 
@@ -184,8 +202,7 @@ describe("image-gallery", () => {
   it("has no accessibility violations", async () => {
     const root = mountTemplate(ImageGallery, {
       images: [image(1), image(2)],
-      page: 2,
-      totalPages: 3,
+      nextCursor: "cursor-1",
     });
 
     await expectNoAccessibilityViolations(root);

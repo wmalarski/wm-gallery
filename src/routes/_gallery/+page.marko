@@ -4,16 +4,14 @@ import AdminImageGallery from "<admin-image-gallery>" with { load: "render" };
   <if=($global.data.isAdmin)>
     <AdminImageGallery
       images=$global.data.gallery.items
-      page=$global.data.gallery.page
-      totalPages=$global.data.gallery.totalPages
+      nextCursor=$global.data.gallery.nextCursor
       collection="public"
     />
   </if>
   <else>
     <image-gallery
       images=$global.data.gallery.items
-      page=$global.data.gallery.page
-      totalPages=$global.data.gallery.totalPages
+      nextCursor=$global.data.gallery.nextCursor
     />
   </else>
 </main>

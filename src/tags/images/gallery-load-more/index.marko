@@ -1,0 +1,55 @@
+import type { Collection, ImagePage } from "@/integrations/gallery";
+import { m } from "@/integrations/paraglide/messages";
+import { apiFetchJson } from "@/utils/api-routes";
+
+export interface Input {
+  cursor?: string | null;
+  collection?: Collection;
+  onPage: (page: ImagePage) => void;
+}
+
+<let/loading=false>
+<let/error="">
+<const/cursor=input.cursor ?? null>
+<const/collection=input.collection ?? "public">
+<const/errorText=m.gallery_load_more_error()>
+
+<if=(cursor || error)>
+  <div class="mt-6 flex flex-col items-center gap-3">
+    <if=error>
+      <ds-alert color="error">${error}</ds-alert>
+    </if>
+    <if=cursor>
+      <ds-button
+        type="button"
+        isLoading=loading
+        async onClick() {
+          if (!cursor || loading) {
+            return;
+          }
+          loading = true;
+          error = "";
+          try {
+            const page =
+              collection === "admin"
+                ? await apiFetchJson<ImagePage>("/admin/api/images", {
+                    method: "GET",
+                    search: { cursor },
+                  })
+                : await apiFetchJson<ImagePage>("/guest/api/images", {
+                    method: "GET",
+                    search: { cursor },
+                  });
+            input.onPage(page);
+          } catch {
+            error = errorText;
+          } finally {
+            loading = false;
+          }
+        }
+      >
+        ${m.gallery_load_more()}
+      </ds-button>
+    </if>
+  </div>
+</if>
