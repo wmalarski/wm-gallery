@@ -336,9 +336,6 @@ Why two buckets:
   metadata can reduce the number of returned objects, pagination must use
   `truncated` and `cursor`, never `objects.length < limit`.
 
-Metadata edits that do not re-upload the object, full-text search, or custom
-sorting are the point to add a small D1 `images` index table.
-
 ### Pagination
 
 R2 exposes only forward cursors, so the galleries use cursor-based "Load more"
@@ -354,8 +351,7 @@ pagination instead of numbered pages and a total count:
   `nextCursor`. The "Load more" button fetches the next cursor page from
   `GET /guest/api/images?cursor=<cursor>` (public gallery) or
   `GET /admin/api/images?cursor=<cursor>` (admin gallery) and appends the new
-  items. There is no total page count or arbitrary page jump; add a D1 index
-  if the collection ever needs those.
+  items. There is no total page count or arbitrary page jump.
 
 ### Image serving
 

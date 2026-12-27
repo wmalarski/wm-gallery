@@ -11,11 +11,10 @@ export interface Input {
 <const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
 <const/collection=input.collection ?? "public">
 <let/images=input.images>
-<let/cursor=input.nextCursor ?? null>
 
 <div>
   <if=images.length>
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <gallery-grid>
       <for|image, index| of=images by="key">
         <admin-image-card
           image=image
@@ -30,7 +29,7 @@ export interface Input {
           }
         />
       </for>
-    </div>
+    </gallery-grid>
   </if>
   <else>
     <ds-card>
@@ -39,12 +38,12 @@ export interface Input {
   </else>
 
   <gallery-load-more
-    cursor=cursor
+    cursor=input.nextCursor
     collection=collection
+    mediaBaseUrl=mediaBaseUrl
     onPage=(page) => {
       const existing = new Set(images.map((image) => image.key));
       images = images.concat(page.items.filter((image) => !existing.has(image.key)));
-      cursor = page.nextCursor;
     }
   />
 </div>

@@ -1,0 +1,16 @@
+import type { GalleryImage } from "@/integrations/gallery";
+
+export interface Input {
+  images: GalleryImage[];
+  mediaBaseUrl?: string;
+  priorityCount?: number;
+}
+
+<const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
+<const/priorityCount=input.priorityCount ?? 3>
+
+<gallery-grid>
+  <for|image, index| of=input.images by="key">
+    <image-card image=image mediaBaseUrl=mediaBaseUrl priority=(index < priorityCount) />
+  </for>
+</gallery-grid>

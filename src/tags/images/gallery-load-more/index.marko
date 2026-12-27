@@ -1,30 +1,39 @@
-import type { Collection, ImagePage } from "@/integrations/gallery";
+import type { Collection, GalleryImage, ImagePage } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
 import { apiFetchJson } from "@/utils/api-routes";
 
 export interface Input {
   cursor?: string | null;
   collection?: Collection;
-  onPage: (page: ImagePage) => void;
+  mediaBaseUrl?: string;
+  onPage?: (page: ImagePage) => void;
 }
 
+<let/remoteCursor=input.cursor ?? null>
+<let/loadedImages=(new Array<GalleryImage>())>
 <let/loading=false>
 <let/error="">
-<const/cursor=input.cursor ?? null>
 <const/collection=input.collection ?? "public">
+<const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
 <const/errorText=m.gallery_load_more_error()>
 
-<if=(cursor || error)>
+<if=loadedImages.length>
+  <div class="mt-4">
+    <image-grid images=loadedImages mediaBaseUrl=mediaBaseUrl priorityCount=0 />
+  </div>
+</if>
+
+<if=(remoteCursor || error)>
   <div class="mt-6 flex flex-col items-center gap-3">
     <if=error>
       <ds-alert color="error">${error}</ds-alert>
     </if>
-    <if=cursor>
+    <if=remoteCursor>
       <ds-button
         type="button"
         isLoading=loading
         async onClick() {
-          if (!cursor || loading) {
+          if (!remoteCursor || loading) {
             return;
           }
           loading = true;
@@ -34,13 +43,21 @@ export interface Input {
               collection === "admin"
                 ? await apiFetchJson<ImagePage>("/admin/api/images", {
                     method: "GET",
-                    search: { cursor },
+                    search: { cursor: remoteCursor },
                   })
                 : await apiFetchJson<ImagePage>("/guest/api/images", {
                     method: "GET",
-                    search: { cursor },
+                    search: { cursor: remoteCursor },
                   });
-            input.onPage(page);
+            if (input.onPage) {
+              input.onPage(page);
+            } else {
+              const existing = new Set(loadedImages.map((image) => image.key));
+              loadedImages = loadedImages.concat(
+                page.items.filter((image) => !existing.has(image.key)),
+              );
+            }
+            remoteCursor = page.nextCursor;
           } catch {
             error = errorText;
           } finally {
