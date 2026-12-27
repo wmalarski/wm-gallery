@@ -78,11 +78,15 @@ export default defineConfig(({ mode }) => ({
     jsPlugins: [
       { name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
       { name: "e18e", specifier: "@e18e/eslint-plugin" },
+      { name: "paraglide", specifier: "@inlang/paraglide-js/eslint" },
     ],
     rules: {
       // e18e recommended modernization and performance rules.
       ...e18e.configs.recommended.rules,
       "vite-plus/prefer-vite-plus-imports": "error",
+      // Keep message usage statically analyzable for tree-shaking and
+      // unused-message detection; use an explicit map for dynamic keys.
+      "paraglide/no-dynamic-message-access": "error",
       // Workers run in a single realm; intentional checks such as
       // `error instanceof Response` and `value instanceof Date` are safe.
       "@nkzw/no-instanceof": "off",

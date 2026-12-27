@@ -16,12 +16,13 @@ on Cloudflare Workers with request-scoped `AsyncLocalStorage`.
 | Path | Purpose |
 | --- | --- |
 | `messages/en.json` | Source translations; the only file to edit for copy changes |
+| `scripts/check-unused-messages.mjs` | Reports message keys not referenced by app source; `--fix` removes them |
 | `project.inlang/settings.json` | Locales (`en`), base locale, and JSON format plugin |
 | `project.inlang/paraglide.config.ts` | Output dir, TS declarations, locale strategy |
 | `src/integrations/paraglide/` | Generated output; git-ignored, fmt/lint-ignored, never edit |
 | `src/routes/+middleware.ts` | Wraps all requests in `paraglideMiddleware()` for request-scoped locale |
 | `src/utils/i18n/index.ts` | `formatDateTime()` using `Intl.DateTimeFormat` and active locale |
-| `src/utils/i18n/index.test.ts` | Key parity, formatting, and locale fallback tests |
+| `src/utils/i18n/index.unit.test.ts` | Key parity, unused-message, formatting, and locale fallback tests |
 | `src/utils/errors/responses.ts` | Localized browser error pages; API JSON error codes stay stable |
 
 Integration output lives under `src/integrations/<name>/` (for example
@@ -39,8 +40,15 @@ Integration output lives under `src/integrations/<name>/` (for example
 - Format dates/numbers with `formatDateTime()` or `Intl` using `getLocale()`,
   not `toLocaleString()` without a locale.
 - Keep markup in the Marko template and split a message around it (for example
-  `${m.home_edit_lead()} <code>...</code> ${m.home_edit_trail()}`). Marko
-  escapes `${...}`; never inject translations with `$!{...}`.
+  render two message keys around the markup: `${m.message_lead()} <code>...</code> ${m.message_trail()}`).
+  Marko escapes `${...}`; never inject translations with `$!{...}`.
+- Only keep messages that app source references via `m.key()` (or `m["key"]`).
+  Test-only, story, or doc references do not count as usage, so remove unused
+  keys from every locale file.
+- Keep message references static (or use an explicit map of message functions)
+  so tree-shaking and unused-message analysis work. Dynamic access such as
+  `m[key]` or catalog spreads is rejected by the Oxlint
+  `paraglide/no-dynamic-message-access` rule and the unused-message checker.
 - API JSON error codes (`unauthorized`, `forbidden`, etc.) remain stable English
   identifiers. Localize browser-facing error responses via
   `src/utils/errors/responses.ts` and `m.*()`.
@@ -52,7 +60,10 @@ Integration output lives under `src/integrations/<name>/` (for example
 
 - Change copy: edit `messages/en.json`, use `m.*()` in the template/handler,
   then run `vp run i18n:compile` (dev/build also recompiles), `vp check`,
-  `vp test`, `vp run knip`, and `vp run check:unused-tags`.
+  `vp test`, `vp run knip`, `vp run check:unused-tags`, and
+  `vp run check:unused-messages` (or run
+  `node scripts/check-unused-messages.mjs --fix` to delete unused keys; the
+  `vp test` suite also runs the check).
 - Add a locale: add the tag to `locales` in `project.inlang/settings.json`,
   create `messages/<locale>.json` with the same keys as `messages/en.json`, then
   run `vp run i18n:compile` and `vp test`. `prepare` compiles messages after

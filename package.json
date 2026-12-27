@@ -13,6 +13,7 @@
     "deploy": "wrangler deploy",
     "generate-types": "wrangler types",
     "check:unused-tags": "node scripts/check-unused-tags.mjs",
+    "check:unused-messages": "node scripts/check-unused-messages.mjs",
     "check:marko": "mtc",
     "check:bundle-size": "size-limit",
     "analyze": "node scripts/analyze-bundles.mjs",

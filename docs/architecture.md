@@ -111,7 +111,7 @@ Route handlers read fully typed bindings from `ctx.platform.env` (for example
 
 ### Delivery pipeline
 
-1. `vp check`, `vp test`, `vp run check:marko`, `vp run knip`, `vp run check:unused-tags`, `pnpm run build`, `pnpm run check:bundle-size`
+1. `vp check`, `vp test`, `vp run check:marko`, `vp run knip`, `vp run check:unused-tags`, `vp run check:unused-messages`, `pnpm run build`, `pnpm run check:bundle-size`
 2. `wrangler deploy` (or Cloudflare Workers Builds / GitHub Actions with a
    scoped API token)
 3. Separate staging and production Wrangler environments if needed.

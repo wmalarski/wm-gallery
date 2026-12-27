@@ -1,4 +1,6 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import { m } from "@/integrations/paraglide/messages";
 import { paraglideMiddleware } from "@/integrations/paraglide/server";
@@ -32,6 +34,17 @@ describe("i18n", () => {
     }
   });
 
+  it("does not include unused messages in locale files", () => {
+    const script = fileURLToPath(
+      new URL("../../../scripts/check-unused-messages.mjs", import.meta.url),
+    );
+    const result = spawnSync(process.execPath, [script], { encoding: "utf8" });
+    if (result.status !== 0) {
+      throw new Error(`Unused messages check failed:\n${result.stderr || result.stdout}`);
+    }
+    expect(result.status).toBe(0);
+  });
+
   it("formats messages and dates for the active locale", () => {
     expect(m.gallery_title({}, { locale: "en" })).toBe("Gallery");
     expect(m.gallery_page_link({ page: 2 }, { locale: "en" })).toContain("2");
@@ -54,13 +67,13 @@ describe("i18n", () => {
     const resolveLocale = (headers: HeadersInit) =>
       paraglideMiddleware(
         new Request("https://gallery.example.com/", { headers }),
-        async () => new Response(JSON.stringify({ locale: getLocale(), button: m.home_button() })),
+        async () => new Response(JSON.stringify({ locale: getLocale(), title: m.gallery_title() })),
       );
 
     const cookieResponse = await resolveLocale({ cookie: "PARAGLIDE_LOCALE=en" });
     await expect(cookieResponse.json()).resolves.toEqual({
       locale: "en",
-      button: "Button",
+      title: "Gallery",
     });
 
     const unsupportedResponse = await resolveLocale({
@@ -68,7 +81,7 @@ describe("i18n", () => {
     });
     await expect(unsupportedResponse.json()).resolves.toEqual({
       locale: "en",
-      button: "Button",
+      title: "Gallery",
     });
   });
 });
