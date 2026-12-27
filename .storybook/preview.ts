@@ -1,5 +1,5 @@
 import type { Preview } from "@storybook/marko";
-import "../src/styles/global.css";
+import "./preview.css";
 
 export default {
   parameters: {

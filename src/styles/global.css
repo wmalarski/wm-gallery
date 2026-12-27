@@ -1,8 +1,18 @@
 @import "@fontsource-variable/jetbrains-mono/wght.css";
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+/* Production sources only: skip docs/skills, stories, fixtures and tests. */
+@source "../routes/**/*.marko";
+@source "../tags/**/index.marko";
+@source "../tags/**/*.recipe.ts";
+@source "../utils/errors/error-page.marko";
 
 @plugin "daisyui" {
   themes: black --default;
+  /* Keep only the daisyUI modules used by the design system and app templates. */
+  include:
+    rootcolor, rootscrollgutter, rootscrolllock, scrollbar, svg, alert, button, card, checkbox,
+    fieldset, fileinput, input, join, label, loading, menu, modal, navbar, radius, range, select;
 }
 
 @theme {

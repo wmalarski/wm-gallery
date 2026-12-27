@@ -1,0 +1,5 @@
+@import "../src/styles/global.css";
+
+/* Storybook also renders story wrappers and fixtures. */
+@source "../src/tags/design-system/**/*.stories.ts";
+@source "../src/tags/design-system/**/*.fixture.marko";
