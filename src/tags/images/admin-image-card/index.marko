@@ -1,6 +1,5 @@
 import type { Collection, GalleryImage } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
-import { CARD_IMAGE_SIZES, imageSrc, imageSrcSet } from "@/utils/image-srcset";
 
 export interface Input {
   image: GalleryImage;
@@ -12,37 +11,18 @@ export interface Input {
 }
 
 <const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
-<const/priority=input.priority ?? false>
-<const/src=imageSrc(input.image, input.mediaBaseUrl)>
-<const/srcset=imageSrcSet(input.image, input.mediaBaseUrl)>
+<const/imageName=input.image.title || imageAlt>
 <const/detailsHref=Run.href("/admin/images/$id", { params: { id: input.image.key } })>
 <let/updateOpen=false>
 <let/removeOpen=false>
 
-<ds-card size="xs">
-  <@media>
-    <img
-      src=src
-      srcset=srcset
-      sizes=(srcset ? CARD_IMAGE_SIZES : undefined)
-      alt=imageAlt
-      width=(input.image.width > 0 ? input.image.width : undefined)
-      height=(input.image.height > 0 ? input.image.height : undefined)
-      loading=(priority ? "eager" : "lazy")
-      fetchpriority=(priority ? "high" : undefined)
-      decoding="async"
-      class="aspect-square w-full object-cover"
-    >
-  </@media>
-  <if=input.image.title>
-    <p class="truncate text-sm">${input.image.title}</p>
-  </if>
+<image-card image=input.image mediaBaseUrl=input.mediaBaseUrl priority=input.priority>
   <@actions>
     <ds-button-link
       href=detailsHref
       size="xs"
       variant="ghost"
-      aria-label=m.image_details_label({ title: input.image.title || imageAlt })
+      aria-label=m.image_details_label({ title: imageName })
     >
       ${m.image_details_link()}
     </ds-button-link>
@@ -50,7 +30,7 @@ export interface Input {
       type="button"
       size="xs"
       variant="ghost"
-      aria-label=m.image_update_label({ title: input.image.title || imageAlt })
+      aria-label=m.image_update_label({ title: imageName })
       onClick() {
         updateOpen = true;
       }
@@ -62,7 +42,7 @@ export interface Input {
       size="xs"
       color="error"
       variant="ghost"
-      aria-label=m.image_remove_label({ title: input.image.title || imageAlt })
+      aria-label=m.image_remove_label({ title: imageName })
       onClick() {
         removeOpen = true;
       }
@@ -70,7 +50,7 @@ export interface Input {
       ${m.image_remove_button()}
     </ds-button>
   </@actions>
-</ds-card>
+</image-card>
 
 <if=updateOpen>
   <image-update-dialog

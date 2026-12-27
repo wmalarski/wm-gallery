@@ -1,4 +1,5 @@
 import { m } from "@/integrations/paraglide/messages";
+import ImageUpload from "<image-upload>" with { load: "render" };
 
 <ds-navbar aria-label=m.navbar_label()>
   <@start>
@@ -7,7 +8,7 @@ import { m } from "@/integrations/paraglide/messages";
   <@end>
     <if=($global.data.viewer?.role === "admin")>
       <div class="flex items-center gap-2">
-        <image-upload collection="admin" />
+        <ImageUpload collection="admin" />
         <ds-button-link href=Run.href("/admin") variant="ghost">${m.navbar_admin()}</ds-button-link>
         <ds-button-link href=Run.href("/admin/invites") variant="ghost">
           ${m.navbar_invites()}

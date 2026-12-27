@@ -76,6 +76,16 @@ https://markojs.com/docs/introduction/getting-started.
   `client.json`/`worker.json`. Reports cover JS modules only; CSS/fonts are
   covered by `.size-limit.json`. Use `summary.md` to identify the largest
   packages/modules and propose concrete optimizations.
+- Hydration/client-JS boundaries: keep read-only views server-only by default
+  (no `<let>`, event handlers, callbacks, or closures in shared display
+  templates). Split stateful behavior into a separate wrapper tag and share the
+  static presentation (for example `image-gallery` vs `admin-image-gallery`
+  wrapping `admin-image-card` over `image-card`). Role-conditional or
+  admin-only interactive tags on a route also reachable by guests (such as `/`
+  for both roles) should be imported with `with { load: "render" }` so the
+  guest route does not preload their chunks; use the same `load` trigger at
+  every import site. Verify by checking guest hydration data in the dev HTML
+  and client chunks/source maps in a production build.
 
 ## Local UI preview (agents and humans)
 

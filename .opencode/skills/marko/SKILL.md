@@ -41,6 +41,13 @@ This skill collects the Marko 6 development guidance this repo needs. The primar
 - **Client effects are rare:** `<script>` is a reactive browser effect, not an HTML script tag; `<style>` is bundled/scoped/dynamic CSS; use `<lifecycle>` for imperative widget mount/update/destroy; `<html-script>`/`<html-style>` are literal HTML tags.
 - **TypeScript:** `export interface Input { ... }` types `input`. `tsc` skips `.marko` files; use Marko's type checker (`mtc` / `@marko/type-check`) for real template checks.
 
+## Hydration and client-JS boundaries
+
+- Keep read-only views **static/server-only**: no `<let>`, event handlers, callbacks, or state closures in shared display templates. Marko prunes static template code from client bundles, but state or closures pull the template and its imports into hydration.
+- Split display from interactivity: put a static gallery/card template in one tag and have the interactive wrapper own state, callbacks, and dialogs. Share the static card via an attribute-tag slot (for example `admin-image-card` composes `image-card` with `@actions`) instead of duplicating markup or adding admin props to the guest template.
+- On a route or layout reachable by both guest and admin viewers (such as `/`), admin-only interactive tags are still statically imported into the route client entry even if the guest branch never renders them. Import them with `with { load: "render" }` so the lazy chunk is only fetched when that tag actually renders; declare the same trigger at every import site (or use a facade tag).
+- Do not assume a server-only `$global` conditional removes the module from the route bundle; verify it. After changes, inspect the dev guest HTML hydration data (no gallery state/closures/admin effects) and the production build route preloads/source maps (`dist/client/assets/*.js.map`) or run `vp run analyze` to confirm admin chunks are not preloaded for guests.
+
 ## Component decomposition: prefer single-purpose tags
 
 - Default to **small, single-purpose tags**. A tag should own one cohesive feature or UI responsibility (for example: display image details, or preview an image with effect controls), not several independent features stacked into one template.

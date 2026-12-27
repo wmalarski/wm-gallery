@@ -6,6 +6,7 @@ export interface Input {
   image: GalleryImage;
   mediaBaseUrl: string;
   priority?: boolean;
+  actions?: Marko.AttrTag<{ content: Marko.Body }>;
 }
 
 <const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
@@ -13,7 +14,7 @@ export interface Input {
 <const/src=imageSrc(input.image, input.mediaBaseUrl)>
 <const/srcset=imageSrcSet(input.image, input.mediaBaseUrl)>
 
-<ds-card size="xs" bodyless=(!input.image.title)>
+<ds-card size="xs" bodyless=(!input.image.title && !input.actions)>
   <@media>
     <img
       src=src
@@ -30,5 +31,10 @@ export interface Input {
   </@media>
   <if=input.image.title>
     <p class="truncate text-sm">${input.image.title}</p>
+  </if>
+  <if=input.actions>
+    <@actions>
+      <${input.actions.content}/>
+    </@actions>
   </if>
 </ds-card>
