@@ -5,7 +5,7 @@ import "../styles/global.css";
 
 static function getPageTitle(meta: object): string {
   const key = "pageTitleKey" in meta ? (meta as { pageTitleKey?: unknown }).pageTitleKey : undefined;
-  return key === "home" ? m.meta_home_title() : "Marko";
+  return key === "home" ? m.meta_home_title() : m.meta_title();
 }
 
 <const/locale = getLocale()>

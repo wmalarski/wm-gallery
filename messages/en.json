@@ -1,6 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "meta_description": "A basic Marko app.",
+  "meta_title": "Marko",
   "meta_home_title": "Welcome to Marko",
   "navbar_label": "Main navigation",
   "navbar_gallery": "Gallery",
@@ -98,5 +99,8 @@
   "admin_invites_expires_label": "Expires",
   "admin_invites_copy": "Copy link",
   "admin_invites_copied": "Copied",
-  "admin_invites_copy_error": "Could not copy the link. Copy it manually."
+  "admin_invites_copy_error": "Could not copy the link. Copy it manually.",
+  "modal_close": "Close",
+  "pagination_previous": "Previous",
+  "pagination_next": "Next"
 }

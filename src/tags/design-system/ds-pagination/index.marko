@@ -1,4 +1,5 @@
 import { paginationItemRecipe, paginationRecipe } from "./pagination.recipe";
+import { m } from "@/integrations/paraglide/messages";
 import type { VariantProps } from "tailwind-variants/lite";
 
 export type Input = Omit<Marko.Input<"nav">, "size"> &
@@ -14,8 +15,8 @@ export type Input = Omit<Marko.Input<"nav">, "size"> &
 
 <const/{ page, totalPages, hrefForPage, label, previousLabel, nextLabel, pageLabel, size, class: className, ...rest }=input>
 <const/navClass=paginationRecipe({ class: className as string })>
-<const/resolvedPreviousLabel=previousLabel ?? "Previous">
-<const/resolvedNextLabel=nextLabel ?? "Next">
+<const/resolvedPreviousLabel=previousLabel ?? m.pagination_previous()>
+<const/resolvedNextLabel=nextLabel ?? m.pagination_next()>
 
 <if=(totalPages > 1)>
   <nav ...rest class=navClass aria-label=label>

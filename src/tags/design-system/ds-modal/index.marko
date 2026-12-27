@@ -1,4 +1,5 @@
 import { modalBoxRecipe, modalRecipe } from "./modal.recipe";
+import { m } from "@/integrations/paraglide/messages";
 import type { VariantProps } from "tailwind-variants/lite";
 
 export type Input = Omit<Marko.Input<"dialog">, "open"> &
@@ -43,7 +44,7 @@ export type Input = Omit<Marko.Input<"dialog">, "open"> &
     </if>
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button>close</button>
+    <button>${m.modal_close()}</button>
   </form>
 </dialog>
 <script>
