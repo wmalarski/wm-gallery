@@ -1,5 +1,5 @@
 import { modalBoxRecipe, modalRecipe } from "./modal.recipe";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 
 export type Input = Omit<Marko.Input<"dialog">, "open"> &
   VariantProps<typeof modalBoxRecipe> &

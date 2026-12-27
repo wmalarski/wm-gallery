@@ -1,5 +1,5 @@
 import type { Meta, Story } from "@storybook/marko";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 import ButtonLink from "./index.marko";
 import ButtonLinkStory from "./stories.fixture.marko";
 import type { buttonLinkRecipe } from "./button-link.recipe";

@@ -1,5 +1,5 @@
 import type { Meta, Story } from "@storybook/marko";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 import Select from "./index.marko";
 import SelectStory from "./stories.fixture.marko";
 import type { selectRecipe } from "./select.recipe";

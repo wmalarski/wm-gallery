@@ -1,5 +1,5 @@
 import { rangeRecipe } from "./range.recipe";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 
 export type Input = Omit<Marko.Input<"input">, "size" | "type"> &
   VariantProps<typeof rangeRecipe> & {

@@ -67,6 +67,15 @@ https://markojs.com/docs/introduction/getting-started.
   before adding or changing responses in route handlers or middleware).
 - i18n: messages live in `messages/en.json` via Paraglide; use the project
   skill `.opencode/skills/i18n/SKILL.md` before changing copy or locale setup.
+- Bundle-size budgets live in `.size-limit.json`; after `pnpm run build`, run
+  `pnpm run check:bundle-size` to catch client or Worker size regressions.
+- Bundle analysis: run `pnpm run analyze`, then read
+  `dist/bundle-report/summary.md` (normalized package/module sizes and shared
+  client/Worker modules) plus `client.md`/`worker.md` for per-chunk detail.
+  Interactive treemaps are in `client.html`/`worker.html`; raw data is in
+  `client.json`/`worker.json`. Reports cover JS modules only; CSS/fonts are
+  covered by `.size-limit.json`. Use `summary.md` to identify the largest
+  packages/modules and propose concrete optimizations.
 
 ## Local UI preview (agents and humans)
 

@@ -111,10 +111,15 @@ Route handlers read fully typed bindings from `ctx.platform.env` (for example
 
 ### Delivery pipeline
 
-1. `vp check`, `vp test`, `vp run check:marko`, `vp run knip`, `vp run check:unused-tags`, `pnpm run build`
+1. `vp check`, `vp test`, `vp run check:marko`, `vp run knip`, `vp run check:unused-tags`, `pnpm run build`, `pnpm run check:bundle-size`
 2. `wrangler deploy` (or Cloudflare Workers Builds / GitHub Actions with a
    scoped API token)
 3. Separate staging and production Wrangler environments if needed.
+
+For size investigation, `pnpm run analyze` writes interactive HTML treemaps,
+Markdown summaries, and raw JSON to `dist/bundle-report/` for the client and
+Worker JS bundles. `summary.md` is the agent-friendly overview; see
+[README.md](../README.md#build-and-deploy) for details.
 
 ## 2. Authentication and authorization
 

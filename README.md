@@ -55,13 +55,36 @@ application.
 ## Build and deploy
 
 ```
-pnpm run build            # outputs dist/ssr (Worker) and dist/client (assets)
-pnpm run preview          # build + serve the Worker locally with wrangler dev
-pnpm run deploy           # deploy with wrangler
+pnpm run build              # outputs dist/ssr (Worker) and dist/client (assets)
+pnpm run check:bundle-size  # verify production bundle budgets (after build)
+pnpm run analyze            # build + write bundle visualizations to dist/bundle-report
+pnpm run preview            # build + serve the Worker locally with wrangler dev
+pnpm run deploy             # deploy with wrangler
 ```
 
 `pnpm run build` also writes a redirected Wrangler configuration so
 `wrangler deploy` picks up the built Worker automatically.
+
+Bundle-size budgets are enforced by `size-limit` from `.size-limit.json`: client
+JS, CSS, and fonts are measured with Brotli, and the Worker bundle
+(`dist/ssr/index.mjs`) with gzip. Run `pnpm run check:bundle-size` after a
+production build; adjust the limits intentionally when a justified size increase
+exceeds the current budget.
+
+`pnpm run analyze` runs a production build with `rollup-plugin-visualizer` and
+writes reports for both the client and Worker JS bundles to
+`dist/bundle-report/`:
+
+- `client.html`, `worker.html` — interactive treemaps to open in a browser.
+- `client.md`, `worker.md` — full visualizer reports with hot modules, per-chunk
+  slices, and duplicate-module sections.
+- `summary.md` — combined overview with actual delivered asset sizes, normalized
+  package totals, top modules, and modules shared by client and Worker; useful
+  for agents and quick review.
+- `client.json`, `worker.json` — raw visualizer data for tooling.
+
+CSS and font totals are not part of the Rollup module reports; check them with
+`pnpm run check:bundle-size`.
 
 ## Cloudflare types
 

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "client JS",
+    "path": "dist/client/assets/*.js",
+    "limit": "40 kB"
+  },
+  {
+    "name": "client CSS",
+    "path": "dist/client/assets/*.css",
+    "limit": "45 kB"
+  },
+  {
+    "name": "client fonts",
+    "path": "dist/client/assets/*.woff2",
+    "limit": "90 kB"
+  },
+  {
+    "name": "worker",
+    "path": "dist/ssr/index.mjs",
+    "limit": "150 kB",
+    "gzip": true
+  }
+]

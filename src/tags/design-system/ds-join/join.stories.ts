@@ -1,5 +1,5 @@
 import type { Meta, Story } from "@storybook/marko";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 import Join from "./index.marko";
 import JoinStory from "./stories.fixture.marko";
 import type { joinRecipe } from "./join.recipe";

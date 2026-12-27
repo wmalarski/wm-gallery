@@ -1,5 +1,5 @@
 import type { Meta, Story } from "@storybook/marko";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 import Card from "./index.marko";
 import CardStory from "./stories.fixture.marko";
 import type { cardRecipe } from "./card.recipe";

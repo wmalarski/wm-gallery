@@ -1,5 +1,5 @@
 import type { Meta, Story } from "@storybook/marko";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 import FileInput from "./index.marko";
 import type { fileInputRecipe } from "./file-input.recipe";
 

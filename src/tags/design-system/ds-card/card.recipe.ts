@@ -1,4 +1,4 @@
-import { tv } from "tailwind-variants";
+import { tv } from "tailwind-variants/lite";
 
 export const cardRecipe = tv({
   base: "card bg-base-100 shadow-sm",

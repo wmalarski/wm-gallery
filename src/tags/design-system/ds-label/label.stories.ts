@@ -1,5 +1,5 @@
 import type { Meta, Story } from "@storybook/marko";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 import Label from "./index.marko";
 import LabelStory from "./stories.fixture.marko";
 import type { labelRecipe } from "./label.recipe";

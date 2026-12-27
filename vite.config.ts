@@ -7,6 +7,7 @@ import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import marko from "@marko/run/vite";
 import cloudflareAdapter from "@marko/run-adapter-cloudflare";
 import tailwindcss from "@tailwindcss/vite";
+import { bundleReportPlugins } from "./src/build/bundle-report";
 
 const errorPageTemplate = fileURLToPath(
   new URL("./src/utils/errors/error-page.marko", import.meta.url),
@@ -235,5 +236,6 @@ export default defineConfig(({ mode }) => ({
     paraglideVitePlugin({ project: "./project.inlang" }),
     marko({ adapter }),
     tailwindcss(),
+    ...(process.env.ANALYZE === "1" ? bundleReportPlugins() : []),
   ]),
 }));

@@ -50,16 +50,19 @@ Only create a new component when the design system lacks the needed capability.
 1. Use `daisyUI` component classes as the base and Tailwind utilities for layout,
    spacing, and responsive behavior. Avoid custom CSS when a daisyUI class exists.
 2. Define all visual variants in the separate `<name>.recipe.ts` file using
-   `tv()` from `tailwind-variants`. Put shared daisyUI/Tailwind classes in
-   `base`, allowed values in `variants`, and sensible defaults in
-   `defaultVariants`. Do not build variant class strings inside `index.marko`.
+   `tv()` from `tailwind-variants/lite` (the full entry ships a large built-in
+   Tailwind class merger that we do not include in the client bundle). Put shared
+   daisyUI/Tailwind classes in `base`, allowed values in `variants`, and sensible
+   defaults in `defaultVariants`. Do not build variant class strings inside
+   `index.marko`.
 3. Type the component with `VariantProps<typeof <name>Recipe>` and extend the
    matching native Marko input type (`Marko.Input<"button">`, `<"input">`, etc.).
    Omit native attributes that conflict with variant names, such as `size`.
 4. Destructure recipe props and custom props from `input`, then spread the
    remaining native attributes onto the root element. Pass a caller-supplied
-   `class` through the recipe's `class` option so `tailwind-variants` merges it
-   with variant classes:
+   `class` through the recipe's `class` option; with `/lite`, classes are joined
+   without Tailwind conflict merging, so keep overrides non-conflicting with the
+   recipe's base/variant utilities:
    ```marko
    <const/{ size, color, class: className, ...rest }=input>
    <const/rootClass=myRecipe({ class: className as string, size, color })>

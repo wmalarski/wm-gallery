@@ -1,5 +1,5 @@
 import { labelRecipe } from "./label.recipe";
-import type { VariantProps } from "tailwind-variants";
+import type { VariantProps } from "tailwind-variants/lite";
 
 export type Input = Omit<Marko.HTMLAttributes<HTMLElement>, "content"> &
   VariantProps<typeof labelRecipe> & {
