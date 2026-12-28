@@ -20,10 +20,6 @@ export interface Input {
   </else>
 
   <if=input.nextCursor>
-    <gallery-load-more
-      cursor=input.nextCursor
-      collection="public"
-      mediaBaseUrl=mediaBaseUrl
-    />
+    <gallery-load-more cursor=input.nextCursor mediaBaseUrl=mediaBaseUrl />
   </if>
 </div>

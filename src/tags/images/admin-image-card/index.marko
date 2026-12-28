@@ -12,7 +12,10 @@ export interface Input {
 
 <const/imageAlt=input.image.alt || input.image.title || m.gallery_image_alt()>
 <const/imageName=input.image.title || imageAlt>
-<const/detailsHref=Run.href("/admin/images/$id", { params: { id: input.image.key } })>
+<const/detailsHref=Run.href("/admin/images/$id", {
+  params: { id: input.image.key },
+  search: { collection: input.collection },
+})>
 <let/updateOpen=false>
 <let/removeOpen=false>
 

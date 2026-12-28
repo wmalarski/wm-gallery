@@ -1,9 +1,13 @@
+<const/collection=$global.data.collection>
+<const/mediaBaseUrl=`/admin/api/media/${collection}`>
+<const/listHref=collection === "admin" ? Run.href("/admin") : Run.href("/")>
+
 <main class="container mx-auto max-w-4xl p-6">
   <admin-image-details
     image=$global.data.image
-    collection=$global.data.collection
-    mediaBaseUrl="/admin/api/media/admin"
-    backHref=Run.href("/admin")
-    removedHref=Run.href("/admin")
+    collection=collection
+    mediaBaseUrl=mediaBaseUrl
+    backHref=listHref
+    removedHref=listHref
   />
 </main>

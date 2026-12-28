@@ -8,8 +8,8 @@ export interface Input {
   mediaBaseUrl?: string;
 }
 
-<const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
 <const/collection=input.collection ?? "public">
+<const/mediaBaseUrl=input.mediaBaseUrl ?? `/admin/api/media/${collection}`>
 <let/images=input.images>
 
 <div>
@@ -41,6 +41,7 @@ export interface Input {
     cursor=input.nextCursor
     collection=collection
     mediaBaseUrl=mediaBaseUrl
+    admin=true
     onPage=(page) => {
       const existing = new Set(images.map((image) => image.key));
       images = images.concat(page.items.filter((image) => !existing.has(image.key)));

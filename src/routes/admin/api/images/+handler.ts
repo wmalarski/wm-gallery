@@ -1,7 +1,8 @@
 import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
 import { ADMIN_COLLECTION, listImages } from "@/integrations/gallery";
-import { parseListImagesQuery } from "@/integrations/gallery/query";
+import { parseAdminListImagesQuery } from "@/integrations/gallery/query";
 import {
+  bucketForCollection,
   checkUploadContentLength,
   MAX_IMAGE_UPLOAD_BODY_BYTES,
   parseUploadForm,
@@ -14,7 +15,7 @@ function wantsJson(request: Request): boolean {
   return !accept || !accept.toLowerCase().includes("text/html");
 }
 
-export const GET = Run.GET({ search: parseListImagesQuery }, async (ctx) => {
+export const GET = Run.GET({ search: parseAdminListImagesQuery }, async (ctx) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
     return jsonUnauthorizedResponse();
@@ -23,7 +24,7 @@ export const GET = Run.GET({ search: parseListImagesQuery }, async (ctx) => {
     return jsonForbiddenResponse();
   }
 
-  const page = await listImages(ctx.platform.env.ADMIN_BUCKET, {
+  const page = await listImages(bucketForCollection(ctx.platform.env, ctx.search.collection), {
     cursor: ctx.search.cursor,
     limit: ctx.search.limit,
   });

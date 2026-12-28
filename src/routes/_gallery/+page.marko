@@ -5,6 +5,7 @@ import AdminImageGallery from "<admin-image-gallery>" with { load: "render" };
     <AdminImageGallery
       images=$global.data.gallery.items
       nextCursor=$global.data.gallery.nextCursor
+      mediaBaseUrl="/admin/api/media/public"
       collection="public"
     />
   </if>

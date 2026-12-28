@@ -38,12 +38,12 @@ describe("image-upload", () => {
     expect(submit?.getAttribute("form")).toBe(form?.id);
   });
 
-  it("renders a public upload dialog posting to the guest upload endpoint", () => {
+  it("renders a public upload dialog posting to the admin upload endpoint", () => {
     const root = mountTemplate(ImageUpload, { collection: "public" });
 
     const form = root.querySelector<HTMLFormElement>("form");
     expect(form?.id).toBe("image-upload-public-form");
-    expect(form?.getAttribute("action")).toBe("/guest/api/images");
+    expect(form?.getAttribute("action")).toBe("/admin/api/images");
 
     const collection = form?.querySelector<HTMLInputElement>('input[name="collection"]');
     expect(collection?.value).toBe("public");

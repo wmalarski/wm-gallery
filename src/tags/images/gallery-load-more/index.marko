@@ -6,6 +6,7 @@ export interface Input {
   cursor?: string | null;
   collection?: Collection;
   mediaBaseUrl?: string;
+  admin?: boolean;
   onPage?: (page: ImagePage) => void;
 }
 
@@ -15,6 +16,7 @@ export interface Input {
 <let/error="">
 <const/collection=input.collection ?? "public">
 <const/mediaBaseUrl=input.mediaBaseUrl ?? "/guest/api/media">
+<const/admin=input.admin ?? false>
 <const/errorText=m.gallery_load_more_error()>
 
 <if=loadedImages.length>
@@ -39,16 +41,15 @@ export interface Input {
           loading = true;
           error = "";
           try {
-            const page =
-              collection === "admin"
-                ? await apiFetchJson<ImagePage>("/admin/api/images", {
-                    method: "GET",
-                    search: { cursor: remoteCursor },
-                  })
-                : await apiFetchJson<ImagePage>("/guest/api/images", {
-                    method: "GET",
-                    search: { cursor: remoteCursor },
-                  });
+            const page = admin
+              ? await apiFetchJson<ImagePage>("/admin/api/images", {
+                  method: "GET",
+                  search: { cursor: remoteCursor, collection },
+                })
+              : await apiFetchJson<ImagePage>("/guest/api/images", {
+                  method: "GET",
+                  search: { cursor: remoteCursor },
+                });
             if (input.onPage) {
               input.onPage(page);
             } else {

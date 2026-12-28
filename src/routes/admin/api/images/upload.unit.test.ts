@@ -10,24 +10,26 @@ vi.mock("@/integrations/gallery/upload", async (importOriginal) => {
 });
 
 vi.stubGlobal("Run", {
-  GET: (handler: unknown) => handler,
+  GET: (optionsOrHandler: unknown, handler?: unknown) => handler ?? optionsOrHandler,
   POST: (_options: unknown, handler: unknown) => handler,
   href: (path: string) => path,
 });
 
-const { POST } = await import("./+handler");
+const { GET, POST } = await import("./+handler");
 
 interface HandlerContext {
-  data?: { viewer?: { role: string } };
+  data?: { viewer?: { role: string; email?: string } };
   request: Request;
   url: URL;
+  search?: { cursor?: string; limit?: number; collection?: "public" | "admin" };
   body: unknown;
   platform: { env: Record<string, unknown> };
 }
 
-type UploadHandler = (ctx: HandlerContext) => Promise<Response>;
+type Handler = (ctx: HandlerContext) => Promise<Response>;
 
-const upload = POST as unknown as UploadHandler;
+const listImages = GET as unknown as Handler;
+const uploadImage = POST as unknown as Handler;
 
 const image: GalleryImage = {
   key: "0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg",
@@ -44,12 +46,13 @@ const image: GalleryImage = {
 
 function createContext(overrides: Partial<HandlerContext> = {}): HandlerContext {
   return {
-    data: { viewer: { role: "admin" } },
-    request: new Request("https://gallery.example.com/guest/api/images", {
+    data: { viewer: { role: "admin", email: "admin@example.com" } },
+    request: new Request("https://gallery.example.com/admin/api/images", {
       method: "POST",
       headers: { accept: "application/json" },
     }),
-    url: new URL("https://gallery.example.com/guest/api/images"),
+    url: new URL("https://gallery.example.com/admin/api/images"),
+    search: { collection: "public" },
     body: {
       collection: "public",
       file: { type: "image/jpeg", size: 1024, arrayBuffer: async () => new ArrayBuffer(0) },
@@ -62,15 +65,36 @@ function createContext(overrides: Partial<HandlerContext> = {}): HandlerContext 
   };
 }
 
-describe("guest image upload handler", () => {
+function fakeBucket() {
+  const list = vi.fn(async () => ({ objects: [], truncated: false, cursor: undefined }));
+  return { list };
+}
+
+describe("admin image API handler", () => {
   beforeEach(() => {
     storeUploadedImage.mockReset();
     storeUploadedImage.mockResolvedValue(image);
   });
 
-  it("stores admin uploads from the gallery in the public collection and returns JSON", async () => {
+  it("lists the selected collection bucket", async () => {
+    const publicBucket = fakeBucket();
+    const adminBucket = fakeBucket();
+    const ctx = createContext({
+      request: new Request("https://gallery.example.com/admin/api/images?collection=public"),
+      search: { collection: "public" },
+      platform: { env: { PUBLIC_BUCKET: publicBucket, ADMIN_BUCKET: adminBucket } },
+    });
+
+    const response = await listImages(ctx);
+
+    expect(response.status).toBe(200);
+    expect(publicBucket.list).toHaveBeenCalledTimes(1);
+    expect(adminBucket.list).not.toHaveBeenCalled();
+  });
+
+  it("stores public collection uploads and returns JSON", async () => {
     const ctx = createContext();
-    const response = await upload(ctx);
+    const response = await uploadImage(ctx);
 
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ image });
@@ -80,33 +104,40 @@ describe("guest image upload handler", () => {
     );
   });
 
-  it("redirects browser form submissions back to the gallery", async () => {
+  it("redirects public form submissions back to the public gallery", async () => {
     const ctx = createContext({
-      request: new Request("https://gallery.example.com/guest/api/images", {
+      request: new Request("https://gallery.example.com/admin/api/images", {
         method: "POST",
         headers: { accept: "text/html" },
       }),
     });
-    const response = await upload(ctx);
+    const response = await uploadImage(ctx);
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("https://gallery.example.com/");
   });
 
-  it("rejects attempts to upload into the admin collection", async () => {
+  it("redirects admin form submissions back to the admin gallery", async () => {
     const ctx = createContext({
+      request: new Request("https://gallery.example.com/admin/api/images", {
+        method: "POST",
+        headers: { accept: "text/html" },
+      }),
       body: { ...(createContext().body as object), collection: "admin" },
     });
-    const response = await upload(ctx);
+    const response = await uploadImage(ctx);
 
-    expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({ error: "invalid_collection" });
-    expect(storeUploadedImage).not.toHaveBeenCalled();
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe("https://gallery.example.com/admin");
+    expect(storeUploadedImage).toHaveBeenCalledWith(
+      ctx.platform.env,
+      expect.objectContaining({ collection: "admin" }),
+    );
   });
 
   it("rejects requests without a viewer", async () => {
     const ctx = createContext({ data: {} });
-    const response = await upload(ctx);
+    const response = await uploadImage(ctx);
 
     expect(response.status).toBe(401);
     expect(await response.json()).toEqual({ error: "unauthorized" });
@@ -115,7 +146,7 @@ describe("guest image upload handler", () => {
 
   it("rejects guest viewers", async () => {
     const ctx = createContext({ data: { viewer: { role: "guest" } } });
-    const response = await upload(ctx);
+    const response = await uploadImage(ctx);
 
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: "forbidden" });

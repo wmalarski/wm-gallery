@@ -196,14 +196,18 @@ public path overrides in the Access application:
 | `/guest/*`             | Public path override               | Access admin or signed `wm_guest` cookie |
 
 Guest routes reuse the same gallery components and public-collection service,
-with guest-specific media URLs under `/guest`:
+with guest-specific URLs under `/guest`:
 
+- `GET /guest/api/images` — load the next public gallery cursor page
 - `GET /guest/api/media/*` — stream public image bytes
-- `POST /guest/api/images` — admin-only upload of a public-collection image to `PUBLIC_BUCKET` (never the admin collection)
 
-The Worker accepts an Access admin viewer or checks the guest cookie on all
-`/guest/*` routes; without either it returns `401`/`403` or redirects to an
-expired-link page. Guest routes never touch `ADMIN_BUCKET` or the admin
+Because `/guest/*` is a public path override, Access does not validate sessions
+or inject `Cf-Access-Jwt-Assertion` on those requests. The Worker authenticates
+`/guest/*` only with the signed guest cookie; without a valid cookie it returns
+`guest_session_expired`. Admin pages on `/` and `/admin` therefore call the
+Access-protected `/admin/api/*` routes for both collections, including
+`/admin/api/media/public/*`, `/admin/api/images?collection=public`, and
+`POST /admin/api/images`. Guest routes never touch `ADMIN_BUCKET` or the admin
 collection.
 
 ### Worker-side guard
@@ -222,9 +226,8 @@ root middleware:
    viewers get `401`; non-admin roles get `403`. `/admin/api/*` paths receive
    JSON errors while browser pages render the shared error page. Admin handlers
    re-check `viewer.role === "admin"` as defense in depth.
-3. `/guest/*` middleware accepts an Access admin viewer or verifies the signed
-   `wm_guest` cookie and its `exp`. Missing or expired sessions get the
-   guest-expired response.
+3. `/guest/*` middleware verifies the signed `wm_guest` cookie and its `exp`.
+   Missing or expired sessions get the guest-expired response.
 4. `/` middleware accepts either an Access viewer or a valid guest viewer, so
    the gallery is reachable by both roles. Missing viewers get `401`.
 5. `/invite/*` middleware requires invite configuration; signed invite tokens
@@ -356,9 +359,10 @@ pagination instead of numbered pages and a total count:
   so derivative objects are never scanned just to find the end of the images.
 - The initial gallery page renders the first page server-side with its
   `nextCursor`. The "Load more" button fetches the next cursor page from
-  `GET /guest/api/images?cursor=<cursor>` (public gallery) or
-  `GET /admin/api/images?cursor=<cursor>` (admin gallery) and appends the new
-  items. There is no total page count or arbitrary page jump.
+  `GET /guest/api/images?cursor=<cursor>` (guest public gallery) or
+  `GET /admin/api/images?cursor=<cursor>&collection=<public|admin>` (admin
+  gallery) and appends the new items. There is no total page count or arbitrary
+  page jump.
 
 ### Image serving
 
@@ -391,22 +395,21 @@ Handler behavior:
 
 ### Routes
 
-| Route                                | Access          | Purpose                                                   |
-| ------------------------------------ | --------------- | --------------------------------------------------------- |
-| `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page  |
-| `GET /guest/api/images`              | admin or guest  | Load the next public gallery cursor page                  |
-| `POST /guest/api/images`             | admin           | Upload public-collection JPEG/PNG/WebP to `PUBLIC_BUCKET` |
-| `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                       |
-| `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)               |
-| `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
-| `GET /admin`                         | admin           | Admin UI: admin collection, upload form                   |
-| `GET /admin/invites`                 | admin           | Invite generator page for one-time guest links            |
-| `GET /admin/api/images`              | admin           | Load the next admin gallery cursor page                   |
-| `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                          |
-| `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                           |
-| `DELETE /admin/api/images/:id`       | admin           | Delete an image                                           |
-| `POST /admin/api/invites`            | admin           | Generate one-time guest link                              |
-| `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)   |
+| Route                                | Access          | Purpose                                                  |
+| ------------------------------------ | --------------- | -------------------------------------------------------- |
+| `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page |
+| `GET /guest/api/images`              | guest           | Load the next public gallery cursor page                 |
+| `GET /guest/api/media/*`             | guest           | Stream public image bytes for guest                      |
+| `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)              |
+| `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect               |
+| `GET /admin`                         | admin           | Admin UI: admin collection, upload form                  |
+| `GET /admin/invites`                 | admin           | Invite generator page for one-time guest links           |
+| `GET /admin/api/images`              | admin           | Load next cursor page for `collection=public\|admin`     |
+| `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB to selected collection  |
+| `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                          |
+| `DELETE /admin/api/images/:id`       | admin           | Delete an image                                          |
+| `POST /admin/api/invites`            | admin           | Generate one-time guest link                             |
+| `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)  |
 
 Suggested route files:
 
@@ -462,10 +465,10 @@ src/
 
 ### Upload
 
-- The add-image form on `/` is visible only to admins, submits to
-  `POST /guest/api/images`, and always stores in `PUBLIC_BUCKET` (`public`
-  collection); it never accepts the `admin` collection. The admin form on
-  `/admin` submits to `POST /admin/api/images`.
+- The add-image form on `/` is visible only to admins and submits to
+  `POST /admin/api/images` with the `public` collection, storing in
+  `PUBLIC_BUCKET`. The admin form on `/admin` submits to the same route with the
+  `admin` collection. Admin forms never post to the guest API routes.
 - Both forms submit multipart `FormData` with file, `title`, `alt`, and target
   collection.
 - Validate viewer role, `Content-Length`/file size ≤ 10 MB, MIME type

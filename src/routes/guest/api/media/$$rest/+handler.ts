@@ -13,7 +13,7 @@ function parseMediaParams(value: Record<string, unknown>): { rest: string } {
 
 export const GET = Run.GET({ params: parseMediaParams }, async (ctx) => {
   const viewer = getViewer(ctx);
-  if (!viewer || (viewer.role !== "guest" && viewer.role !== "admin")) {
+  if (!viewer || viewer.role !== "guest") {
     return jsonGuestExpiredResponse();
   }
   return createImageResponse(ctx.platform.env.PUBLIC_BUCKET, ctx.request, ctx.params.rest);

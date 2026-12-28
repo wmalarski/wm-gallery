@@ -5,6 +5,8 @@ import {
   imageFromR2Object,
   parseImageKey,
 } from "@/integrations/gallery";
+import type { Collection } from "@/integrations/gallery";
+import { bucketForCollection, parseCollection } from "@/integrations/gallery/upload";
 import { m } from "@/integrations/paraglide/messages";
 import {
   errorPageResponse,
@@ -12,7 +14,16 @@ import {
   unauthorizedResponse,
 } from "@/utils/errors/responses";
 
-export const GET = Run.GET(async (ctx, next) => {
+function parseCollectionSearch(value: Record<string, unknown>): {
+  collection: Collection | null;
+} {
+  if (value.collection === undefined) {
+    return { collection: ADMIN_COLLECTION };
+  }
+  return { collection: parseCollection(value.collection) };
+}
+
+export const GET = Run.GET({ search: parseCollectionSearch }, async (ctx, next) => {
   const viewer = getViewer(ctx);
   if (!viewer) {
     return unauthorizedResponse(ctx);
@@ -31,7 +42,17 @@ export const GET = Run.GET(async (ctx, next) => {
     );
   }
 
-  const object = await getImage(ctx.platform.env.ADMIN_BUCKET, parsedKey.key);
+  const { collection } = ctx.search;
+  if (!collection) {
+    return errorPageResponse(
+      ctx,
+      404,
+      m.admin_image_details_not_found_title(),
+      m.admin_image_details_not_found_message(),
+    );
+  }
+
+  const object = await getImage(bucketForCollection(ctx.platform.env, collection), parsedKey.key);
   if (!object) {
     return errorPageResponse(
       ctx,
@@ -43,6 +64,6 @@ export const GET = Run.GET(async (ctx, next) => {
 
   return next({
     image: imageFromR2Object(object),
-    collection: ADMIN_COLLECTION,
+    collection,
   });
 });

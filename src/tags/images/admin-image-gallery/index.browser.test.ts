@@ -54,7 +54,7 @@ describe("admin-image-gallery", () => {
     expect(detailLinks).toHaveLength(2);
     expect(detailLinks[0]?.textContent?.trim()).toBe("Details");
     expect(detailLinks[0]?.getAttribute("href")).toBe(
-      "/admin/images/0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg",
+      "/admin/images/0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg?collection=admin",
     );
     expect(detailLinks[0]?.getAttribute("aria-label")).toBe("Details for Image 1");
     expect(buttonByText(root, "Load more")).toBeDefined();
@@ -87,7 +87,7 @@ describe("admin-image-gallery", () => {
       });
 
       expect(calls).toHaveLength(1);
-      expect(calls[0]?.url).toBe("/admin/api/images?cursor=cursor-1");
+      expect(calls[0]?.url).toBe("/admin/api/images?cursor=cursor-1&collection=admin");
       expect(calls[0]?.init?.method).toBe("GET");
       expect(root.querySelectorAll(".card")).toHaveLength(2);
       expect(root.querySelectorAll(".card-body p")[1]?.textContent).toBe("Image 2");
@@ -99,7 +99,7 @@ describe("admin-image-gallery", () => {
       });
 
       expect(calls).toHaveLength(2);
-      expect(calls[1]?.url).toBe("/admin/api/images?cursor=cursor-2");
+      expect(calls[1]?.url).toBe("/admin/api/images?cursor=cursor-2&collection=admin");
       expect(root.querySelectorAll(".card")).toHaveLength(3);
       expect(buttonByText(root, "Load more")).toBeUndefined();
     } finally {
@@ -107,7 +107,7 @@ describe("admin-image-gallery", () => {
     }
   });
 
-  it("uses the public guest endpoint when loading more public collection images", async () => {
+  it("uses the admin endpoint when loading more public collection images", async () => {
     const root = mountTemplate(AdminImageGallery, {
       images: [image(1)],
       nextCursor: "cursor-public",
@@ -128,11 +128,22 @@ describe("admin-image-gallery", () => {
         setTimeout(resolve, 30);
       });
 
-      expect(requestUrl).toBe("/guest/api/images?cursor=cursor-public");
+      expect(requestUrl).toBe("/admin/api/images?cursor=cursor-public&collection=public");
       expect(root.querySelectorAll(".card")).toHaveLength(2);
     } finally {
       globalThis.fetch = originalFetch;
     }
+  });
+
+  it("uses the admin media endpoint for public collection images by default", () => {
+    const root = mountTemplate(AdminImageGallery, {
+      images: [image(1)],
+      collection: "public",
+    });
+
+    expect(root.querySelector("img")?.getAttribute("src")).toBe(
+      "/admin/api/media/public/0000000000001-01ARZ3NDEKTSV4RRFFQ69G5FAV.jpg",
+    );
   });
 
   it("opens the update dialog and updates the image card after saving", async () => {
