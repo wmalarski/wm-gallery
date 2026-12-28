@@ -104,6 +104,9 @@ export async function apiFetch<Path extends ApiPath, Method extends ApiMethod>(
     headers: requestHeaders,
     body,
     signal,
+    // Cloudflare Access requires credentialed Fetch API requests so the
+    // CF_Authorization session cookie is sent to protected API routes.
+    credentials: "same-origin",
   });
 }
 
