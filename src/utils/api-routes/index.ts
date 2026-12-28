@@ -7,9 +7,6 @@ export type ApiPath = Extract<GeneratedPath, `${string}/api/${string}` | `${stri
 
 export type ApiMethod = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS" | "QUERY";
 
-type DynamicApiPath = Extract<ApiPath, `${string}/$${string}`>;
-type HrefPath = [DynamicApiPath] extends [never] ? ApiPath : DynamicApiPath;
-
 type RouteContext<Path extends ApiPath, Method extends ApiMethod> = Extract<
   GetContext<Path, "ALL">,
   { method: Method }
@@ -62,10 +59,43 @@ export type ApiFetchOptions<Path extends ApiPath, Method extends ApiMethod> = [
       SearchField<Path, Method> &
       JsonField<Path, Method>;
 
+const API_BASE_URL = "http://api.local";
+const PARAM_PATTERN = /\/\$\$?([^/]+)/g;
+
+function encodeParam(value: unknown): string {
+  if (value === undefined || value === null || value === "" || value === "." || value === "..") {
+    throw new TypeError(`Invalid param "${String(value)}"`);
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => encodeParam(item)).join("/");
+  }
+  return encodeURIComponent(String(value));
+}
+
+function buildApiUrl(
+  path: string,
+  params: Record<string, unknown> | undefined,
+  search: Record<string, unknown> | undefined,
+): string {
+  const resolvedPath = path.replaceAll(PARAM_PATTERN, (_match, key: string) => {
+    return `/${encodeParam(params?.[key])}`;
+  });
+  const url = new URL(resolvedPath, API_BASE_URL);
+
+  for (const [key, raw] of Object.entries(search ?? {})) {
+    for (const item of Array.isArray(raw) ? raw : [raw]) {
+      if (item !== undefined) {
+        url.searchParams.append(key, String(item));
+      }
+    }
+  }
+
+  return `${url.pathname}${url.search}`;
+}
+
 /**
  * Fetch wrapper for JSON API routes. Route patterns, params, query values, and
- * JSON bodies are derived from Marko Run's generated route types, and `Run.href`
- * builds the request URL.
+ * JSON bodies are derived from Marko Run's generated route types.
  */
 export async function apiFetch<Path extends ApiPath, Method extends ApiMethod>(
   path: Path,
@@ -73,22 +103,14 @@ export async function apiFetch<Path extends ApiPath, Method extends ApiMethod>(
 ): Promise<Response> {
   const { method, params, search, json, headers, signal } = options as {
     method: Method;
-    params?: unknown;
-    search?: unknown;
+    params?: Record<string, unknown>;
+    search?: Record<string, unknown>;
     json?: unknown;
     headers?: HeadersInit;
     signal?: AbortSignal;
   };
 
-  // `as never` bypasses the generic route inference here; the public
-  // `ApiFetchOptions` signature above already validates the route inputs.
-  const url = Run.href(
-    path as HrefPath,
-    {
-      ...(params === undefined ? null : { params }),
-      ...(search === undefined ? null : { search }),
-    } as never,
-  );
+  const url = buildApiUrl(path, params, search);
 
   const requestHeaders = new Headers(headers);
   requestHeaders.set("accept", "application/json");
