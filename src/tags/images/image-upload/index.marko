@@ -17,7 +17,7 @@ export interface Input {
   <form
     id=formId
     method="post"
-    action=Run.href("/admin/api/images")
+    action=(collection === "admin" ? Run.href("/admin/api/images") : Run.href("/guest/api/images"))
     enctype="multipart/form-data"
     class="flex flex-col gap-4"
   >

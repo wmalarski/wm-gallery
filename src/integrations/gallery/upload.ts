@@ -1,7 +1,8 @@
 import * as v from "valibot";
 import { badRequest, jsonErrorResponse } from "@/utils/errors/responses";
-import { ADMIN_COLLECTION, MAX_IMAGE_SIZE_BYTES, PUBLIC_COLLECTION } from "./index";
-import type { Collection, ImageContentType } from "./index";
+import { generateImageDerivatives } from "./derivatives";
+import { ADMIN_COLLECTION, MAX_IMAGE_SIZE_BYTES, PUBLIC_COLLECTION, putImage } from "./index";
+import type { Collection, GalleryImage, ImageContentType } from "./index";
 
 /**
  * Multipart fields, boundaries, and headers add overhead on top of the file
@@ -17,6 +18,14 @@ const WEBP_RIFF_MAGIC_BYTES = [0x52, 0x49, 0x46, 0x46] as const;
 const WEBP_FORMAT_MAGIC_BYTES = [0x57, 0x45, 0x42, 0x50] as const;
 
 const collectionSchema = v.picklist([PUBLIC_COLLECTION, ADMIN_COLLECTION]);
+
+const contentLengthSchema = v.pipe(
+  v.string(),
+  v.regex(/^\d+$/),
+  v.transform(Number),
+  v.integer(),
+  v.minValue(0),
+);
 
 const normalizedContentTypeSchema = v.pipe(
   v.string(),
@@ -214,4 +223,40 @@ export function bucketForCollection<T>(
   collection: Collection,
 ): T {
   return collection === ADMIN_COLLECTION ? env.ADMIN_BUCKET : env.PUBLIC_BUCKET;
+}
+
+export function checkUploadContentLength(request: Request): Response | null {
+  const contentLength = request.headers.get("content-length");
+  if (contentLength === null) {
+    return null;
+  }
+  const size = v.safeParse(contentLengthSchema, contentLength);
+  if (size.success && size.output > MAX_IMAGE_UPLOAD_BODY_BYTES) {
+    return jsonErrorResponse(413, "payload_too_large", "Request body is too large.");
+  }
+  return null;
+}
+
+export async function storeUploadedImage(
+  env: {
+    PUBLIC_BUCKET: Pick<R2Bucket, "put">;
+    ADMIN_BUCKET: Pick<R2Bucket, "put">;
+    IMAGES: Pick<ImagesBinding, "info" | "input">;
+  },
+  upload: ValidatedImageUpload,
+): Promise<GalleryImage> {
+  const bytes = await readValidatedImageBytes(upload);
+  const processed = await generateImageDerivatives(env.IMAGES, bytes);
+  const bucket = bucketForCollection(env, upload.collection);
+  return putImage(bucket, {
+    contentType: upload.contentType,
+    body: bytes,
+    derivatives: processed.derivatives,
+    metadata: {
+      title: upload.title,
+      alt: upload.alt,
+      width: processed.width,
+      height: processed.height,
+    },
+  });
 }

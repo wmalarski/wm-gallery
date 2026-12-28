@@ -1,27 +1,13 @@
-import * as v from "valibot";
 import { getViewer, isAdminViewer } from "@/integrations/auth/viewer";
-import { ADMIN_COLLECTION, listImages, putImage } from "@/integrations/gallery";
-import { generateImageDerivatives } from "@/integrations/gallery/derivatives";
+import { ADMIN_COLLECTION, listImages } from "@/integrations/gallery";
 import { parseListImagesQuery } from "@/integrations/gallery/query";
 import {
-  bucketForCollection,
+  checkUploadContentLength,
   MAX_IMAGE_UPLOAD_BODY_BYTES,
   parseUploadForm,
-  readValidatedImageBytes,
+  storeUploadedImage,
 } from "@/integrations/gallery/upload";
-import {
-  jsonErrorResponse,
-  jsonForbiddenResponse,
-  jsonUnauthorizedResponse,
-} from "@/utils/errors/responses";
-
-const contentLengthSchema = v.pipe(
-  v.string(),
-  v.regex(/^\d+$/),
-  v.transform(Number),
-  v.integer(),
-  v.minValue(0),
-);
+import { jsonForbiddenResponse, jsonUnauthorizedResponse } from "@/utils/errors/responses";
 
 function wantsJson(request: Request): boolean {
   const accept = request.headers.get("accept");
@@ -63,29 +49,13 @@ export const POST = Run.POST(
       return jsonForbiddenResponse();
     }
 
-    const contentLength = ctx.request.headers.get("content-length");
-    if (contentLength !== null) {
-      const size = v.safeParse(contentLengthSchema, contentLength);
-      if (size.success && size.output > MAX_IMAGE_UPLOAD_BODY_BYTES) {
-        return jsonErrorResponse(413, "payload_too_large", "Request body is too large.");
-      }
+    const contentLengthError = checkUploadContentLength(ctx.request);
+    if (contentLengthError) {
+      return contentLengthError;
     }
 
     const upload = await ctx.body;
-    const bytes = await readValidatedImageBytes(upload);
-    const processed = await generateImageDerivatives(ctx.platform.env.IMAGES, bytes);
-    const bucket = bucketForCollection(ctx.platform.env, upload.collection);
-    const image = await putImage(bucket, {
-      contentType: upload.contentType,
-      body: bytes,
-      derivatives: processed.derivatives,
-      metadata: {
-        title: upload.title,
-        alt: upload.alt,
-        width: processed.width,
-        height: processed.height,
-      },
-    });
+    const image = await storeUploadedImage(ctx.platform.env, upload);
 
     if (wantsJson(ctx.request)) {
       return Response.json({ image }, { status: 201, headers: { "cache-control": "no-store" } });

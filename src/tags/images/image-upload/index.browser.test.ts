@@ -38,6 +38,17 @@ describe("image-upload", () => {
     expect(submit?.getAttribute("form")).toBe(form?.id);
   });
 
+  it("renders a public upload dialog posting to the guest upload endpoint", () => {
+    const root = mountTemplate(ImageUpload, { collection: "public" });
+
+    const form = root.querySelector<HTMLFormElement>("form");
+    expect(form?.id).toBe("image-upload-public-form");
+    expect(form?.getAttribute("action")).toBe("/guest/api/images");
+
+    const collection = form?.querySelector<HTMLInputElement>('input[name="collection"]');
+    expect(collection?.value).toBe("public");
+  });
+
   it("opens and closes the dialog with its buttons", async () => {
     const root = mountTemplate(ImageUpload, { collection: "public" });
     const [trigger, cancel] = [...root.querySelectorAll<HTMLButtonElement>("button")];

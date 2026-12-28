@@ -199,6 +199,7 @@ Guest routes reuse the same gallery components and public-collection service,
 with guest-specific media URLs under `/guest`:
 
 - `GET /guest/api/media/*` — stream public image bytes
+- `POST /guest/api/images` — admin-only upload of a public-collection image to `PUBLIC_BUCKET` (never the admin collection)
 
 The Worker accepts an Access admin viewer or checks the guest cookie on all
 `/guest/*` routes; without either it returns `401`/`403` or redirects to an
@@ -390,21 +391,22 @@ Handler behavior:
 
 ### Routes
 
-| Route                                | Access          | Purpose                                                  |
-| ------------------------------------ | --------------- | -------------------------------------------------------- |
-| `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page |
-| `GET /guest/api/images`              | admin or guest  | Load the next public gallery cursor page                 |
-| `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                      |
-| `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)              |
-| `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect               |
-| `GET /admin`                         | admin           | Admin UI: admin collection, upload form                  |
-| `GET /admin/invites`                 | admin           | Invite generator page for one-time guest links           |
-| `GET /admin/api/images`              | admin           | Load the next admin gallery cursor page                  |
-| `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                         |
-| `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                          |
-| `DELETE /admin/api/images/:id`       | admin           | Delete an image                                          |
-| `POST /admin/api/invites`            | admin           | Generate one-time guest link                             |
-| `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)  |
+| Route                                | Access          | Purpose                                                   |
+| ------------------------------------ | --------------- | --------------------------------------------------------- |
+| `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page  |
+| `GET /guest/api/images`              | admin or guest  | Load the next public gallery cursor page                  |
+| `POST /guest/api/images`             | admin           | Upload public-collection JPEG/PNG/WebP to `PUBLIC_BUCKET` |
+| `GET /guest/api/media/*`             | admin or guest  | Stream public image bytes for guest                       |
+| `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)               |
+| `POST /invite/:token`                | public override | Consume invite, set guest cookie, redirect                |
+| `GET /admin`                         | admin           | Admin UI: admin collection, upload form                   |
+| `GET /admin/invites`                 | admin           | Invite generator page for one-time guest links            |
+| `GET /admin/api/images`              | admin           | Load the next admin gallery cursor page                   |
+| `POST /admin/api/images`             | admin           | Upload JPEG/PNG/WebP up to 10 MB                          |
+| `PATCH /admin/api/images/:id`        | admin           | Update image title/alt metadata                           |
+| `DELETE /admin/api/images/:id`       | admin           | Delete an image                                           |
+| `POST /admin/api/invites`            | admin           | Generate one-time guest link                              |
+| `GET /admin/api/media/:collection/*` | admin           | Stream image bytes (collection validated: public/admin)   |
 
 Suggested route files:
 
@@ -460,9 +462,13 @@ src/
 
 ### Upload
 
-- Admin submits multipart `FormData` with file, `title`, `alt`, and target
+- The add-image form on `/` is visible only to admins, submits to
+  `POST /guest/api/images`, and always stores in `PUBLIC_BUCKET` (`public`
+  collection); it never accepts the `admin` collection. The admin form on
+  `/admin` submits to `POST /admin/api/images`.
+- Both forms submit multipart `FormData` with file, `title`, `alt`, and target
   collection.
-- Validate admin role, `Content-Length`/file size ≤ 10 MB, MIME type
+- Validate viewer role, `Content-Length`/file size ≤ 10 MB, MIME type
   `image/jpeg`, `image/png`, or `image/webp`, and file magic bytes (JPEG
   `FF D8 FF`, PNG `89 50 4E 47 0D 0A 1A 0A`, WebP `RIFF` at offset 0 and `WEBP`
   at offset 8).
