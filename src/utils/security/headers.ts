@@ -4,7 +4,10 @@ const INVITE_CACHE_CONTROL = "no-store";
 const STRICT_TRANSPORT_SECURITY = "max-age=31536000; includeSubDomains";
 const X_CONTENT_TYPE_OPTIONS = "nosniff";
 const X_FRAME_OPTIONS = "DENY";
-const REFERRER_POLICY = "no-referrer";
+// `no-referrer` makes browsers send `Origin: null` for same-origin `<form method="post">`
+// submissions, which our CSRF guard rejects. `strict-origin` keeps full paths out of
+// Referer headers while preserving the real Origin on HTTPS same-origin form posts.
+const REFERRER_POLICY = "strict-origin";
 const PERMISSIONS_POLICY = [
   "accelerometer=()",
   "autoplay=()",

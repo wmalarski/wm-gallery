@@ -507,8 +507,10 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
 - Every Worker response gets `Content-Security-Policy` (per-response nonce for
   inline Marko hydration scripts in production), HSTS,
   `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` with
-  `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, and a restrictive
+  `frame-ancestors 'none'`, `Referrer-Policy: strict-origin`, and a restrictive
   `Permissions-Policy`; middleware-rendered error pages are included.
+  (`no-referrer` would make browsers send `Origin: null` on same-origin form
+  POSTs, breaking the CSRF guard.)
 - Authenticated HTML and admin pages use `Cache-Control: private, no-store`;
   invite paths force `Cache-Control: no-store` on both success and error
   paths. Authenticated media uses `Cache-Control: private, max-age=3600,
