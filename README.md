@@ -46,10 +46,13 @@ these flags in production configuration. Without a dev role, the real guest flow
 still works: create an invite via `POST /admin/api/invites`, open
 `/invite/<token>`, and submit the confirmation form.
 
-Production uses Cloudflare Access in front of the custom domain. Configure
-`ADMIN_EMAIL`, `ACCESS_TEAM_DOMAIN`, and `ACCESS_AUD` in `wrangler.jsonc`, set
-the `INVITE_SECRET` and `SESSION_SECRET` secrets with `wrangler secret put`,
-and add public path overrides for `/invite/*` and `/guest/*` to the Access
+Production deploys on the free `workers.dev` hostname
+(`https://wm-gallery.<account-subdomain>.workers.dev`, currently
+`https://wm-gallery.w-malarski.workers.dev`) behind a hostname-based Cloudflare
+Access application. Configure `ADMIN_EMAIL`, `ACCESS_TEAM_DOMAIN`, and
+`ACCESS_AUD` in `wrangler.jsonc`, set the `INVITE_SECRET` and `SESSION_SECRET`
+secrets with `wrangler secret put` (or `wrangler deploy --secrets-file`), and
+add public path overrides for `/invite/*` and `/guest/*` to the Access
 application.
 
 ## Build and deploy

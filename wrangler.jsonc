@@ -1,11 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "wm-gallery",
+  "account_id": "7c069f8b8dfd65e7503dbabbd816d3a8",
   "compatibility_date": "2026-12-22",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
-  "routes": [{ "pattern": "gallery.example.com", "custom_domain": true }],
+  "secrets": {
+    "required": ["INVITE_SECRET", "SESSION_SECRET"],
+  },
   "r2_buckets": [
     {
       "binding": "PUBLIC_BUCKET",
@@ -20,7 +23,7 @@
     "binding": "IMAGES",
   },
   "vars": {
-    "ADMIN_EMAIL": "you@example.com",
+    "ADMIN_EMAIL": "w.malarski@gmail.com",
     "ACCESS_TEAM_DOMAIN": "your-team.cloudflareaccess.com",
     "ACCESS_AUD": "<Access application AUD tag>",
     "ENVIRONMENT": "production",

@@ -10,7 +10,7 @@ links handled by the Worker.
 
 ```
 Browser
-  │  HTTPS (custom domain)
+  │  HTTPS (workers.dev hostname)
   ▼
 Cloudflare Access (Zero Trust)
   │  identity for admin
@@ -36,9 +36,12 @@ Assets through the `ASSETS` binding supplied by the Cloudflare adapter.
   - `marko-run preview` runs the built Worker with `wrangler dev`.
   - `marko-run build` emits the Worker in `dist/ssr/` and static assets in
     `dist/client/`; a bare `wrangler deploy` uses the emitted configuration.
-- Deploy only through a custom domain with Access in front of it. Disable
-  `workers.dev` and preview URLs (`"workers_dev": false`, `"preview_urls": false`)
-  so the Worker cannot be reached around Access.
+- Deploy on the free `workers.dev` hostname (`"workers_dev": true`) with a
+  hostname-based Cloudflare Access application in front of it. Disable preview
+  URLs (`"preview_urls": false`) so the Worker cannot be reached around Access.
+  A later move to a custom domain only requires adding the zone, replacing the
+  workers.dev hostname with a custom-domain route, and recreating the Access
+  application for the new hostname.
 
 ### Cloudflare configuration (`wrangler.jsonc`)
 
@@ -49,9 +52,9 @@ Two buckets are used:
   "name": "wm-gallery",
   "compatibility_date": "2026-12-22",
   "compatibility_flags": ["nodejs_compat"],
-  "workers_dev": false,
+  "workers_dev": true,
   "preview_urls": false,
-  "routes": [{ "pattern": "gallery.example.com", "custom_domain": true }],
+  "secrets": { "required": ["INVITE_SECRET", "SESSION_SECRET"] },
   "r2_buckets": [
     { "binding": "PUBLIC_BUCKET", "bucket_name": "wm-gallery-public" },
     { "binding": "ADMIN_BUCKET", "bucket_name": "wm-gallery-admin" },
@@ -67,10 +70,13 @@ Two buckets are used:
 }
 ```
 
-The custom-domain route and auth vars are added in Phase 2; the Phase 1 config
-declares the name, compatibility settings, observability, and both R2 bindings.
+The production deployment uses the free `workers.dev` hostname behind a
+hostname-based Access application; there is no custom-domain route or zone
+requirement. `ADMIN_EMAIL` should match the Access admin email, and
+`ACCESS_TEAM_DOMAIN`/`ACCESS_AUD` come from that Access application.
 
-Secrets are set with `wrangler secret put`:
+Secrets are declared in `secrets.required` and set with `wrangler secret put`
+or `wrangler deploy --secrets-file`:
 
 - `INVITE_SECRET` — HMAC key for one-time guest link tokens.
 - `SESSION_SECRET` — HMAC key for the guest session cookie.
@@ -134,8 +140,8 @@ Worker JS bundles. `summary.md` is the agent-friendly overview; see
 
 ### Persistent users: Cloudflare Access
 
-Use a Cloudflare Access self-hosted application on the custom domain with an
-Allow policy allowing only the admin email. Login uses the built-in One-time
+Use a hostname-based Cloudflare Access self-hosted application on the
+`workers.dev` hostname with an Allow policy allowing only the admin email. Login uses the built-in One-time
 PIN (OTP) identity provider or an IdP. The admin email lives in Cloudflare Zero
 Trust, not in the project.
 
@@ -150,7 +156,7 @@ session.
   1 hour, 24 hours, or 7 days).
 - Worker generates a random `jti` and signs a payload
   `{ typ: "invite", jti, iat, exp }` with HMAC-SHA256 using `INVITE_SECRET`.
-- Link format: `https://gallery.example.com/invite/<base64url-payload>.<sig>`.
+- Link format: `https://wm-gallery.<account-subdomain>.workers.dev/invite/<base64url-payload>.<sig>`.
 - The link's `exp` is also the guest session expiry.
 
 **Redemption (two-step to avoid link-preview consumption)**
@@ -480,7 +486,7 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
 
 ## 5. Security checklist
 
-- Access on the only public hostname; `workers.dev` and previews disabled.
+- Access on the production `workers.dev` hostname; preview URLs disabled.
 - Validate Access JWT in the Worker, not just the email header.
 - Admin check uses exact email match against `ADMIN_EMAIL`.
 - One-time invite tokens: HMAC verified with constant-time compare, expiry
