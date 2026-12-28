@@ -74,7 +74,9 @@ export const POST = Run.POST(async (ctx) => {
   const response = new Response(null, {
     status: 303,
     headers: {
-      location: new URL(Run.href("/"), ctx.url).href,
+      // `/guest` is a public Access path; `/` is Access-protected and would
+      // bounce guests to the admin login instead of the guest gallery.
+      location: new URL(Run.href("/guest"), ctx.url).href,
       "set-cookie": cookie,
       "cache-control": "no-store",
     },

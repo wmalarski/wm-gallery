@@ -36,6 +36,21 @@ interface SecurityHeaderOptions {
   nonce: string;
   /** Deployment environment; development keeps Vite's inline/HMR assets working. */
   environment: string;
+  /** Cloudflare Access team domain allowed as a form redirect target for login. */
+  accessTeamDomain?: string;
+}
+
+function accessLoginOrigin(accessTeamDomain: string | undefined): string | null {
+  const domain = accessTeamDomain?.trim();
+  if (!domain) {
+    return null;
+  }
+  try {
+    const url = new URL(domain.includes("://") ? domain : `https://${domain}`);
+    return url.protocol === "https:" ? url.origin : null;
+  } catch {
+    return null;
+  }
 }
 
 export function createCspNonce(): string {
@@ -50,19 +65,22 @@ export function createCspNonce(): string {
 export function buildContentSecurityPolicy({
   nonce,
   environment,
-}: Pick<SecurityHeaderOptions, "nonce" | "environment">): string {
+  accessTeamDomain,
+}: Pick<SecurityHeaderOptions, "nonce" | "environment" | "accessTeamDomain">): string {
   const production = environment === "production";
   const scriptSrc = production
     ? `script-src 'self' 'nonce-${nonce}'`
     : "script-src 'self' 'unsafe-inline'";
   const connectSrc = production ? "connect-src 'self'" : "connect-src 'self' ws: wss:";
+  const accessOrigin = accessLoginOrigin(accessTeamDomain);
+  const formAction = accessOrigin ? `'self' ${accessOrigin}` : "'self'";
 
   return [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
-    "form-action 'self'",
+    `form-action ${formAction}`,
     "script-src-attr 'none'",
     scriptSrc,
     "style-src 'self' 'unsafe-inline'",

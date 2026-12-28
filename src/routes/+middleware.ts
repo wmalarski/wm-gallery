@@ -32,5 +32,6 @@ export default Run.ALL(async (ctx, next) => {
     pathname: ctx.url.pathname,
     nonce,
     environment: ctx.platform.env.ENVIRONMENT,
+    accessTeamDomain: ctx.platform.env.ACCESS_TEAM_DOMAIN,
   });
 });

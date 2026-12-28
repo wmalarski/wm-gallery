@@ -39,7 +39,7 @@ Start the dev server with the role you want to preview:
 ```
 pnpm run dev          # no dev identity: guarded routes return 401
 pnpm run dev:admin    # admin viewer: /, /admin, /admin/api/* work
-pnpm run dev:guest    # guest viewer: /, /guest/api/* work
+pnpm run dev:guest    # guest viewer: /, /guest, /guest/api/* work
 ```
 
 The equivalent `vp run dev`, `vp run dev:admin`, and `vp run dev:guest`
@@ -49,7 +49,7 @@ only work in a development build when `ENVIRONMENT=development` and
 `DEV_PREVIEW=1`; production builds compile the dev identity path out. Never set
 enabled values for these flags in production configuration. Without a dev role,
 the real guest flow still works: create an invite via `POST /admin/api/invites`, open
-`/invite/<token>`, and submit the confirmation form.
+`/invite/<token>`, and submit the confirmation form; it redirects to `/guest`.
 
 Production deploys on the free `workers.dev` hostname
 (`https://wm-gallery.<account-subdomain>.workers.dev`, currently
@@ -57,8 +57,9 @@ Production deploys on the free `workers.dev` hostname
 Access application. Configure `ADMIN_EMAIL`, `ACCESS_TEAM_DOMAIN`, and
 `ACCESS_AUD` in `wrangler.jsonc`, set the `INVITE_SECRET` and `SESSION_SECRET`
 secrets with `wrangler secret put` (or `wrangler deploy --secrets-file`), and
-add public path overrides for `/invite/*` and `/guest/*` to the Access
-application.
+add public path overrides for `/assets/*`, `/invite/*`, `/guest` (exact), and
+`/guest/*` to the Access application so public invite/guest pages can load the
+built Tailwind stylesheet, JS, and fonts.
 
 ## Build and deploy
 

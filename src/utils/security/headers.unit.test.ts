@@ -29,6 +29,15 @@ describe("security headers", () => {
     expect(directives.get("form-action")).toBe("'self'");
   });
 
+  it("allows Cloudflare Access login redirects after form submissions", () => {
+    const policy = buildContentSecurityPolicy({
+      ...BASE_OPTIONS,
+      accessTeamDomain: "example.cloudflareaccess.com",
+    });
+
+    expect(policy).toContain("form-action 'self' https://example.cloudflareaccess.com");
+  });
+
   it("keeps Vite development scripts and HMR working in development", () => {
     const policy = buildContentSecurityPolicy({
       ...BASE_OPTIONS,

@@ -14,7 +14,7 @@ Browser
   ▼
 Cloudflare Access (Zero Trust)
   │  identity for admin
-  │  public path overrides for /invite/* and /guest/*
+  │  public path overrides for /assets/*, /invite/*, /guest and /guest/*
   ▼
 Cloudflare Worker (Marko Run + @marko/run-adapter-cloudflare)
   ├── SSR pages, JSON API, media streaming
@@ -163,6 +163,8 @@ session.
   `{ typ: "invite", jti, iat, exp }` with HMAC-SHA256 using `INVITE_SECRET`.
 - Link format: `https://wm-gallery.<account-subdomain>.workers.dev/invite/<base64url-payload>.<sig>`.
 - The link's `exp` is also the guest session expiry.
+- The guest gallery lives under `/guest` (a public Access path), so invite
+  redemption never redirects through the Access-protected `/` admin route.
 
 **Redemption (two-step to avoid link-preview consumption)**
 
@@ -181,7 +183,7 @@ would burn the link before the guest clicks it.
    - Value: HMAC-signed payload `{ typ: "guest", jti, iat, exp }` using
      `SESSION_SECRET`.
    - `HttpOnly; Secure; SameSite=Lax; Path=/`.
-4. Redirect to `/`.
+4. Redirect to `/guest`.
 
 Markers are tiny and cleaned up by an R2 lifecycle rule on prefix
 `_internal/invites/` (for example expire after 30 days). Rotating
@@ -193,23 +195,29 @@ invalidates all guest sessions.
 Because Access blocks everything by default, guest routes must be explicitly
 public path overrides in the Access application:
 
-| Path                   | Access                             | Worker auth                              |
-| ---------------------- | ---------------------------------- | ---------------------------------------- |
-| `/`                    | Access-protected (admin) or public | Access JWT or guest cookie               |
-| `/admin`, `/admin/*`   | Access-protected                   | Access JWT + `role === "admin"`          |
-| `/invite`, `/invite/*` | Public path override               | signed invite token                      |
-| `/guest/*`             | Public path override               | Access admin or signed `wm_guest` cookie |
+| Path                   | Access               | Worker auth                          |
+| ---------------------- | -------------------- | ------------------------------------ |
+| `/`                    | Access-protected     | Access JWT or dev guest preview      |
+| `/admin`, `/admin/*`   | Access-protected     | Access JWT + `role === "admin"`      |
+| `/assets/*`            | Public path override | Static build assets (CSS, JS, fonts) |
+| `/invite`, `/invite/*` | Public path override | signed invite token                  |
+| `/guest`               | Public path override | signed `wm_guest` cookie             |
+| `/guest/*`             | Public path override | signed `wm_guest` cookie             |
 
 Guest routes reuse the same gallery components and public-collection service,
 with guest-specific URLs under `/guest`:
 
+- `GET /guest` — guest gallery page for the public collection
 - `GET /guest/api/images` — load the next public gallery cursor page
 - `GET /guest/api/media/*` — stream public image bytes
 
-Because `/guest/*` is a public path override, Access does not validate sessions
-or inject `Cf-Access-Jwt-Assertion` on those requests. The Worker authenticates
-`/guest/*` only with the signed guest cookie; without a valid cookie it returns
-`guest_session_expired`. Admin pages on `/` and `/admin` therefore call the
+Because `/guest` and `/guest/*` are public path overrides, Access does not
+validate sessions or inject `Cf-Access-Jwt-Assertion` on those requests. The
+Worker authenticates them only with the signed guest cookie; without a valid
+cookie it renders the guest-expired error page for `/guest` and returns
+`guest_session_expired` for the APIs. The guest gallery page at `GET /guest`
+reuses the same gallery components with `/guest/api/*` URLs. Admin pages on `/`
+and `/admin` therefore call the
 Access-protected `/admin/api/*` routes for both collections, including
 `/admin/api/media/public/*`, `/admin/api/images?collection=public`, and
 `POST /admin/api/images`. Guest routes never touch `ADMIN_BUCKET` or the admin
@@ -231,8 +239,9 @@ root middleware:
    viewers get `401`; non-admin roles get `403`. `/admin/api/*` paths receive
    JSON errors while browser pages render the shared error page. Admin handlers
    re-check `viewer.role === "admin"` as defense in depth.
-3. `/guest/*` middleware verifies the signed `wm_guest` cookie and its `exp`.
-   Missing or expired sessions get the guest-expired response.
+3. `/guest` and `/guest/*` middleware verifies the signed `wm_guest` cookie and
+   its `exp`. Missing or expired sessions get the guest-expired page for
+   `/guest` and the JSON `guest_session_expired` response for `/guest/api/*`.
 4. `/` middleware accepts either an Access viewer or a valid guest viewer, so
    the gallery is reachable by both roles. Missing viewers get `401`.
 5. `/invite/*` middleware requires invite configuration; signed invite tokens
@@ -403,6 +412,7 @@ Handler behavior:
 | Route                                | Access          | Purpose                                                  |
 | ------------------------------------ | --------------- | -------------------------------------------------------- |
 | `GET /`                              | admin or guest  | Gallery page for public collection, server-rendered page |
+| `GET /guest`                         | guest           | Guest gallery page for the public collection             |
 | `GET /guest/api/images`              | guest           | Load the next public gallery cursor page                 |
 | `GET /guest/api/media/*`             | guest           | Stream public image bytes for guest                      |
 | `GET /invite/:token`                 | public override | Invite confirmation page (does not consume)              |
@@ -454,8 +464,12 @@ src/
       $token/+page.marko
       $token/+handler.ts
     guest/
+      +middleware.ts        # guest cookie guard for page + API
+      +page.marko           # guest gallery
+      +handler.ts
+      +layout.marko
       api/
-        +middleware.ts      # guest-only API guard
+        images/+handler.ts
         media/$$rest/+handler.ts
     admin/
       +middleware.ts        # admin-only guard for all /admin/* (JSON for /admin/api/*)
@@ -533,8 +547,9 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
    static adapter, add `wrangler.jsonc`, create both R2 buckets, `CloudflareEnv`
    types, verify `marko-run dev` with local R2 and first deploy.
 2. **Access auth:** create Access application and Allow policy (admin only),
-   configure public path overrides for `/invite/*` and `/guest/*`, implement
-   Access JWT verification, roles, admin guard, dev identity override.
+   configure public path overrides for `/assets/*`, `/invite/*`, `/guest`, and
+   `/guest/*`, implement Access JWT verification, roles, admin guard, dev
+   identity override.
 3. **One-time guest links:** invite token signing, `/invite/:token` confirmation
    - POST consumption with R2 marker, guest cookie, `/guest/api/*` routes and
      middleware.

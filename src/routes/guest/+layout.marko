@@ -1,0 +1,8 @@
+import { m } from "@/integrations/paraglide/messages";
+
+<ds-navbar aria-label=m.navbar_label()>
+  <@start>
+    <ds-button-link href=Run.href("/guest") variant="ghost" class="text-xl">${m.navbar_gallery()}</ds-button-link>
+  </@start>
+</ds-navbar>
+<${input.content}/>
