@@ -29,6 +29,11 @@ It sets:
 - `DEV_GUEST_JTI` — session id used by `dev:guest`.
 - `INVITE_SECRET` and `SESSION_SECRET` for guest invite links/cookies.
 
+`wrangler.jsonc` declares empty `DEV_PREVIEW`, `DEV_AUTH_EMAIL`, and
+`DEV_GUEST_JTI` vars so Wrangler loads their `.dev.vars` overrides even when
+`secrets.required` is configured (Wrangler ignores undeclared `.dev.vars` keys
+in that case). Keep those placeholders empty in production.
+
 Start the dev server with the role you want to preview:
 
 ```
@@ -42,8 +47,8 @@ commands work too. The app serves at `http://localhost:3000` (or the URL
 printed by the dev server; pass `-- --port <port>` to change it). Preview roles
 only work in a development build when `ENVIRONMENT=development` and
 `DEV_PREVIEW=1`; production builds compile the dev identity path out. Never set
-these flags in production configuration. Without a dev role, the real guest flow
-still works: create an invite via `POST /admin/api/invites`, open
+enabled values for these flags in production configuration. Without a dev role,
+the real guest flow still works: create an invite via `POST /admin/api/invites`, open
 `/invite/<token>`, and submit the confirmation form.
 
 Production deploys on the free `workers.dev` hostname

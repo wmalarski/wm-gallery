@@ -27,6 +27,12 @@
     "ACCESS_TEAM_DOMAIN": "w-malarski.cloudflareaccess.com",
     "ACCESS_AUD": "c0a42feb0fae3c60f6428410536fe383e8fecabddb0f74f8c3868cff18037aa2",
     "ENVIRONMENT": "production",
+    // Empty placeholders so local `.dev.vars` overrides are loaded when
+    // `secrets.required` filters undeclared `.dev.vars` keys. Dev identity
+    // overrides still fail closed in production.
+    "DEV_PREVIEW": "",
+    "DEV_AUTH_EMAIL": "",
+    "DEV_GUEST_JTI": "",
   },
   "observability": {
     "enabled": true,

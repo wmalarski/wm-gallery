@@ -65,6 +65,11 @@ Two buckets are used:
     "ACCESS_TEAM_DOMAIN": "your-team.cloudflareaccess.com",
     "ACCESS_AUD": "<Access application AUD tag>",
     "ENVIRONMENT": "production",
+    // Keep empty in production; `secrets.required` otherwise filters these
+    // local `.dev.vars` overrides out during local development.
+    "DEV_PREVIEW": "",
+    "DEV_AUTH_EMAIL": "",
+    "DEV_GUEST_JTI": "",
   },
   "observability": { "enabled": true },
 }

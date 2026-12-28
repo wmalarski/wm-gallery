@@ -1,4 +1,7 @@
 # Local-only Wrangler vars/secrets. Copy to .dev.vars (git-ignored).
+# `DEV_PREVIEW`, `DEV_AUTH_EMAIL`, and `DEV_GUEST_JTI` override the empty
+# placeholders declared in wrangler.jsonc `vars` so they load alongside
+# `secrets.required`.
 
 # Override the production env var so local preview identities are enabled.
 ENVIRONMENT=development

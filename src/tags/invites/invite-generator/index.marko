@@ -27,13 +27,13 @@ import { formatDateTimeValue } from "@/utils/i18n";
         creating = true;
         error = "";
         try {
-          const payload = await apiFetchJson<{ url: string; expiresAt: string }>(
-            "/admin/api/invites",
-            {
-              method: "POST",
-              json: { lifetimeSeconds },
-            },
-          );
+          const payload = await apiFetchJson<{
+            url: string;
+            expiresAt: string;
+          }>("/admin/api/invites", {
+            method: "POST",
+            json: { lifetimeSeconds },
+          });
           inviteUrl = payload.url;
           inviteExpiresAt = payload.expiresAt;
           hasInvite = true;
@@ -71,7 +71,9 @@ import { formatDateTimeValue } from "@/utils/i18n";
 
   <if=hasInvite>
     <ds-card title=m.admin_invites_created_title() size="lg">
-      <p class="text-sm text-base-content/70">${m.admin_invites_created_hint()}</p>
+      <p class="text-sm text-base-content/70">
+        ${m.admin_invites_created_hint()}
+      </p>
       <ds-input
         label=m.admin_invites_link_label()
         name="inviteUrl"
@@ -80,8 +82,9 @@ import { formatDateTimeValue } from "@/utils/i18n";
         class="font-mono text-sm"
       />
       <p class="text-sm text-base-content/70">
-        ${m.admin_invites_expires_label()}
-        <time datetime=inviteExpiresAt>${formatDateTimeValue(inviteExpiresAt, "en")}</time>
+        ${m.admin_invites_expires_label()}<time datetime=inviteExpiresAt>${
+            formatDateTimeValue(inviteExpiresAt, "en")
+          }</time>
       </p>
       <if=copyError>
         <ds-alert color="error">${copyError}</ds-alert>
