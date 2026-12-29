@@ -1,6 +1,7 @@
 import type { GalleryImage } from "@/integrations/gallery";
 import { m } from "@/integrations/paraglide/messages";
 import { CARD_IMAGE_SIZES, imageSrc, imageSrcSet } from "@/utils/image-srcset";
+import { formatDateTimeValue } from "@/utils/i18n";
 
 export interface Input {
   image: GalleryImage;
@@ -13,8 +14,10 @@ export interface Input {
 <const/priority=input.priority ?? false>
 <const/src=imageSrc(input.image, input.mediaBaseUrl)>
 <const/srcset=imageSrcSet(input.image, input.mediaBaseUrl)>
+<const/uploadedAt=input.image.uploadedAt>
+<const/hasDetails=Boolean(input.image.title || uploadedAt || input.actions)>
 
-<ds-card size="xs" bodyless=(!input.image.title && !input.actions)>
+<ds-card size="xs" bodyless=(!hasDetails)>
   <@media>
     <img
       src=src
@@ -31,6 +34,11 @@ export interface Input {
   </@media>
   <if=input.image.title>
     <p class="truncate text-sm">${input.image.title}</p>
+  </if>
+  <if=uploadedAt>
+    <time datetime=uploadedAt class="text-xs text-base-content/60">
+      ${formatDateTimeValue(uploadedAt, "en")}
+    </time>
   </if>
   <if=input.actions>
     <@actions>

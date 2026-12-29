@@ -51,7 +51,10 @@ describe("image-gallery", () => {
     expect(img?.getAttribute("decoding")).toBe("async");
     expect(img?.getAttribute("width")).toBe("640");
     expect(img?.getAttribute("height")).toBe("480");
-    expect(root.querySelector(".card-body")?.textContent).toBe("Image 1");
+    expect(root.querySelector(".card-body p")?.textContent).toBe("Image 1");
+    expect(root.querySelector(".card-body time")?.getAttribute("datetime")).toBe(
+      "2026-12-22T12:00:00.000Z",
+    );
     expect(root.querySelector(".grid")?.className).toContain("sm:grid-cols-2");
     expect(root.querySelector(".grid")?.className).toContain("lg:grid-cols-3");
     expect(buttonByText(root, "Load more")).toBeUndefined();
@@ -59,12 +62,13 @@ describe("image-gallery", () => {
     expect(root.querySelector("dialog")).toBeNull();
   });
 
-  it("omits the caption when an image has no title", () => {
+  it("omits the title but still shows the upload date when an image has no title", () => {
     const root = mountTemplate(ImageGallery, {
       images: [image(1, { title: "" })],
     });
 
-    expect(root.querySelector(".card-body")).toBeNull();
+    expect(root.querySelector(".card-body p")).toBeNull();
+    expect(root.querySelector(".card-body time")).not.toBeNull();
     expect(root.querySelector("img")?.alt).toBe("Alt 1");
   });
 
@@ -94,7 +98,7 @@ describe("image-gallery", () => {
       expect(calls[0]?.url).toBe("/guest/api/images?cursor=cursor-1");
       expect(calls[0]?.init?.method).toBe("GET");
       expect(root.querySelectorAll(".card")).toHaveLength(2);
-      expect(root.querySelectorAll(".card-body")[1]?.textContent).toBe("Image 2");
+      expect(root.querySelectorAll(".card-body p")[1]?.textContent).toBe("Image 2");
       expect(buttonByText(root, "Load more")).toBeDefined();
 
       buttonByText(root, "Load more")!.click();

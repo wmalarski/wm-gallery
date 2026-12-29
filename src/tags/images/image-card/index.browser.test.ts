@@ -40,13 +40,17 @@ describe("image-card", () => {
     expect(img?.getAttribute("loading")).toBe("lazy");
     expect(img?.getAttribute("decoding")).toBe("async");
     expect(root.querySelector(".card > figure img")).toBe(img);
-    expect(root.querySelector(".card-body")?.textContent).toBe("Image 1");
+    const body = root.querySelector(".card-body");
+    expect(body?.querySelector("p")?.textContent).toBe("Image 1");
+    const time = body?.querySelector("time");
+    expect(time?.getAttribute("datetime")).toBe("2026-12-22T12:00:00.000Z");
+    expect(time?.textContent).toContain("2026");
     expect(root.querySelector("button")).toBeNull();
   });
 
-  it("falls back to the title for alt text and omits an empty caption", () => {
+  it("falls back to the title for alt text and omits empty card details", () => {
     const root = mountTemplate(ImageCard, {
-      image: image({ title: "Fallback title", alt: "", width: 0, height: 0 }),
+      image: image({ title: "Fallback title", alt: "", uploadedAt: "", width: 0, height: 0 }),
       mediaBaseUrl: "/media",
     });
 
@@ -54,12 +58,13 @@ describe("image-card", () => {
     expect(img?.alt).toBe("Fallback title");
     expect(img?.hasAttribute("width")).toBe(false);
     expect(img?.hasAttribute("height")).toBe(false);
-    expect(root.querySelector(".card-body")?.textContent).toBe("Fallback title");
+    expect(root.querySelector(".card-body p")?.textContent).toBe("Fallback title");
+    expect(root.querySelector(".card-body time")).toBeNull();
 
     cleanupMountedTemplates();
 
     const untitled = mountTemplate(ImageCard, {
-      image: image({ title: "", alt: "" }),
+      image: image({ title: "", alt: "", uploadedAt: "" }),
       mediaBaseUrl: "/media",
     });
     expect(untitled.querySelector("img")?.alt).toBe("Gallery image");
