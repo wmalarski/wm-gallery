@@ -1,4 +1,4 @@
-import { resolveAccessViewer } from "@/integrations/auth/access";
+import { resolveAuthUser } from "@/integrations/auth/resolve";
 import { isAdminViewer } from "@/integrations/auth/viewer";
 import {
   forbiddenResponse,
@@ -12,17 +12,18 @@ function isAdminApiPath(pathname: string): boolean {
 }
 
 /**
- * Guards every `/admin/*` route. API paths receive JSON errors while browser
- * pages receive the shared Marko error page.
+ * Guards every `/admin/*` route. Anonymous requests get 401, authenticated
+ * guests get 403, and only Access-backed admins pass. API paths receive JSON
+ * errors while browser pages receive the shared Marko error page.
  */
 export default Run.ALL(async (ctx, next) => {
   const isApi = isAdminApiPath(ctx.url.pathname);
-  const viewer = await resolveAccessViewer(ctx.request, ctx.platform.env);
-  if (!viewer) {
+  const user = await resolveAuthUser(ctx.request, ctx.platform.env);
+  if (user.role === "anon") {
     return isApi ? jsonUnauthorizedResponse() : unauthorizedResponse(ctx);
   }
-  if (!isAdminViewer(viewer)) {
+  if (!isAdminViewer(user)) {
     return isApi ? jsonForbiddenResponse() : forbiddenResponse(ctx);
   }
-  return next({ viewer });
+  return next({ viewer: user });
 });

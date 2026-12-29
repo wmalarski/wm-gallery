@@ -1,10 +1,10 @@
-import { getViewer } from "@/integrations/auth/viewer";
+import { canViewGuestGallery, getViewer } from "@/integrations/auth/viewer";
 import { listImages } from "@/integrations/gallery";
 import { guestExpiredResponse } from "@/utils/errors/responses";
 
 export const GET = Run.GET(async (ctx, next) => {
   const viewer = getViewer(ctx);
-  if (!viewer || viewer.role !== "guest") {
+  if (!canViewGuestGallery(viewer)) {
     return guestExpiredResponse(ctx);
   }
 

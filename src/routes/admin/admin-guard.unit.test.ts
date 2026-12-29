@@ -3,9 +3,9 @@ import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-const { resolveAccessViewer } = vi.hoisted(() => ({ resolveAccessViewer: vi.fn() }));
+const { resolveAuthUser } = vi.hoisted(() => ({ resolveAuthUser: vi.fn() }));
 
-vi.mock("@/integrations/auth/access", () => ({ resolveAccessViewer }));
+vi.mock("@/integrations/auth/resolve", () => ({ resolveAuthUser }));
 
 vi.stubGlobal("Run", { ALL: (handler: unknown) => handler });
 
@@ -99,7 +99,7 @@ function createContext(pathname: string) {
 
 describe("admin guard", () => {
   beforeEach(() => {
-    resolveAccessViewer.mockReset();
+    resolveAuthUser.mockReset();
   });
 
   it("enumerates every admin route and centralizes protection in the admin middleware", () => {
@@ -113,7 +113,7 @@ describe("admin guard", () => {
         file.endsWith(`${sep}+middleware.ts`) && file !== join(ADMIN_ROOT, "+middleware.ts"),
     );
     for (const file of nestedMiddleware) {
-      expect(readFileSync(file, "utf8")).not.toContain("resolveAccessViewer");
+      expect(readFileSync(file, "utf8")).not.toContain("resolveAuthUser");
     }
   });
 
@@ -126,8 +126,8 @@ describe("admin guard", () => {
   });
 
   describe.each(apiPaths)("API route %s", (pathname) => {
-    it("returns JSON 401 without a viewer", async () => {
-      resolveAccessViewer.mockResolvedValue(null);
+    it("returns JSON 401 for an anonymous user", async () => {
+      resolveAuthUser.mockResolvedValue({ role: "anon" });
       const next = vi.fn();
       const { ctx } = createContext(pathname);
 
@@ -139,8 +139,8 @@ describe("admin guard", () => {
       expect(next).not.toHaveBeenCalled();
     });
 
-    it("returns JSON 403 for a non-admin viewer", async () => {
-      resolveAccessViewer.mockResolvedValue({ role: "guest", jti: "guest-session" });
+    it("returns JSON 403 for a guest viewer", async () => {
+      resolveAuthUser.mockResolvedValue({ role: "guest", jti: "guest-session" });
       const next = vi.fn();
       const { ctx } = createContext(pathname);
 
@@ -154,7 +154,7 @@ describe("admin guard", () => {
 
     it("passes the admin viewer to the next handler", async () => {
       const viewer = { role: "admin", email: "admin@example.com" };
-      resolveAccessViewer.mockResolvedValue(viewer);
+      resolveAuthUser.mockResolvedValue(viewer);
       const next = vi.fn(async () => new Response("ok", { status: 200 }));
       const { ctx } = createContext(pathname);
 
@@ -166,8 +166,8 @@ describe("admin guard", () => {
   });
 
   describe.each(pagePaths)("page route %s", (pathname) => {
-    it("renders the HTML 401 page without a viewer", async () => {
-      resolveAccessViewer.mockResolvedValue(null);
+    it("renders the HTML 401 page for an anonymous user", async () => {
+      resolveAuthUser.mockResolvedValue({ role: "anon" });
       const next = vi.fn();
       const page = createContext(pathname);
 
@@ -181,8 +181,8 @@ describe("admin guard", () => {
       expect(next).not.toHaveBeenCalled();
     });
 
-    it("renders the HTML 403 page for a non-admin viewer", async () => {
-      resolveAccessViewer.mockResolvedValue({ role: "guest", jti: "guest-session" });
+    it("renders the HTML 403 page for a guest viewer", async () => {
+      resolveAuthUser.mockResolvedValue({ role: "guest", jti: "guest-session" });
       const next = vi.fn();
       const page = createContext(pathname);
 
@@ -198,7 +198,7 @@ describe("admin guard", () => {
 
     it("passes the admin viewer to the next handler", async () => {
       const viewer = { role: "admin", email: "admin@example.com" };
-      resolveAccessViewer.mockResolvedValue(viewer);
+      resolveAuthUser.mockResolvedValue(viewer);
       const next = vi.fn(async () => new Response("ok", { status: 200 }));
       const { ctx } = createContext(pathname);
 

@@ -1,18 +1,8 @@
-import AdminImageGallery from "<admin-image-gallery>" with { load: "render" };
-
 <main class="container mx-auto max-w-4xl p-6">
-  <if=($global.data.isAdmin)>
-    <AdminImageGallery
-      images=$global.data.gallery.items
-      nextCursor=$global.data.gallery.nextCursor
-      mediaBaseUrl="/admin/api/media/public"
-      collection="public"
-    />
-  </if>
-  <else>
-    <image-gallery
-      images=$global.data.gallery.items
-      nextCursor=$global.data.gallery.nextCursor
-    />
-  </else>
+  <admin-image-gallery
+    images=$global.data.gallery.items
+    nextCursor=$global.data.gallery.nextCursor
+    mediaBaseUrl="/admin/api/media/public"
+    collection="public"
+  />
 </main>

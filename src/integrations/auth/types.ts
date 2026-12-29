@@ -1,13 +1,21 @@
 type ViewerRole = "admin" | "guest";
 
 /**
- * Authenticated identity attached to `ctx.data.viewer` by the root middleware.
+ * Authenticated identity attached to `ctx.data.viewer` by route middleware.
  */
 export interface Viewer {
   role: ViewerRole;
   email?: string;
   jti?: string;
 }
+
+/** Unauthenticated visitor: no Access identity and no valid guest cookie. */
+export interface AnonUser {
+  role: "anon";
+}
+
+/** Resolved identity for every request handled by an auth guard. */
+export type AuthUser = AnonUser | Viewer;
 
 export interface AuthEnv {
   ADMIN_EMAIL: string;

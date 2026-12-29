@@ -1,4 +1,5 @@
-import { resolveGuestViewer } from "@/integrations/auth/guest";
+import { resolveAuthUser } from "@/integrations/auth/resolve";
+import { canViewGuestGallery } from "@/integrations/auth/viewer";
 import { guestExpiredResponse, jsonGuestExpiredResponse } from "@/utils/errors/responses";
 
 function isGuestApiPath(pathname: string): boolean {
@@ -6,16 +7,18 @@ function isGuestApiPath(pathname: string): boolean {
 }
 
 /**
- * Guards `/guest` and `/guest/api/*` with the signed guest cookie. API paths
+ * Guards `/guest` and `/guest/api/*`. Guests access the read-only gallery with
+ * their signed cookie (no Cloudflare Access required); admins may also preview
+ * it. Anonymous visitors get the guest error page or JSON error. API paths
  * receive JSON errors while the guest gallery page receives the shared Marko
  * error page.
  */
 export default Run.ALL(async (ctx, next) => {
-  const viewer = await resolveGuestViewer(ctx.request, ctx.platform.env);
-  if (!viewer) {
+  const user = await resolveAuthUser(ctx.request, ctx.platform.env);
+  if (!canViewGuestGallery(user)) {
     return isGuestApiPath(ctx.url.pathname)
       ? jsonGuestExpiredResponse()
       : guestExpiredResponse(ctx);
   }
-  return next({ viewer });
+  return next({ viewer: user });
 });

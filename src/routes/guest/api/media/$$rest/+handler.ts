@@ -1,4 +1,4 @@
-import { getViewer } from "@/integrations/auth/viewer";
+import { canViewGuestGallery, getViewer } from "@/integrations/auth/viewer";
 import { parseImageKey } from "@/integrations/gallery";
 import { createImageResponse } from "@/integrations/gallery/serve";
 import { badRequest, jsonGuestExpiredResponse } from "@/utils/errors/responses";
@@ -13,7 +13,7 @@ function parseMediaParams(value: Record<string, unknown>): { rest: string } {
 
 export const GET = Run.GET({ params: parseMediaParams }, async (ctx) => {
   const viewer = getViewer(ctx);
-  if (!viewer || viewer.role !== "guest") {
+  if (!canViewGuestGallery(viewer)) {
     return jsonGuestExpiredResponse();
   }
   return createImageResponse(ctx.platform.env.PUBLIC_BUCKET, ctx.request, ctx.params.rest);

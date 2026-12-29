@@ -37,9 +37,9 @@ in that case). Keep those placeholders empty in production.
 Start the dev server with the role you want to preview:
 
 ```
-pnpm run dev          # no dev identity: guarded routes return 401
-pnpm run dev:admin    # admin viewer: /, /admin, /admin/api/* work
-pnpm run dev:guest    # guest viewer: /, /guest, /guest/api/* work
+pnpm run dev          # anon: only /invite/* works; /, /admin, /guest return errors
+pnpm run dev:admin    # admin: /, /admin, /admin/invites, /admin/api/*, /guest preview work
+pnpm run dev:guest    # guest: /guest and /guest/api/* work; / and /admin return 403
 ```
 
 The equivalent `vp run dev`, `vp run dev:admin`, and `vp run dev:guest`

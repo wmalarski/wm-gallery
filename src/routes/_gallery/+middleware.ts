@@ -1,13 +1,18 @@
-import { resolveAccessViewer } from "@/integrations/auth/access";
-import { resolveGuestViewer } from "@/integrations/auth/guest";
-import { unauthorizedResponse } from "@/utils/errors/responses";
+import { resolveAuthUser } from "@/integrations/auth/resolve";
+import { isAdminViewer } from "@/integrations/auth/viewer";
+import { forbiddenResponse, unauthorizedResponse } from "@/utils/errors/responses";
 
+/**
+ * `/` is the admin preview/management view of the guest (public) collection.
+ * Anonymous visitors and guests are denied; only an Access-backed admin passes.
+ */
 export default Run.ALL(async (ctx, next) => {
-  const env = ctx.platform.env;
-  const viewer =
-    (await resolveAccessViewer(ctx.request, env)) ?? (await resolveGuestViewer(ctx.request, env));
-  if (!viewer) {
+  const user = await resolveAuthUser(ctx.request, ctx.platform.env);
+  if (user.role === "anon") {
     return unauthorizedResponse(ctx);
   }
-  return next({ viewer });
+  if (!isAdminViewer(user)) {
+    return forbiddenResponse(ctx);
+  }
+  return next({ viewer: user });
 });
