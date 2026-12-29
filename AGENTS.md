@@ -29,6 +29,8 @@ release. Add a tool name to select part of the graph. For example, run
 
 - [ ] Run `vp install` after pulling remote changes and before getting started.
 - [ ] Run `vp check`, `vp test`, `vp run check:marko`, `vp run knip`, `vp run check:unused-tags`, and `vp run check:unused-messages` to format, lint, type check (including Marko templates), test, and check for unused files, exports, dependencies, local Marko tags, and i18n messages.
+- [ ] Never finish a task while any validation command reports an error. Re-run the full checklist after your final edit and resolve all type errors before responding.
+- [ ] `vp check`/`tsc` skip `.marko` files; `vp run check:marko` is required to catch template TypeScript errors. If a check fails because a generated file appears to be missing, regenerate it or re-run the check and verify it passes rather than skipping it.
 - [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
 - [ ] Keep `knip.jsonc` green by removing unused code or dependencies rather than adding ignores; document any necessary exception in the config.
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.

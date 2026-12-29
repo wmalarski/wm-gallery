@@ -3,13 +3,10 @@ import { consumeInvite, verifyInviteToken } from "@/integrations/invites";
 import { m } from "@/integrations/paraglide/messages";
 import { errorPageResponse, serverNotConfiguredResponse } from "@/utils/errors/responses";
 import type { ErrorPageContext } from "@/utils/errors/responses";
-import InvitePage from "./+page.marko";
 
-// Shared by the valid and error renders; the error branch uses ctx.render, so
-// its mutated ctx.data is not included in next()'s inferred data type.
 type InvitePageData = {
   valid: boolean;
-  expiresAt: number;
+  expiresAt?: number;
   reason?: "expired" | "invalid";
 };
 
@@ -25,17 +22,15 @@ export const GET = Run.GET(async (ctx, next) => {
   const verified = await verifyInviteToken(token, env.INVITE_SECRET);
 
   if (!verified.ok) {
-    Object.assign(ctx.data, { valid: false, reason: verified.reason });
-    return ctx.render(
-      // tsrs resolves `.marko` imports as error-typed in type-aware lint rules.
-      // oxlint-disable-next-line typescript/no-unsafe-argument
-      InvitePage,
-      {},
-      {
-        status: verified.reason === "expired" ? 410 : 400,
-        headers: { "cache-control": "no-store" },
-      },
-    );
+    const data: InvitePageData = { valid: false, reason: verified.reason };
+    // Render through next() so the route layout and its stylesheet/assets are
+    // included; ctx.render(InvitePage) would emit a bare, unstyled fragment.
+    const response = await next(data);
+    return new Response(response.body, {
+      status: verified.reason === "expired" ? 410 : 400,
+      statusText: response.statusText,
+      headers: response.headers,
+    });
   }
 
   const data: InvitePageData = {
