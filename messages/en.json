@@ -74,6 +74,7 @@
   "admin_image_transform_colors_option": "{count} colors",
   "admin_image_transform_reset": "Reset",
   "navbar_invites": "Invites",
+  "navbar_logout": "Log out",
   "admin_invites_title": "Create guest invite",
   "admin_invites_intro": "Generate a one-time link that lets a guest view the public gallery. Each link can be redeemed once and expires after the selected lifetime.",
   "admin_invites_lifetime_label": "Link lifetime",

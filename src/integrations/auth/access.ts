@@ -3,7 +3,27 @@ import { verifyAccessJwt } from "./jwks";
 import type { AuthEnv, Viewer } from "./types";
 import { viewerFromEmail } from "./viewer";
 
-const ACCESS_JWT_HEADER = "Cf-Access-Jwt-Assertion";
+export const ACCESS_JWT_HEADER = "Cf-Access-Jwt-Assertion";
+
+/**
+ * Builds the Cloudflare Access team logout URL. Returns null when the team
+ * domain is missing, malformed, or not HTTPS.
+ */
+export function buildAccessLogoutUrl(teamDomain: string | undefined): string | null {
+  const domain = teamDomain?.trim();
+  if (!domain) {
+    return null;
+  }
+  try {
+    const url = new URL(domain.includes("://") ? domain : `https://${domain}`);
+    if (url.protocol !== "https:") {
+      return null;
+    }
+    return new URL("/cdn-cgi/access/logout", url.origin).href;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Resolves an Access-authenticated (or local dev preview) viewer.

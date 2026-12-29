@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
+  createClearedGuestSessionCookie,
   createGuestSessionCookie,
   GUEST_COOKIE_NAME,
   resolveGuestViewer,
@@ -47,6 +48,17 @@ describe("guest session cookie", () => {
         },
       ),
     ).resolves.toBeNull();
+  });
+
+  it("clears the guest cookie with an expired HttpOnly/Secure/SameSite value", () => {
+    const cookie = createClearedGuestSessionCookie();
+    expect(cookie).toContain(`${GUEST_COOKIE_NAME}=;`);
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("Secure");
+    expect(cookie).toContain("SameSite=Lax");
+    expect(cookie).toContain("Path=/");
+    expect(cookie).toContain("Max-Age=0");
+    expect(cookie).toContain("Expires=Thu, 01 Jan 1970 00:00:00 GMT");
   });
 
   it("uses DEV_GUEST_JTI only for the guest preview role in explicit local development", async () => {

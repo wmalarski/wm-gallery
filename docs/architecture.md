@@ -283,6 +283,21 @@ root middleware:
    it to the request context via `next({ viewer })` only after the role policy
    allows the request.
 
+### Logout
+
+Both navbars include a POST-only logout form (protected by the same-origin
+CSRF guard). Logout clears the signed `wm_guest` cookie with an expired
+`Set-Cookie` header and responds `303`:
+
+- `POST /guest/logout` (guarded by the `/guest` middleware) redirects guests
+  to `/guest`, which then shows the guest-expired page.
+- `POST /admin/logout` (guarded by the `/admin` middleware) redirects admins
+  to the Cloudflare Access team logout endpoint
+  (`https://<ACCESS_TEAM_DOMAIN>/cdn-cgi/access/logout`), ending the Access
+  session. In local `dev:admin` preview, where there is no Access JWT, it
+  redirects to `/`; dev preview identities themselves are not cookie-backed,
+  so they remain active until the dev server is restarted with another role.
+
 ### CSRF / cross-origin request protection
 
 All state-changing methods (`POST`, `PUT`, `PATCH`, `DELETE`, and any other
@@ -450,12 +465,14 @@ Handler behavior:
 | ------------------------------------ | ------------------------ | --------------------------------------------------------------- |
 | `GET /`                              | admin                    | Admin preview/management page for the guest (public) collection |
 | `GET /guest`                         | guest (or admin preview) | Read-only guest gallery page for the public collection          |
+| `POST /guest/logout`                 | guest (or admin preview) | Clear the `wm_guest` cookie and redirect to `/guest`            |
 | `GET /guest/api/images`              | guest (or admin preview) | Load the next public gallery cursor page                        |
 | `GET /guest/api/media/*`             | guest (or admin preview) | Stream public image bytes for guest                             |
 | `GET /invite/:token`                 | public override          | Invite confirmation page (does not consume)                     |
 | `POST /invite/:token`                | public override          | Consume invite, set guest cookie, redirect                      |
 | `GET /admin`                         | admin                    | Admin UI: admin collection, upload form                         |
 | `GET /admin/invites`                 | admin                    | Invite generator page for one-time guest links                  |
+| `POST /admin/logout`                 | admin                    | Clear `wm_guest` and redirect to the Access team logout         |
 | `GET /admin/api/images`              | admin                    | Load next cursor page for `collection=public\|admin`            |
 | `POST /admin/api/images`             | admin                    | Upload JPEG/PNG/WebP up to 10 MB to selected collection         |
 | `PATCH /admin/api/images/:id`        | admin                    | Update image title/alt metadata                                 |
@@ -506,6 +523,7 @@ src/
       +page.marko           # read-only guest gallery
       +handler.ts
       +layout.marko
+      logout/+handler.ts    # POST guest logout (clear cookie)
       api/
         images/+handler.ts
         media/$$rest/+handler.ts
@@ -513,6 +531,7 @@ src/
       +middleware.ts        # admin-only guard for all /admin/* (JSON for /admin/api/*)
       _page/+page.marko
       invites/+page.marko   # invite generator
+      logout/+handler.ts    # POST admin logout (Access logout)
       api/
         images/+handler.ts
         images/$id/+handler.ts
@@ -563,6 +582,9 @@ validate the collection and use `ADMIN_BUCKET` only when the viewer is admin.
   checked, consumed atomically via R2 `If-None-Match: *`, consumption is POST
   only.
 - Guest cookie: HMAC signed, `HttpOnly; Secure; SameSite=Lax`, expiry checked.
+- Logout is POST-only, protected by the same-origin CSRF guard; `/guest/logout`
+  expires `wm_guest` and `/admin/logout` expires it and redirects to the
+  Access team logout endpoint.
 - All state-changing requests are same-origin only, enforced with Fetch
   Metadata and `Origin`/`Referer` validation in the root middleware; cross-origin
   API requests get JSON `403 cross_origin_request`.

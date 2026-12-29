@@ -1,6 +1,6 @@
 import { base64url } from "jose";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { resolveAccessViewer } from "./access";
+import { buildAccessLogoutUrl, resolveAccessViewer } from "./access";
 import { clearAccessCertsCache, verifyAccessJwt } from "./jwks";
 import type { AuthEnv } from "./types";
 
@@ -78,6 +78,24 @@ function certFetch(publicJwk: JsonWebKey) {
 afterEach(() => {
   clearAccessCertsCache();
   vi.unstubAllEnvs();
+});
+
+describe("buildAccessLogoutUrl", () => {
+  it("builds the team logout URL from a hostname or URL", () => {
+    expect(buildAccessLogoutUrl("team.cloudflareaccess.com")).toBe(
+      "https://team.cloudflareaccess.com/cdn-cgi/access/logout",
+    );
+    expect(buildAccessLogoutUrl("https://team.cloudflareaccess.com/")).toBe(
+      "https://team.cloudflareaccess.com/cdn-cgi/access/logout",
+    );
+  });
+
+  it("rejects missing, malformed, and non-HTTPS team domains", () => {
+    expect(buildAccessLogoutUrl(undefined)).toBeNull();
+    expect(buildAccessLogoutUrl("  ")).toBeNull();
+    expect(buildAccessLogoutUrl("http://team.cloudflareaccess.com")).toBeNull();
+    expect(buildAccessLogoutUrl("not a url")).toBeNull();
+  });
 });
 
 describe("Access JWT verification", () => {

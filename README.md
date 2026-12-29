@@ -43,7 +43,17 @@ pnpm run dev:guest    # guest: /guest and /guest/api/* work; / and /admin return
 ```
 
 The equivalent `vp run dev`, `vp run dev:admin`, and `vp run dev:guest`
-commands work too. The app serves at `http://localhost:3000` (or the URL
+commands work too. Logout forms appear in the guest and admin navbars; guest
+logout clears the `wm_guest` cookie, and admin logout redirects to the
+Cloudflare Access logout endpoint. In local dev preview the selected role is
+provided by `VITE_DEV_PREVIEW_ROLE` rather than a cookie/Access session, so
+logging out does not remove the preview identity until the dev server is
+restarted with another role. Logout forms appear in the guest and admin navbars; guest
+logout clears the `wm_guest` cookie, and admin logout redirects to the
+Cloudflare Access logout endpoint. In local dev preview the selected role is
+provided by `VITE_DEV_PREVIEW_ROLE` rather than a cookie/Access session, so
+logging out does not remove the preview identity until the dev server is
+restarted with another role. The app serves at `http://localhost:3000` (or the URL
 printed by the dev server; pass `-- --port <port>` to change it). Preview roles
 only work in a development build when `ENVIRONMENT=development` and
 `DEV_PREVIEW=1`; production builds compile the dev identity path out. Never set

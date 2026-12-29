@@ -61,6 +61,20 @@ export async function createGuestSessionCookie(
   });
 }
 
+/** Returns a Set-Cookie header value that expires the guest session cookie. */
+export function createClearedGuestSessionCookie(): string {
+  return stringifySetCookie({
+    name: GUEST_COOKIE_NAME,
+    value: "",
+    path: "/",
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    maxAge: 0,
+    expires: new Date(0),
+  });
+}
+
 export async function resolveGuestViewer(
   request: Request,
   env: Pick<AuthEnv, "SESSION_SECRET" | "ENVIRONMENT" | "DEV_PREVIEW" | "DEV_GUEST_JTI">,

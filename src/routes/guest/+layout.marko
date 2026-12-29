@@ -4,5 +4,10 @@ import { m } from "@/integrations/paraglide/messages";
   <@start>
     <ds-button-link href=Run.href("/guest") variant="ghost" class="text-xl">${m.navbar_gallery()}</ds-button-link>
   </@start>
+  <@end>
+    <form method="post" action=Run.href("/guest/logout")>
+      <ds-button type="submit" variant="ghost">${m.navbar_logout()}</ds-button>
+    </form>
+  </@end>
 </ds-navbar>
 <${input.content}/>

@@ -12,6 +12,9 @@ import { m } from "@/integrations/paraglide/messages";
         <ds-button-link href=Run.href("/admin/invites") variant="ghost">
           ${m.navbar_invites()}
         </ds-button-link>
+        <form method="post" action=Run.href("/admin/logout")>
+          <ds-button type="submit" variant="ghost">${m.navbar_logout()}</ds-button>
+        </form>
       </div>
     </if>
   </@end>
